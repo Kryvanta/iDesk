@@ -841,8 +841,7 @@ final class GuestContainerView: UIView {
 
 // MARK: - Taskbar
 
-/// The dock and the tray: floating pills of icons, iPhone/Duo style (0.9.18),
-/// with macOS-like icon magnification on hover (0.9.21).
+/// A single bottom bar for app controls, running windows, and system status.
 private struct TaskbarView: View {
     @ObservedObject var model: DesktopModel
     @ObservedObject var cursor: CursorModel
@@ -850,12 +849,15 @@ private struct TaskbarView: View {
     var body: some View {
         let p = cursor.hover
         ZStack(alignment: .topLeading) {
-            pill(model.dockRect)
+            Rectangle()
+                .fill(.regularMaterial)
+                .overlay(alignment: .top) {
+                    Rectangle().fill(Color.white.opacity(0.14)).frame(height: 1)
+                }
+                .frame(width: model.screenSize.width, height: Layout.taskbar)
+                .offset(y: model.taskbarTop)
             ForEach(Array(model.dockSlots.enumerated()), id: \.offset) { _, slot in
-                let m = magnify(slot.rect, p)
                 slotView(slot, p)
-                    .scaleEffect(m, anchor: .bottom)
-                    .animation(.easeOut(duration: 0.12), value: m)
                     .offset(x: slot.rect.minX, y: slot.rect.minY)
             }
             if let r = model.dockDividerRect {
@@ -871,7 +873,6 @@ private struct TaskbarView: View {
                 DownloadsButton(hovered: r.contains(p), open: model.showDownloads)
                     .offset(x: r.minX, y: r.minY)
             }
-            pill(model.trayRect)
             TrayView(compact: Layout.trayWidth(for: model.screenSize.width) < 290)
                 .frame(width: model.trayRect.width, height: model.trayRect.height)
                 .offset(x: model.trayRect.minX, y: model.trayRect.minY)
@@ -882,24 +883,6 @@ private struct TaskbarView: View {
                 .frame(width: model.showDesktopRect.width, height: model.showDesktopRect.height)
                 .offset(x: model.showDesktopRect.minX, y: model.showDesktopRect.minY)
         }
-    }
-
-    /// Dock magnification (0.9.21): icons near the cursor grow, bottom-anchored like macOS.
-    private func magnify(_ slot: CGRect, _ p: CGPoint) -> CGFloat {
-        guard model.dockRect.insetBy(dx: -14, dy: -20).contains(p) else { return 1 }
-        let d = abs(slot.midX - p.x)
-        let range: CGFloat = 92
-        return 1 + 0.32 * max(0, 1 - d / range)
-    }
-
-    private func pill(_ r: CGRect) -> some View {
-        RoundedRectangle(cornerRadius: 15, style: .continuous)
-            .fill(.ultraThinMaterial)
-            .overlay(RoundedRectangle(cornerRadius: 15, style: .continuous)
-                .stroke(Color.white.opacity(0.14), lineWidth: 1))
-            .shadow(color: .black.opacity(0.35), radius: 12, y: 4)
-            .frame(width: r.width, height: r.height)
-            .offset(x: r.minX, y: r.minY)
     }
 
     @ViewBuilder private func slotView(_ slot: DesktopModel.DockSlot, _ p: CGPoint) -> some View {

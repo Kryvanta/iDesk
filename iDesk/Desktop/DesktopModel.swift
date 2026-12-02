@@ -11,7 +11,7 @@ enum Layout {
     static let titleBar: CGFloat = 34
     static let addressBar: CGFloat = 38            // web windows: back, forward, reload, address field
     static let bookmarksBar: CGFloat = 30          // under it, when there are bookmarks (Browsing.showsBookmarksBar)
-    static let taskbar: CGFloat = 56            // the strip the floating dock pills sit in (0.9.18)
+    static let taskbar: CGFloat = 56
     static let resizeGrip: CGFloat = 18       // corner grab
     static let edgeGrab: CGFloat = 6          // how far outside a window's edge it can still be grabbed to resize
     static let minWindowSize = CGSize(width: 360, height: 260)
@@ -70,9 +70,8 @@ enum Layout {
         return (rects, nil)
     }
 
-    // The dock (0.9.18, iPhone/Duo style): one floating pill of icon slots, left of the tray pill.
-    static let dockHeight: CGFloat = 48           // the pill
-    static let dockBottom: CGFloat = 4            // gap under the pill
+    // Taskbar layout: application and system controls share one bottom bar.
+    static let dockHeight = taskbar
     static let dockPad: CGFloat = 10              // padding inside the pill
     static let dockGap: CGFloat = 10              // between slots
     static let dockIcon: CGFloat = 34             // slot width; shrinks to dockIconMin when crowded
@@ -1753,13 +1752,12 @@ final class DesktopModel: ObservableObject {
 
     // MARK: Dock layout (0.9.18)
 
-    /// The strip the dock pill floats in: the bottom of the screen, left of the tray pill and of
-    /// any record / downloads pills.
+    /// Available space before the recording, download, and system controls.
     var dockArea: CGRect {
         var right = trayRect.minX
         if let r = downloadsButtonRect { right = r.minX }
         if let r = recordButtonRect { right = r.minX }
-        return CGRect(x: 8, y: screenSize.height - Layout.dockBottom - Layout.dockHeight,
+        return CGRect(x: 8, y: taskbarTop,
                       width: max(0, right - 8 - 8), height: Layout.dockHeight)
     }
 
@@ -1775,20 +1773,6 @@ final class DesktopModel: ObservableObject {
         return min(Layout.dockIcon, max(Layout.dockIconMin, per.rounded(.down)))
     }
 
-    private var dockContentWidth: CGFloat {
-        let apps = taskEntries.count, count = 5 + dockCells + apps, s = dockIconSize
-        var w = Layout.dockPad * 2 + Layout.dockGap * CGFloat(count - 1)
-            + CGFloat(dockCells) * Layout.workspaceCell + CGFloat(5 + apps) * s
-        if apps > 0 { w += Layout.dockDivider - Layout.dockGap }
-        return min(w, dockArea.width)
-    }
-
-    /// The dock pill, centered in its strip.
-    var dockRect: CGRect {
-        let area = dockArea, w = dockContentWidth
-        return CGRect(x: area.minX + (area.width - w) / 2, y: area.minY, width: w, height: area.height).integral
-    }
-
     /// Every slot in the dock, in order: the system buttons, the workspace cells when on, then the
     /// apps (pinned first). Apps that do not fit are left out - Recent apps and ⌘+Tab reach them -
     /// rather than running under the tray.
@@ -1801,15 +1785,15 @@ final class DesktopModel: ObservableObject {
                                  DockSlot(kind: .back, entry: nil, rect: .zero)]
         for n in 0..<dockCells { items.append(DockSlot(kind: .workspace(n), entry: nil, rect: .zero)) }
         for e in taskEntries { items.append(DockSlot(kind: nil, entry: e, rect: .zero)) }
-        let limit = dockRect.maxX - Layout.dockPad + 0.5
-        var x = dockRect.minX + Layout.dockPad
+        let limit = dockArea.maxX - Layout.dockPad
+        var x = dockArea.minX + Layout.dockPad
         var slots: [DockSlot] = []
-        let y = dockRect.minY + (Layout.dockHeight - Layout.buttonHeight) / 2
+        let y = dockArea.minY + (Layout.dockHeight - Layout.buttonHeight) / 2
         for (i, item) in items.enumerated() {
             let w = item.kind == nil ? s : (item.kind.map { if case .workspace = $0 { return Layout.workspaceCell } else { return s } } ?? s)
             guard x + w <= limit else { break }   // left out: Recent apps and ⌘+Tab reach it
             slots.append(DockSlot(kind: item.kind, entry: item.entry,
-                                  rect: CGRect(x: x, y: y, width: w, height: Layout.buttonHeight).integral))
+                                  rect: CGRect(x: x, y: y, width: w, height: Layout.buttonHeight)))
             x += w
             if i < items.count - 1 {
                 x += items[i + 1].entry != nil && item.entry == nil ? Layout.dockDivider : Layout.dockGap
@@ -1822,7 +1806,7 @@ final class DesktopModel: ObservableObject {
     var dockDividerRect: CGRect? {
         guard let first = dockSlots.firstIndex(where: { $0.entry != nil }), first > 0 else { return nil }
         let mid = (dockSlots[first - 1].rect.maxX + dockSlots[first].rect.minX) / 2
-        return CGRect(x: mid - 0.5, y: dockRect.minY + 12, width: 1, height: Layout.dockHeight - 24)
+        return CGRect(x: mid - 0.5, y: dockArea.minY + 12, width: 1, height: Layout.dockHeight - 24)
     }
 
     var startButtonRect: CGRect { dockSlots.first { $0.kind == .launcher }?.rect ?? .zero }
@@ -1838,11 +1822,11 @@ final class DesktopModel: ObservableObject {
         return dockSlots.first { $0.kind == kind }?.rect ?? .zero
     }
 
-    /// The tray pill, floating at the right of the dock's strip (0.9.18).
+    /// System status at the right end of the taskbar.
     var trayRect: CGRect {
         let w = Layout.trayWidth(for: screenSize.width)
         return CGRect(x: screenSize.width - Layout.showDesktopWidth - w,
-                      y: screenSize.height - Layout.dockBottom - Layout.dockHeight,
+                      y: taskbarTop,
                       width: w, height: Layout.dockHeight).integral
     }
 
@@ -1854,7 +1838,7 @@ final class DesktopModel: ObservableObject {
 
     var showDesktopRect: CGRect {
         CGRect(x: screenSize.width - Layout.showDesktopWidth,
-               y: screenSize.height - Layout.dockBottom - Layout.dockHeight,
+               y: taskbarTop,
                width: Layout.showDesktopWidth, height: Layout.dockHeight)
     }
 
