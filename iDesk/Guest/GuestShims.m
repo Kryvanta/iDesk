@@ -33,6 +33,10 @@
 //    - iDesk's own texts are still found when a guest bundle stands in as the main bundle.
 //    - exit() called by the guest (often an anti-tamper check) is recorded, so the report says why iDesk quit.
 // 4. Old libraries in tweaked apps import libstdc++ functions iOS has removed: they do nothing instead of crashing.
+// 5. iDesk drives the external display itself. An app that sees it (UIScreen.screens, the external display's scene,
+//    a captured main screen) acts as if the iPhone were mirrored and may refuse to play there: YouTube says
+//    "No stream", as it does outside iDesk while the iPhone mirrors over a cable. Apps see the iPhone screen alone,
+//    and AVPlayer never moves video to the external screen by itself (it plays in the app's desktop window).
 //
 // "The app whose code asks" is found from the call stack: the nearest frame in a guest app's executable, or
 // failing that in one of its frameworks. A system framework working for a guest from a run loop callback has
@@ -590,6 +594,63 @@ static void *ShimDlopen(const char *path, int mode) {
     return gDlopenFrom(path, mode, returnAddress);
 }
 
+// MARK: - 5. The external display, hidden from apps
+
+static uintptr_t gHostStart, gHostEnd;         // iDesk's own code
+
+/// Asked by guest code (or the system on its behalf), not by iDesk: iDesk needs the real answers.
+static BOOL AskedByGuest(uintptr_t caller) {
+    caller = StripPointerAuth(caller);
+    if (caller >= gHostStart && caller < gHostEnd) return NO;
+    return AppFromStack(caller) >= 0;
+}
+
+static BOOL IsExternalRole(UISceneSession *session) {
+    return [session.role isEqualToString:UIWindowSceneSessionRoleExternalDisplayNonInteractive];
+}
+
+static NSArray *(*gScreens)(id, SEL);
+static NSArray *ShimScreens(id self, SEL _cmd) {
+    NSArray *all = gScreens(self, _cmd);
+    if (all.count < 2 || !AskedByGuest((uintptr_t)__builtin_return_address(0))) return all;
+    return @[UIScreen.mainScreen];
+}
+
+static BOOL (*gIsCaptured)(id, SEL);
+static BOOL ShimIsCaptured(id self, SEL _cmd) {
+    return AskedByGuest((uintptr_t)__builtin_return_address(0)) ? NO : gIsCaptured(self, _cmd);
+}
+
+static NSSet *(*gConnectedScenes)(id, SEL);
+static NSSet *ShimConnectedScenes(id self, SEL _cmd) {
+    NSSet<UIScene *> *all = gConnectedScenes(self, _cmd);
+    if (all.count < 2 || !AskedByGuest((uintptr_t)__builtin_return_address(0))) return all;
+    return [all objectsPassingTest:^BOOL(UIScene *scene, BOOL *stop) { return !IsExternalRole(scene.session); }];
+}
+
+static NSSet *(*gOpenSessions)(id, SEL);
+static NSSet *ShimOpenSessions(id self, SEL _cmd) {
+    NSSet<UISceneSession *> *all = gOpenSessions(self, _cmd);
+    if (all.count < 2 || !AskedByGuest((uintptr_t)__builtin_return_address(0))) return all;
+    return [all objectsPassingTest:^BOOL(UISceneSession *session, BOOL *stop) { return !IsExternalRole(session); }];
+}
+
+static void (*gSetUsesExternalPlayback)(id, SEL, BOOL);
+static void ShimSetUsesExternalPlayback(id self, SEL _cmd, BOOL uses) { gSetUsesExternalPlayback(self, _cmd, NO); }
+
+static void HideExternalDisplay(void) {
+    MachOTextRange(_dyld_get_image_header(0), _dyld_get_image_vmaddr_slide(0), &gHostStart, &gHostEnd);
+    gScreens = (void *)GuestShimsReplaceMethod(UIScreen.class, @selector(screens), YES, (IMP)ShimScreens);
+    gIsCaptured = (void *)GuestShimsReplaceMethod(UIScreen.class, @selector(isCaptured), NO, (IMP)ShimIsCaptured);
+    gConnectedScenes = (void *)GuestShimsReplaceMethod(UIApplication.class, @selector(connectedScenes), NO, (IMP)ShimConnectedScenes);
+    gOpenSessions = (void *)GuestShimsReplaceMethod(UIApplication.class, @selector(openSessions), NO, (IMP)ShimOpenSessions);
+    Class player = NSClassFromString(@"AVPlayer");
+    if (player) {
+        gSetUsesExternalPlayback = (void *)GuestShimsReplaceMethod(player, @selector(setUsesExternalPlaybackWhileExternalScreenIsActive:),
+                                                                   NO, (IMP)ShimSetUsesExternalPlayback);
+    }
+}
+
 // MARK: - Rewriting symbol pointers
 
 // Old tweak libraries import the C++ runtime of libstdc++, which iOS removed (libc++ has its own, in std::__1).
@@ -994,6 +1055,7 @@ int GuestShimsBeginApp(NSBundle *bundle) {
         gAppKeyWindow = (void *)GuestShimsReplaceMethod(UIApplication.class, NSSelectorFromString(@"keyWindow"), NO, (IMP)ShimAppKeyWindow);
         gAppWindows = (void *)GuestShimsReplaceMethod(UIApplication.class, NSSelectorFromString(@"windows"), NO, (IMP)ShimAppWindows);
         gSceneKeyWindow = (void *)GuestShimsReplaceMethod(UIWindowScene.class, @selector(keyWindow), NO, (IMP)ShimSceneKeyWindow);
+        HideExternalDisplay();
 
         // Called right away for every image already loaded (gActive is still NO, so they are skipped),
         // then for each guest image as dyld adds it, before its initializers run.
