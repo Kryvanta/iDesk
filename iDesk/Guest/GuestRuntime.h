@@ -16,6 +16,9 @@ NS_ASSUME_NONNULL_BEGIN
                                     scene:(UIWindowScene *)scene
                                     error:(NSError **)error;
 
+/// A closed guest window leaves its code and process-wide hooks loaded until iDesk exits.
++ (BOOL)hasLoadedOtherAppThanBundleAtPath:(NSString *)bundlePath NS_SWIFT_NAME(hasLoadedOtherApp(thanBundleAtPath:));
+
 /// The app's visible windows, bottom to top (empty until it shows one).
 + (NSArray<UIWindow *> *)windowsOfAppWithWindow:(UIWindow *)handle;
 

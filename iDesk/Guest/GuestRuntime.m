@@ -778,6 +778,13 @@ static UIWindow *Launch(GuestAppRecord *record, GuestMain entry, UIWindowScene *
 
 @implementation GuestRuntime
 
++ (BOOL)hasLoadedOtherAppThanBundleAtPath:(NSString *)bundlePath {
+    for (GuestAppRecord *app in gApps) {
+        if (![app.bundlePath isEqualToString:bundlePath]) return YES;
+    }
+    return NO;
+}
+
 + (UIWindow *)launchBundleAtPath:(NSString *)bundlePath scene:(UIWindowScene *)scene error:(NSError **)error {
     if (!gApps) gApps = [NSMutableArray array];
     for (GuestAppRecord *app in gApps) {

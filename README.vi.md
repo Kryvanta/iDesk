@@ -63,9 +63,11 @@ scripts/build-ipa.sh      # xuất ra build/iDesk.ipa
 3. Mở lại iDesk: các app nằm trong menu ứng dụng.
 
 iOS chỉ chạy code nằm trong app đã cài, nên phải cài lại. App từ App Store không hiện được. Thông báo đẩy, iCloud và
-chạy nền không có, và mọi app dùng chung bộ nhớ của iDesk.
+chạy nền không có. Các app chạy trong tiến trình iDesk dùng chung bộ nhớ của nó.
 
 **Lỗi đã biết:** YouTube có thể báo "Không có luồng"; Facebook có thể đòi captcha; vài IPA mod làm iOS đóng iDesk.
+Trên iOS 18 trở lên, app iOS thứ hai chạy trong tiến trình riêng để các app không ảnh hưởng lẫn nhau;
+app đó có thể không thấy dữ liệu đã lưu trong tiến trình chung của iDesk. Trên iOS 17 không thể mở app iOS thứ hai.
 
 ## Phát triển
 

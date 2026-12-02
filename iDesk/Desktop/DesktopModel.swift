@@ -1193,6 +1193,15 @@ final class DesktopModel: ObservableObject {
         guard canOpenAnother(), let scene = PhoneWindow.current?.windowScene else { return }
 
         if Self.appsInOwnProcess, GuestProcess.isAvailable { openAppInProcess(app); return }
+        if GuestRuntime.hasLoadedOtherApp(thanBundleAtPath: app.bundleURL.path) {
+            guard GuestProcess.isAvailable else {
+                notice = String(localized: "Opening another iOS app safely needs iOS 18 or later and the iDesk extension kept when signing.")
+                return
+            }
+            showToast(String(localized: "Opening in a separate process. Saved app data may be unavailable."))
+            openAppInProcess(app)
+            return
+        }
         CrashReporter.setGuestName(app.name)
         do {
             try GuestStore.shared.prepareForLaunch(app)
@@ -2813,16 +2822,17 @@ final class DesktopModel: ObservableObject {
     /// keeps its memory and may keep working. Quitting it completely closes iDesk itself (everything else is saved and
     /// comes back when iDesk opens again, without this app).
     func quitAppCompletely(_ app: GuestApp) {
-        for w in windows where w.guestApp == app { close(w) }
+        if let w = windows.first(where: { $0.guestApp == app && $0.process != nil }) {
+            close(w)
+            return
+        }
+        // Do not close the guest window first: its background callback can block the main thread and prevent exit.
         saveNow()
         let others = (UserDefaults.standard.stringArray(forKey: Keys.openApps) ?? []).filter { $0 != app.id }
         UserDefaults.standard.set(others, forKey: Keys.openApps)
         UserDefaults.standard.synchronize()
-        showToast(String(localized: "\(app.name) is quitting: open iDesk again to go on."))
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
-            CrashReporter.quitCleanly()
-            exit(0)
-        }
+        CrashReporter.quitCleanly()
+        exit(0)
     }
 
     /// Pinch on the trackpad: a web page zooms (as ⌘ + / −), an iOS app zooms what is zoomable under the pointer.

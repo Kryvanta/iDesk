@@ -62,9 +62,11 @@ scripts/build-ipa.sh      # writes build/iDesk.ipa
 3. Open iDesk again: the apps are in the app menu.
 
 iOS only runs code inside an installed app, hence the reinstall. App Store apps can't be shown. Push notifications,
-iCloud and background tasks don't work, and all apps share iDesk's memory.
+iCloud and background tasks don't work. Apps running inside iDesk's process share its memory.
 
 **Known issues:** YouTube may say "No stream"; Facebook may ask for a captcha; some modded IPAs make iOS close iDesk.
+On iOS 18+, opening a second iOS app uses a separate process to keep guest apps from interfering with each other;
+that app may not see data saved in iDesk's shared process. On iOS 17, opening a second iOS app is unavailable.
 
 ## Development
 
