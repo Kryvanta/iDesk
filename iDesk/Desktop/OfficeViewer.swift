@@ -231,7 +231,7 @@ enum OfficeViewer {
         allMatchRanges(pattern, in: text).compactMap { $0.first }
     }
 
-    /// Every match as its capture groups: [whole match, group 1, group 2, …].
+    /// Every match as its capture groups: [whole match, group 1, group 2, ...].
     private static func allMatchRanges(_ pattern: String, in text: String) -> [[String]] {
         guard let re = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { return [] }
         return re.matches(in: text, range: NSRange(text.startIndex..., in: text)).map { m in

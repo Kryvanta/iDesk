@@ -36,7 +36,7 @@ enum CodeSigner {
 
     // MARK: Signing one file
 
-    /// Re-signs the file in place. `identity == nil` → ad-hoc signature.
+    /// Re-signs the file in place. When `identity == nil`, writes an ad-hoc signature.
     static func sign(_ url: URL, identifier: String, identity: Identity?) throws {
         var data = try Data(contentsOf: url)
         guard data.le32(0) == 0xfeed_facf else { throw Failure.notThinMachO }
@@ -301,7 +301,7 @@ struct EmbeddedSignature {
         return offset > 0 ? cd.cString(offset, max: 64) : nil
     }
 
-    /// Certificates in the CMS signature. BlobWrapper: magic + length + CMS → SignedData → [0] certificates.
+    /// Certificates in the CMS signature. BlobWrapper: magic + length + CMS, SignedData, [0] certificates.
     var certificates: [Data] {
         guard let wrapper = cms, wrapper.count > 8 else { return [] }
         let body = Data(wrapper.dropFirst(8))
@@ -389,7 +389,7 @@ enum DER {
         return nodes
     }
 
-    /// tbsCertificate: [0] version, serial, sigAlg, issuer, validity, subject, …
+    /// tbsCertificate: [0] version, serial, sigAlg, issuer, validity, subject, etc.
     private static func tbsFields(of certificate: Data) -> [Node] {
         guard let cert = children(of: certificate).first,
               let tbs = children(of: cert.body).first else { return [] }

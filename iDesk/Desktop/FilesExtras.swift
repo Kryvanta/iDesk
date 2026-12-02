@@ -4,7 +4,7 @@ import Foundation
 /// back where they were; "Empty Trash", or deleting from inside it, removes them for good.
 enum Trash {
     static let folder = ".Trash"
-    private static let key = "iDesk.trashOrigins"     // name in the Trash → path it came from
+    private static let key = "iDesk.trashOrigins"     // name in the Trash mapped to path it came from
 
     static var url: URL {
         let url = FileStore.downloads.appendingPathComponent(folder, isDirectory: true)
@@ -104,7 +104,7 @@ enum Compressor {
     }
 }
 
-/// Finds files whose text contains what is typed (text, Markdown, CSV, JSON, HTML, code…), anywhere in Files.
+/// Finds files whose text contains what is typed (text, Markdown, CSV, JSON, HTML, code, etc.), anywhere in Files.
 enum ContentSearch {
     static let textExtensions: Set<String> = ["txt", "md", "markdown", "csv", "tsv", "json", "xml", "html", "htm", "css", "js",
                                                "swift", "py", "c", "h", "m", "java", "kt", "sh", "yml", "yaml", "log", "ini", "rtf", "tex"]

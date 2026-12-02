@@ -41,7 +41,7 @@ enum DynamicWallpaper {
 
 // MARK: - Night filter
 
-/// Settings → Display → Night filter: warmer colours on the display (less blue light), always or from 21:00 to 7:00.
+/// Settings > Display > Night filter: warmer colours on the display (less blue light), always or from 21:00 to 7:00.
 enum NightFilter {
     enum Mode: Int { case off, schedule, always }
     private static let key = "iDesk.nightFilter"

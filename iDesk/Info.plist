@@ -74,7 +74,7 @@
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Shows the weather where you are in the desktop widget, and lets apps running in iDesk use your location.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Voice typing on the desktop, and apps running in iDesk that use the microphone.</string>
+	<string>An app running in iDesk needs this permission.</string>
 	<key>NSMotionUsageDescription</key>
 	<string>An app running in iDesk needs this permission.</string>
 	<key>NSNearbyInteractionUsageDescription</key>
@@ -90,7 +90,7 @@
 	<key>NSSensorKitUsageDescription</key>
 	<string>An app running in iDesk needs this permission.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Turns what you say into text for voice typing on the desktop.</string>
+	<string>An app running in iDesk needs this permission.</string>
 	<key>NSUserTrackingUsageDescription</key>
 	<string>An app running in iDesk needs this permission.</string>
 	<key>UIApplicationSceneManifest</key>

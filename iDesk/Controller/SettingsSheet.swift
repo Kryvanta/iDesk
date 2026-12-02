@@ -23,7 +23,7 @@ enum InputSettings {
     }
 
     /// The mouse mode button on the iPhone's trackpad. It shows by itself while AssistiveTouch is on or iOS reports
-    /// a mouse; this keeps it there all the time (Settings → Accessibility).
+    /// a mouse; this keeps it there all the time (Settings > Accessibility).
     static let alwaysShowMouseModeKey = "iDesk.alwaysShowMouseMode"
     static var alwaysShowMouseMode: Bool {
         get { UserDefaults.standard.bool(forKey: alwaysShowMouseModeKey) }
@@ -47,6 +47,7 @@ struct SettingsSheet: View {
     @AppStorage(InputSettings.alwaysShowMouseModeKey) private var alwaysShowMouseMode = false
     @State private var displayMode = ExternalDisplay.resolution.map { ExternalDisplay.name(of: $0) } ?? "auto"
     @State private var fitsOverscan = ExternalDisplay.fitsOverscan
+    @State private var ownProcess = DesktopModel.appsInOwnProcess
 
     /// What the connected display offers, plus the usual TV/monitor modes for choosing ahead of time.
     private var displayModes: [String] {
@@ -115,6 +116,20 @@ struct SettingsSheet: View {
                 } header: {
                     Text("Accessibility")
                 }
+
+                Section {
+                    Toggle(isOn: $ownProcess) {
+                        Label("iOS apps in their own process", systemImage: "square.stack.3d.up")
+                    }
+                    .disabled(!GuestProcess.isAvailable)
+                } header: {
+                    Text("Test")
+                } footer: {
+                    Text(GuestProcess.isAvailable
+                         ? "A crashing app no longer closes iDesk, and closing its window quits it. Apps start without their saved data."
+                         : "Needs iOS 18 or later, and extensions kept when signing iDesk.")
+                }
+                .onChange(of: ownProcess) { _, v in DesktopModel.appsInOwnProcess = v }
 
                 Section("Help") {
                     Button { showWelcome = true } label: {

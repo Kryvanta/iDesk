@@ -1,107 +1,6 @@
 import SwiftUI
-import Speech
-import AVFoundation
 import GameController
 import WebKit
-
-// MARK: - Voice typing
-
-/// The microphone button on the iPhone: speak, and the words go where the desktop is typing (in the iPhone's
-/// language: Vietnamese on a Vietnamese iPhone). Tap again to stop; what was said is typed when it ends.
-final class VoiceTyping: ObservableObject {
-    static let shared = VoiceTyping()
-    @Published private(set) var isListening = false
-    @Published private(set) var heard = ""
-    @Published var problem: String?
-
-    private let engine = AVAudioEngine()
-    private var request: SFSpeechAudioBufferRecognitionRequest?
-    private var task: SFSpeechRecognitionTask?
-    private var recognizer: SFSpeechRecognizer? { SFSpeechRecognizer(locale: Locale(identifier: Locale.preferredLanguages.first ?? "vi-VN")) }
-
-    func toggle() { isListening ? stop(send: true) : start() }
-
-    private func start() {
-        problem = nil
-        SFSpeechRecognizer.requestAuthorization { status in
-            AVAudioApplication.requestRecordPermission { granted in
-                DispatchQueue.main.async {
-                    guard status == .authorized, granted else {
-                        self.problem = String(localized: "Allow Microphone and Speech Recognition for iDesk in the iPhone's Settings.")
-                        return
-                    }
-                    self.begin()
-                }
-            }
-        }
-    }
-
-    private func begin() {
-        guard let recognizer, recognizer.isAvailable else {
-            problem = String(localized: "Voice typing is not available for this language right now."); return
-        }
-        let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playAndRecord, mode: .measurement, options: [.duckOthers, .defaultToSpeaker, .allowBluetooth])
-        try? session.setActive(true, options: .notifyOthersOnDeactivation)
-        let request = SFSpeechAudioBufferRecognitionRequest()
-        request.shouldReportPartialResults = true
-        request.addsPunctuation = true
-        self.request = request
-        heard = ""
-        let input = engine.inputNode
-        input.removeTap(onBus: 0)
-        input.installTap(onBus: 0, bufferSize: 1024, format: input.outputFormat(forBus: 0)) { buffer, _ in request.append(buffer) }
-        engine.prepare()
-        do { try engine.start() } catch {
-            problem = error.localizedDescription; return
-        }
-        isListening = true
-        task = recognizer.recognitionTask(with: request) { [weak self] result, error in
-            DispatchQueue.main.async {
-                guard let self else { return }
-                if let result { self.heard = result.bestTranscription.formattedString }
-                if result?.isFinal == true || error != nil, self.isListening { self.stop(send: true) }
-            }
-        }
-    }
-
-    func stop(send: Bool) {
-        guard isListening else { return }
-        isListening = false
-        engine.stop()
-        engine.inputNode.removeTap(onBus: 0)
-        request?.endAudio()
-        task?.cancel()
-        task = nil
-        request = nil
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
-        let text = heard.trimmingCharacters(in: .whitespacesAndNewlines)
-        heard = ""
-        if send, !text.isEmpty { DesktopModel.shared.typeText(text + " ") }
-    }
-}
-
-/// Over the iPhone's controls while listening: what has been heard so far.
-struct VoiceTypingBanner: View {
-    @ObservedObject var voice = VoiceTyping.shared
-    var body: some View {
-        if voice.isListening || voice.problem != nil {
-            HStack(spacing: 10) {
-                Image(systemName: voice.isListening ? "waveform" : "exclamationmark.triangle")
-                    .symbolEffect(.variableColor.iterative, isActive: voice.isListening)
-                    .foregroundStyle(voice.isListening ? Color.red : Color.orange)
-                Text(verbatim: voice.isListening ? (voice.heard.isEmpty ? String(localized: "Listening… tap the microphone again to type it") : voice.heard)
-                                                 : (voice.problem ?? ""))
-                    .font(.callout).lineLimit(3)
-                Spacer(minLength: 0)
-            }
-            .padding(12)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .padding(.horizontal, 14)
-            .onTapGesture { voice.problem = nil }
-        }
-    }
-}
 
 // MARK: - Emoji
 
@@ -186,7 +85,7 @@ struct EmojiPanelView: View {
 
 // MARK: - Text replacement
 
-/// Settings → Typing → Text replacement: a short code typed on the desktop ("@@") becomes a phrase (an e-mail
+/// Settings > Typing > Text replacement: a short code typed on the desktop ("@@") becomes a phrase (an e-mail
 /// address, a greeting) when followed by a space, Enter or punctuation.
 enum TextReplacements {
     private static let key = "iDesk.textReplacements"

@@ -18,7 +18,7 @@ final class Compatibility: ObservableObject {
 
     @Published private(set) var entries: [Entry] = Compatibility.cached ?? Compatibility.builtIn
 
-    private static let url = URL(string: "https://raw.githubusercontent.com/itshieuk/iDesk/main/compat.json")!
+    private static let url = URL(string: "https://raw.githubusercontent.com/Kryvanta/iDesk/main/compat.json")!
     private static let cacheKey = "iDesk.compatList"
     private var fetched = false
 

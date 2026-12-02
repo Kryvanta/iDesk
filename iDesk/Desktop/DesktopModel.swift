@@ -47,7 +47,7 @@ enum Layout {
         CGRect(x: f.minX + 108, y: f.minY + titleBar + 5, width: max(0, f.width - 180), height: 28)
     }
     static func bookmarkButton(in f: CGRect) -> CGRect { CGRect(x: f.maxX - 68, y: f.minY + titleBar + 5, width: 28, height: 28) }
-    /// ⋯: the browser's menu (new tab, history, bookmarks bar, browser settings…).
+    /// Browser menu (new tab, history, bookmarks bar, browser settings, etc.).
     static func browserMenuButton(in f: CGRect) -> CGRect { CGRect(x: f.maxX - 36, y: f.minY + titleBar + 5, width: 28, height: 28) }
 
     // Bookmarks bar, under the address bar: one button per bookmark while they fit, then » for the others.
@@ -385,7 +385,7 @@ final class DesktopModel: ObservableObject {
     /// Presentation mode (MediaModes.swift): the window being presented, and the laser pointer on it.
     @Published var presentation: PresentationState?
     @Published var laser: CGPoint?
-    /// Hot corners (Settings → Desktop): the pointer in a corner of the screen opens something.
+    /// Hot corners (Settings > Desktop): the pointer in a corner of the screen opens something.
     @Published var hotCorners: Bool = UserDefaults.standard.bool(forKey: Keys.hotCorners) {
         didSet { UserDefaults.standard.set(hotCorners, forKey: Keys.hotCorners) }
     }
@@ -397,7 +397,7 @@ final class DesktopModel: ObservableObject {
     @Published var selectedIcon: Int?
     @Published var notice: String?                 // error message shown on the iPhone
     @Published private(set) var apps: [GuestApp] = []
-    /// Wallpaper: 0…n are the built-in gradients, -1 is the user's photo (`customWallpaper`).
+    /// Wallpaper: 0...n are the built-in gradients, -1 is the user's photo (`customWallpaper`).
     @Published var wallpaper: Int = UserDefaults.standard.integer(forKey: Keys.wallpaper) {
         didSet {
             UserDefaults.standard.set(wallpaper, forKey: Keys.wallpaper)
@@ -409,7 +409,7 @@ final class DesktopModel: ObservableObject {
         }
     }
     @Published private(set) var customWallpaper: UIImage? = UIImage(contentsOfFile: DesktopModel.wallpaperFile.path)
-    /// External display brightness (0.2…1). Apps cannot change its backlight, so it is dimmed with an overlay.
+    /// External display brightness (0.2...1). Apps cannot change its backlight, so it is dimmed with an overlay.
     @Published var externalBrightness: Double = UserDefaults.standard.object(forKey: Keys.brightness) as? Double ?? 1 {
         didSet { UserDefaults.standard.set(externalBrightness, forKey: Keys.brightness) }
     }
@@ -453,7 +453,7 @@ final class DesktopModel: ObservableObject {
     }
     /// The keyboard shortcuts panel (⌘ + /).
     @Published var showShortcuts = false
-    /// iOS apps whose windows were open when iDesk last closed open again (Settings → Windows), unless iDesk quit
+    /// iOS apps whose windows were open when iDesk last closed open again (Settings > Windows), unless iDesk quit
     /// unexpectedly last time: one of them may be why, and opening it again would repeat it.
     @Published var reopenApps: Bool = UserDefaults.standard.object(forKey: Keys.reopenApps) as? Bool ?? true {
         didSet { UserDefaults.standard.set(reopenApps, forKey: Keys.reopenApps) }
@@ -483,9 +483,9 @@ final class DesktopModel: ObservableObject {
         return Device.newIssue(title: "[Crash] iDesk \(UpdateChecker.current)" + (problemApp.map { " · \($0)" } ?? ""),
                                label: "crash", body: body)
     }
-    /// The workspace (virtual desktop) shown, 0…workspaceCount-1: four of them.
+    /// The workspace (virtual desktop) shown, 0...workspaceCount-1: four of them.
     @Published private(set) var workspace = 0
-    /// Workspaces are off unless turned on in Settings → Desktop: then the taskbar shows 1 2 3 4, and the keys and
+    /// Workspaces are off unless turned on in Settings > Desktop: then the taskbar shows 1 2 3 4, and the keys and
     /// the four-finger swipe switch between them. Turning them off brings every window back to the one desktop.
     @Published var workspacesEnabled: Bool = UserDefaults.standard.bool(forKey: Keys.workspaces) {
         didSet {
@@ -533,6 +533,8 @@ final class DesktopModel: ObservableObject {
         case move(UUID, offset: CGPoint)
         case resize(UUID, edges: ResizeEdges, start: CGPoint, startFrame: CGRect)
         case guest(UUID)            // holding a "finger" down in a guest app
+        case webPending(UUID, from: CGPoint)   // pressed on a web page: a click, unless the pointer moves
+        case web(UUID)              // the button held down and moving on a web page
         case icon(Shortcut, from: CGPoint)   // pressed on an icon (desktop, app menu, a file in Files): moving drags it
         case filePending(from: CGPoint)      // pressed in Files: waiting for the page to say which file is there
         case sticky(UUID, offset: CGPoint)   // moving a sticky note by its top strip
@@ -857,7 +859,7 @@ final class DesktopModel: ObservableObject {
         quickLook = url
     }
 
-    /// ← → ↑ ↓ while previewing: the previous / next file, in the order the Files window shows them.
+    /// Arrow keys while previewing: the previous / next file, in the order the Files window shows them.
     private func stepQuickLook(_ delta: Int) {
         guard quickLook != nil, let id = quickLookWindow, let w = window(id) else { return }
         w.webView?.evaluateJavaScript("window.ideskStep && ideskStep(\(delta))")
@@ -1154,7 +1156,7 @@ final class DesktopModel: ObservableObject {
     }
 
     /// A file from Files dropped on a web page: put in the file field under it, or dropped on the page the way a
-    /// computer drops a file (Gmail, Drive, WhatsApp Web… take it as an upload).
+    /// computer drops a file (Gmail, Drive, WhatsApp Web, etc. take it as an upload).
     private func uploadFile(_ path: String, to w: DeskWindow, at point: CGPoint) {
         guard let url = FileStore.resolve(path), !FileStore.isFolder(url), let web = w.webView else {
             showToast(String(localized: "Drop a file, not a folder, on the page.")); return
@@ -1168,14 +1170,6 @@ final class DesktopModel: ObservableObject {
             if !ok { self?.showToast(String(localized: "The page did not take the file.")) }
         }
     }
-
-    #if DEBUG
-    /// Test helper: a file of Files dropped at a point, as if dragged there.
-    func debugDropFile(_ path: String, at p: CGPoint) {
-        guard let w = topWindow(at: p) else { return }
-        uploadFile(path, to: w, at: localPoint(p, in: w))
-    }
-    #endif
 
     private func magnifyPointer() {
         withAnimation(.spring(response: 0.25, dampingFraction: 0.6)) { cursor.magnify = 3.5 }
@@ -1199,6 +1193,7 @@ final class DesktopModel: ObservableObject {
         if let w = windows.first(where: { $0.guestApp == app }) { focus(w); return }
         guard canOpenAnother(), let scene = PhoneWindow.current?.windowScene else { return }
 
+        if Self.appsInOwnProcess, GuestProcess.isAvailable { openAppInProcess(app); return }
         CrashReporter.setGuestName(app.name)
         do {
             try GuestStore.shared.prepareForLaunch(app)
@@ -1233,6 +1228,40 @@ final class DesktopModel: ObservableObject {
         // Guest apps tend to grab the key window: give the keyboard back to iDesk.
         PhoneWindow.current?.makeKey()
         PhoneWindow.current?.claimKeyboard()
+    }
+
+    /// Test (Settings › Advanced): each iOS app in a process of its own (GuestProcess) instead of inside iDesk.
+    static var appsInOwnProcess: Bool {
+        get { UserDefaults.standard.bool(forKey: "iDesk.appsInOwnProcess") }
+        set { UserDefaults.standard.set(newValue, forKey: "iDesk.appsInOwnProcess") }
+    }
+
+    /// Opens the app in a process of its own: a crash ends only that app, and closing its window quits it.
+    func openAppInProcess(_ app: GuestApp) {
+        let screen = ExternalDisplay.screen ?? PhoneWindow.current?.screen ?? UIScreen.main
+        do { try GuestStore.shared.prepareForLaunch(app) } catch { notice = error.localizedDescription; return }
+        let area = desktopArea
+        let size = CGSize(width: min(430, area.width - 16), height: min(800 + Layout.titleBar, area.height - 16))
+        let step = CGFloat(windows.count % 8) * 32
+        let origin = CGPoint(x: min(max(8, area.width - size.width - 48 - step), area.width - size.width),
+                             y: max(8, min(24 + step, area.height - size.height)))
+        let frame = rememberedFrame(of: app) ?? CGRect(origin: origin, size: size)
+        let content = CGSize(width: frame.width, height: frame.height - Layout.titleBar)
+        GuestProcess.startBundle(atPath: app.bundleURL.path, screen: screen, size: content) { [weak self] process, error in
+            guard let self else { return }
+            guard let process else {
+                self.notice = error?.localizedDescription ?? String(localized: "The app's process did not start.")
+                return
+            }
+            let w = DeskWindow(app: app, process: process, frame: frame)
+            process.onExit = { [weak self, weak w] in
+                guard let self, let w, self.windows.contains(where: { $0.id == w.id }) else { return }
+                self.showToast(String(localized: "\(app.name) quit. iDesk and your other apps keep running."))
+                self.close(w)
+            }
+            self.add(w)
+            self.focusedID = w.id
+        }
     }
 
     /// Whether one more window fits under the limit. If not, says so and opens Recent apps to close one.
@@ -1375,6 +1404,8 @@ final class DesktopModel: ObservableObject {
         windows.removeAll { $0.id == w.id }
         // Closing an app: it gets the "went to the background" events, so it stops playing and pauses.
         if let guest = w.guestWindow { GuestRuntime.suspendApp(with: guest) }
+        // An app in a process of its own really quits: its memory is freed.
+        w.process?.terminate()
         focusedID = windows.last(where: { $0.isShown })?.id
         hoverInFlight = false
         scheduleSave()
@@ -1396,14 +1427,6 @@ final class DesktopModel: ObservableObject {
         minimizeStack.append(w.id)
         if focusedID == w.id { focusedID = windows.last(where: { $0.isShown })?.id }
         scheduleSave()
-    }
-
-    /// Touch pan scrolls when the press did not grab anything draggable (a title bar,
-    /// an icon, a widget, a sticky note, a resize edge, a guest app's own touch) and no area capture
-    /// is running.
-    var touchScrollsFreely: Bool {
-        if case .none = drag { return capture == nil }
-        return false
     }
 
     /// Coalesce window frame publishes during drags and pinch resizes to ~30/s so live web pages
@@ -1441,83 +1464,8 @@ final class DesktopModel: ObservableObject {
         w.frame = f
     }
 
-    /// Continuous pinch resize: the window under the fingers follows the pinch freely.
-    private var widenID: UUID?
-    private var widenBegin: CGRect = .zero
-    private var widenArmed = false
-    /// True while a pinch resize is driving, so two-finger scroll/drag yields mid-gesture.
-    private(set) var isWidenActive = false
     /// Most-recently-minimized first, so restore picks the window used last.
     private var minimizeStack: [UUID] = []
-    /// True while a two-finger pinch runs on the empty desktop (Show Desktop gesture).
-    private var desktopPinchArmed = false
-
-    func pinchWiden(scale: CGFloat, at p: CGPoint, state: UIGestureRecognizer.State) {
-        switch state {
-        case .began:
-            widenArmed = false
-            isWidenActive = false
-            desktopPinchArmed = false
-            if topWindow(at: p) == nil {
-                desktopPinchArmed = true
-                widenID = nil
-            } else if let w = topWindow(at: p) ?? focused, !w.isFullscreen {
-                widenID = w.id
-                widenBegin = w.frame
-            } else {
-                widenID = nil
-            }
-        case .changed:
-            if desktopPinchArmed {
-                if scale < 0.65, windows.contains(where: { $0.isShown }) {
-                    desktopPinchArmed = false
-                    Self.hapticTap()
-                    toggleShowDesktop()
-                } else if scale > 1.6, !hiddenByShowDesktop.isEmpty {
-                    desktopPinchArmed = false
-                    Self.hapticTap()
-                    toggleShowDesktop()
-                }
-                return
-            }
-            guard let id = widenID, let w = window(id) else { return }
-            if !widenArmed {
-                guard abs(scale - 1) > 0.07 else { return }
-                widenArmed = true
-                isWidenActive = true
-                if w.isMaximized || w.isSnapped {
-                    w.isMaximized = false
-                    w.isSnapped = false
-                    w.snap = nil
-                    w.frame = widenBegin
-                }
-            }
-            let s = min(max(scale, 0.25), 4)
-            if widenBegin.width * s < Layout.minWindowSize.width * 0.85 {
-                widenID = nil
-                widenArmed = false
-                isWidenActive = false
-                flushPendingFrame()
-                minimize(w)
-                return
-            }
-            let area = desktopArea
-            var f = CGRect.zero
-            f.size.width = min(max(widenBegin.width * s, Layout.minWindowSize.width), area.width)
-            f.size.height = min(max(widenBegin.height * s, Layout.minWindowSize.height), area.height)
-            f.origin.x = min(max(widenBegin.midX - f.width / 2, area.minX), area.maxX - f.width)
-            f.origin.y = min(max(widenBegin.midY - f.height / 2, area.minY), area.maxY - f.height)
-            setWindowFrame(w, f)
-        default:
-            flushPendingFrame()
-            if widenID != nil, widenArmed { scheduleSave() }
-            widenID = nil
-            widenArmed = false
-            isWidenActive = false
-            desktopPinchArmed = false
-        }
-    }
-
     /// The window covers the whole external display (taskbar included) when the page requests fullscreen.
     func setFullscreen(_ w: DeskWindow, _ on: Bool) {
         guard on != w.isFullscreen else { return }
@@ -1714,7 +1662,7 @@ final class DesktopModel: ObservableObject {
         scheduleSave()
     }
 
-    /// ⌘ + Ctrl+← / →, four-finger swipe: the previous / next workspace (wraps around).
+    /// ⌘ + Ctrl + Left / Right, four-finger swipe: the previous / next workspace (wraps around).
     func switchWorkspace(by step: Int) {
         guard isExternalConnected, workspacesEnabled else { return }
         setWorkspace((workspace + step + Self.workspaceCount) % Self.workspaceCount)
@@ -1729,7 +1677,7 @@ final class DesktopModel: ObservableObject {
         scheduleSave()
     }
 
-    /// ⌘ + Ctrl+Shift+← / →: the focused window goes to the previous / next workspace, and the desktop follows it.
+    /// ⌘ + Ctrl + Shift + Left / Right: the focused window goes to the previous / next workspace, and the desktop follows it.
     func moveFocusedToWorkspace(by step: Int) {
         guard workspacesEnabled, let w = focused else { return }
         w.workspace = (w.workspace + step + Self.workspaceCount) % Self.workspaceCount
@@ -2035,7 +1983,15 @@ final class DesktopModel: ObservableObject {
         case let .guest(id):
             guard let w = window(id) else { return }
             let local = localPoint(p, in: w)
+            if let process = w.process { process.touchMove(to: local); return }
             Self.guestInput { GuestTouch.move(to: local) }
+        case let .webPending(id, from):
+            guard hypot(p.x - from.x, p.y - from.y) > 4, let w = window(id), let web = w.webView else { return }
+            drag = .web(id)
+            WebInput.drag(web, .down, at: localPoint(from, in: w))
+            webDragMove(w, web)
+        case let .web(id):
+            if let w = window(id), let web = w.webView { webDragMove(w, web) }
         case let .icon(item, from):
             if iconDrag == nil, hypot(p.x - from.x, p.y - from.y) > 6 {
                 iconDrag = item
@@ -2123,16 +2079,6 @@ final class DesktopModel: ObservableObject {
         }
     }
 
-    /// Nothing interactive at this point: no window, desktop icon, widget, sticky note, panel or the
-    /// taskbar. A one-finger drag starting here moves the pointer itself instead of scrolling (0.9.14).
-    func desktopIsEmpty(at p: CGPoint) -> Bool {
-        guard !isLocked, capture == nil, quickLook == nil, contextMenu == nil, recents == nil,
-              !showLauncher, !showSpotlight, !showClipboard, !showEmoji, !showQuickPanel, banner == nil,
-              p.y < taskbarHitTop else { return false }
-        return pointerWindow(at: p) == nil && desktopIcon(at: p) == nil
-            && widget(at: p) == nil && stickyIndex(at: p) == nil
-    }
-
     /// Press (start of a drag): drag the title bar to move, an edge/corner to resize.
     func mouseDown() {
         if isLocked || showScreenSaver { noteInput(); return }
@@ -2199,11 +2145,36 @@ final class DesktopModel: ObservableObject {
                                            url: url.absoluteString, hue: 0.6, file: path), from: p)
                 self.moveCursor(dx: 0, dy: 0)
             }
+        } else if w.webView != nil, isOverContent(p, of: w) {
+            // On a page: a click (sent on release) unless the pointer moves first; then it is a drag.
+            drag = .webPending(w.id, from: p)
+        } else if let process = w.process, isOverContent(p, of: w) {
+            process.touchDown(at: localPoint(p, in: w))
+            drag = .guest(w.id)
         } else if let guest = w.guestWindow, isOverContent(p, of: w) {
-            // Press and drag in a guest app = put a finger down and move it (sliders, swipes…).
+            // Press and drag in a guest app = put a finger down and move it (sliders, swipes, etc.).
             let local = localPoint(p, in: w)
             Self.guestInput { Self.touchDown(at: local, in: guest) }
             drag = .guest(w.id)
+        }
+    }
+
+    /// One drag step in flight at a time; the newest point waits (a mouse moves far faster than a page answers).
+    private var webDragBusy = false
+    private var webDragNext: CGPoint?
+
+    private func webDragMove(_ w: DeskWindow, _ web: WKWebView) {
+        let local = localPoint(cursor.position, in: w)
+        if webDragBusy { webDragNext = local; return }
+        webDragBusy = true
+        WebInput.drag(web, .move, at: local) { [weak self, weak web] in
+            guard let self else { return }
+            self.webDragBusy = false
+            if let next = self.webDragNext, let web, case .web = self.drag {
+                self.webDragNext = nil
+                self.webDragBusy = true
+                WebInput.drag(web, .move, at: next) { [weak self] in self?.webDragBusy = false }
+            }
         }
     }
 
@@ -2216,7 +2187,12 @@ final class DesktopModel: ObservableObject {
             return
         }
         let wasDragging = isDragging
-        if isGuestDrag { Self.guestInput { GuestTouch.end() } }
+        if case let .web(id) = drag, let w = window(id), let web = w.webView {
+            webDragNext = nil
+            WebInput.drag(web, .up, at: localPoint(cursor.position, in: w))
+        }
+        if case let .guest(id) = drag, let process = window(id)?.process { process.touchUp() }
+        else if isGuestDrag { Self.guestInput { GuestTouch.end() } }
         if showTilePicker || tileHover != nil { withAnimation(.easeOut(duration: 0.15)) { showTilePicker = false }; tileHover = nil }
         if case let .move(id, _) = drag, let s = snapTarget, let w = window(id) {
             snap(w, s)
@@ -2371,6 +2347,8 @@ final class DesktopModel: ObservableObject {
             w.addressDraft = nil       // clicking the page leaves the address field
             if let guest = w.guestWindow {
                 tapGuest(guest, at: localPoint(p, in: w), hold: 0.06)
+            } else if let process = w.process {
+                tapProcess(process, at: localPoint(p, in: w), hold: 0.06)
             } else if let web = w.webView {
                 WebInput.click(web, at: localPoint(p, in: w), count: isDouble ? 2 : 1)
             }
@@ -2400,7 +2378,7 @@ final class DesktopModel: ObservableObject {
     /// Sends synthetic touches to the guest app on the next run loop turn instead of immediately.
     /// A mouse button or a real touch on the iPhone arrives as a touch event; sending another touch event to the
     /// guest window while UIKit is still dispatching the real one often gets the synthetic touch ignored
-    /// (left clicks in the app did nothing). The main queue is FIFO, so down → move → up stay in order.
+    /// (left clicks in the app did nothing). The main queue is FIFO, so down, move, and up stay in order.
     private static func guestInput(_ work: @escaping () -> Void) {
         DispatchQueue.main.async(execute: work)
     }
@@ -2409,6 +2387,13 @@ final class DesktopModel: ObservableObject {
     private static func touchDown(at point: CGPoint, in guest: UIWindow) {
         GuestRuntime.activateApp(with: guest)
         GuestTouch.begin(at: point, in: GuestRuntime.touchWindow(at: point, appWindow: guest))
+    }
+
+    /// Taps an app running in its own process.
+    private func tapProcess(_ process: GuestProcess, at point: CGPoint, hold: TimeInterval) {
+        guard !isGuestDrag else { return }
+        process.touchDown(at: point)
+        DispatchQueue.main.asyncAfter(deadline: .now() + hold) { process.touchUp() }
     }
 
     /// Taps the guest app: finger down, then up after `hold` seconds.
@@ -2589,9 +2574,10 @@ final class DesktopModel: ObservableObject {
                 tapGuest(guest, at: localPoint(p, in: w), hold: 0.7)
                 return
             }
+            if let process = w.process { tapProcess(process, at: localPoint(p, in: w), hold: 0.7); return }
             guard let web = w.webView else { return }
             WebInput.contextInfo(web, at: localPoint(p, in: w)) { [weak self, weak w] handled, href in
-                // The page has its own context menu (Google Docs, Drive…): let it handle the click.
+                // The page has its own context menu (Google Docs, Drive, etc.): let it handle the click.
                 guard let self, let w, !handled else { return }
                 self.presentMenu(self.webMenuItems(w, web, link: href.flatMap(URL.init(string:))), at: p)
             }
@@ -2860,7 +2846,9 @@ final class DesktopModel: ObservableObject {
         if isLocked || showScreenSaver { return }
         let p = cursor.position
         guard contextMenu == nil, p.y < taskbarHitTop, let w = topWindow(at: p), isOverContent(p, of: w) else { return }
-        if let guest = w.guestWindow {
+        if let process = w.process {
+            process.zoom(at: localPoint(p, in: w), scale: scale)
+        } else if let guest = w.guestWindow {
             let local = localPoint(p, in: w)
             Self.guestInput {
                 _ = GuestTouch.zoom(at: local, in: GuestRuntime.touchWindow(at: local, appWindow: guest), scale: scale)
@@ -2884,6 +2872,7 @@ final class DesktopModel: ObservableObject {
         }
         guard contextMenu == nil, recents == nil, !showQuickPanel, p.y < taskbarHitTop, let w = topWindow(at: p), isOverContent(p, of: w) else { return }
         if let term = w.terminal { term.scroll(dx: dx, dy: dy); return }
+        if let process = w.process { process.scroll(at: localPoint(p, in: w), dx: dx, dy: dy); return }
         if let guest = w.guestWindow {
             let local = localPoint(p, in: w)
             Self.guestInput {
@@ -2989,7 +2978,7 @@ final class DesktopModel: ObservableObject {
 
     // MARK: Bookmarks & desktop shortcuts
 
-    /// The ☆ in the address bar (and the page's right-click menu).
+    /// Bookmark star in the address bar (and the page's right-click menu).
     func toggleBookmark(_ w: DeskWindow) {
         guard let url = w.webView?.url, Browsing.isWebPage(url) else { return }
         Browsing.shared.toggleBookmark(url, title: w.title)
@@ -3052,7 +3041,7 @@ final class DesktopModel: ObservableObject {
         w.selectTab((w.activeTab + (backwards ? -1 : 1) + w.tabs.count) % w.tabs.count)
     }
 
-    /// ⌘1…9: that tab (9: the last one).
+    /// ⌘1...9: that tab (9: the last one).
     func selectTab(number n: Int) {
         guard let w = focused, w.isBrowser, !w.tabs.isEmpty else { return }
         w.selectTab(n == 9 ? w.tabs.count - 1 : min(n - 1, w.tabs.count - 1))
@@ -3125,7 +3114,7 @@ final class DesktopModel: ObservableObject {
         send(s)
     }
 
-    /// Ctrl + letter while a terminal is focused: a control byte for the shell (Ctrl+C, Ctrl+Z…),
+    /// Ctrl + letter while a terminal is focused: a control byte for the shell (Ctrl+C, Ctrl+Z, etc.),
     /// not one of the desktop's shortcuts. True when a terminal took it.
     func terminalControl(_ letter: Character) -> Bool {
         guard let term = focused?.terminal,
@@ -3138,10 +3127,11 @@ final class DesktopModel: ObservableObject {
     private func send(_ s: String) {
         if let term = focused?.terminal { TerminalMods.send(s, to: term) }   // sticky bar modifiers apply
         else if let guest = focused?.guestWindow { Self.inAppWindows(of: guest) { GuestTouch.insertText(s, in: $0) } }
+        else if let process = focused?.process { process.insertText(s) }
         else if let web = focused?.webView { WebInput.type(web, text: s) }
     }
 
-    /// The terminal key bar: a special key (arrows, Esc, Tab, F1-F12…) to the focused terminal.
+    /// The terminal key bar: a special key (arrows, Esc, Tab, F1-F12, etc.) to the focused terminal.
     func terminalKey(_ name: String) {
         focused?.terminal?.keySpecial(name)
     }
@@ -3180,6 +3170,7 @@ final class DesktopModel: ObservableObject {
         if let w = editingAddress { if w.addressDraft?.isEmpty == false { w.addressDraft?.removeLast() }; return }
         if let term = focused?.terminal { term.keyBackspace() }
         else if let guest = focused?.guestWindow { Self.inAppWindows(of: guest) { GuestTouch.deleteBackward(in: $0) } }
+        else if let process = focused?.process { process.deleteBackward() }
         else if let web = focused?.webView { WebInput.backspace(web) }
     }
     func pressEnter() {
@@ -3201,6 +3192,7 @@ final class DesktopModel: ObservableObject {
             Self.inAppWindows(of: guest) { GuestTouch.insertText("\n", in: $0) }
             refreshGuestKeyboard(guest, after: 0.3)
         }
+        else if let process = focused?.process { process.insertText("\n") }
         else if let web = focused?.webView { WebInput.enter(web) }
     }
 
@@ -3209,7 +3201,7 @@ final class DesktopModel: ObservableObject {
         for window in GuestRuntime.windowsOfApp(with: guest).reversed() where type(window) { return }
     }
 
-    /// Back (taskbar button, Esc in an app, Alt+←): closes what is open on top first, then goes back
+    /// Back (taskbar button, Esc in an app, Alt+Left): closes what is open on top first, then goes back
     /// in the focused window - the previous page of a web window, the previous screen of an app.
     func goBack() {
         if quickLook != nil { quickLook = nil; return }

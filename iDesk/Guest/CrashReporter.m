@@ -20,11 +20,11 @@
 
 // Records why iDesk quit (usually a guest app sharing the process), so the user can send it on the next launch.
 //
-// Three layers, because guest apps often install their own crash handlers (Crashlytics…) over iDesk's:
-// 1. Signals (SIGSEGV, SIGABRT…) and Objective‑C exceptions. Re-claimed periodically if overridden, and after
+// Three layers, because guest apps often install their own crash handlers (Crashlytics, etc.) over iDesk's:
+// 1. Signals (SIGSEGV, SIGABRT, etc.) and Objective-C exceptions. Re-claimed periodically if overridden, and after
 //    recording they are forwarded to the guest's handler so it keeps working.
-// 2. A Mach exception port: catches EXC_BAD_ACCESS… even when signals are blocked elsewhere.
-// 3. A "running" heartbeat every 2 seconds (guest app, memory). A SIGKILL from iOS (out of memory, code signing…)
+// 2. A Mach exception port: catches EXC_BAD_ACCESS, etc. even when signals are blocked elsewhere.
+// 3. A "running" heartbeat every 2 seconds (guest app, memory). A SIGKILL from iOS (out of memory, code signing, etc.)
 //    cannot be caught; finding the heartbeat on the next launch shows iDesk was killed.
 //    It also watches the main thread: when an app blocks it (everything on the display freezes), the heartbeat
 //    records for how long and where the main thread is stuck, so a frozen iDesk that was then closed (by iOS's

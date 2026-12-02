@@ -146,7 +146,7 @@ static Class FindAppDelegateClass(GuestAppRecord *record) {
 // MARK: - Dynamic subclasses
 
 /// The dynamic subclass of `original` used for guest objects ("iDeskGuest_<name>"), created by `setup` the first
-/// time. Two apps can each have a class with the same name (AppDelegate…), so a subclass is only reused when its
+/// time. Two apps can each have a class with the same name (AppDelegate, etc.), so a subclass is only reused when its
 /// superclass is that exact class; otherwise the name gets a numeric suffix.
 static Class GuestSubclass(Class original, void (^setup)(Class sub)) {
     for (int n = 0; n < 64; n++) {
@@ -170,7 +170,7 @@ static Class GuestSubclass(Class original, void (^setup)(Class sub)) {
 
 static UISceneConfiguration *HostSceneConfiguration(id self, SEL _cmd, UIApplication *app,
                                                     UISceneSession *session, UISceneConnectionOptions *options) {
-    // New scenes (display plugged in again…) must still belong to iDesk, not to the guest app.
+    // New scenes (display plugged in again, etc.) must still belong to iDesk, not to the guest app.
     return [gHostAppDelegate application:app configurationForConnectingSceneSession:session options:options];
 }
 
@@ -254,7 +254,7 @@ static UIWindowLevel ShimGetWindowLevel(UIWindow *self, SEL _cmd) {
     return gGetWindowLevel(self, _cmd);
 }
 
-/// Windows UIKit creates for itself (keyboard, text effects…) are not the app's, even when the app's code
+/// Windows UIKit creates for itself (keyboard, text effects, etc.) are not the app's, even when the app's code
 /// happens to be on the stack.
 static BOOL IsSystemWindow(UIWindow *window) {
     const char *name = class_getName(object_getClass(window));
@@ -845,7 +845,7 @@ static UIWindow *Launch(GuestAppRecord *record, GuestMain entry, UIWindowScene *
         if (error) *error = launchError;
         return nil;
     }
-    // Many apps create their window later (after a network check, in an async block…): the desktop window opens
+    // Many apps create their window later (after a network check, in an async block, etc.): the desktop window opens
     // now and shows the app's windows as they appear.
     if (window) {
         AdoptWindow(record, window);

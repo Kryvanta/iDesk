@@ -39,7 +39,7 @@ NS_ASSUME_NONNULL_BEGIN
 + (void)suspendAppWithWindow:(UIWindow *)handle;
 + (void)resumeAppWithWindow:(UIWindow *)handle;
 
-/// Forwards scene lifecycle events (background, foreground…) to every guest app.
+/// Forwards scene lifecycle events (background, foreground, etc.) to every guest app.
 + (void)forwardSceneEvent:(SEL)selector scene:(UIScene *)scene;
 
 @end

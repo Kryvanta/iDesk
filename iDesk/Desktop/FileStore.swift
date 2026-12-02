@@ -62,7 +62,7 @@ enum FileStore {
         return url.standardizedFileURL.path == downloads.appendingPathComponent(pageName).standardizedFileURL.path
     }
 
-    /// A name that is not taken yet: "file.pdf", "file 2.pdf", …
+    /// A name that is not taken yet: "file.pdf", "file 2.pdf", etc.
     static func uniqueURL(in folder: URL, name: String) -> URL {
         let clean = name.replacingOccurrences(of: "/", with: "-")
         let base = (clean as NSString).deletingPathExtension, ext = (clean as NSString).pathExtension

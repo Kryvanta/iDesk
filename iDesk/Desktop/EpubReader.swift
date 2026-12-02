@@ -60,7 +60,7 @@ enum EpubReader {
 
         let title = firstMatch(#"<dc:title[^>]*>(.*?)</dc:title>"#, in: opfText) ?? file.deletingPathExtension().lastPathComponent
 
-        // Manifest: id → href (paths here are relative to the OPF's folder).
+        // Manifest: id to href (paths here are relative to the OPF's folder).
         var manifest: [String: String] = [:]
         for tag in allMatches(#"<item\b[^>]*>"#, in: opfText) {
             guard let id = firstMatch(#"\bid\s*=\s*"([^"]+)""#, in: tag),
@@ -121,7 +121,7 @@ enum EpubReader {
 
     // MARK: Markup helpers
 
-    /// "a/b/../c" → "a/c" (paths never leave the unpacked folder: a leading ".." is dropped).
+    /// "a/b/../c" becomes "a/c" (paths never leave the unpacked folder: a leading ".." is dropped).
     private static func normalize(_ path: String) -> String {
         var out: [String] = []
         for part in path.split(separator: "/", omittingEmptySubsequences: true) {

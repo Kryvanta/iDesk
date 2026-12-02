@@ -17,7 +17,7 @@ enum Device {
     /// A new GitHub issue on iDesk's repository, filled in: the user only presses Submit. (iDesk can't file it by
     /// itself: that would need a GitHub token inside the app, which anyone could take.)
     static func newIssue(title: String, label: String, body: String) -> URL? {
-        var c = URLComponents(string: "https://github.com/itshieuk/iDesk/issues/new")!
+        var c = URLComponents(string: "https://github.com/Kryvanta/iDesk/issues/new")!
         c.queryItems = [URLQueryItem(name: "title", value: title), URLQueryItem(name: "labels", value: label),
                         URLQueryItem(name: "body", value: body)]
         return c.url

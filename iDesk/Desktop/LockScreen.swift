@@ -1,7 +1,7 @@
 import SwiftUI
 import LocalAuthentication
 
-/// Settings → Security: the desktop can lock (⌃⌘Q, when iDesk comes back after the iPhone was locked or another app
+/// Settings > Security: the desktop can lock (⌃⌘Q, when iDesk comes back after the iPhone was locked or another app
 /// was used, and after the screen saver) and opens again with Face ID, Touch ID or the passcode on the iPhone. The
 /// screen saver (a big clock) starts after some minutes without input.
 enum LockSettings {

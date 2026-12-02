@@ -3,10 +3,10 @@ import UIKit
 /// Resolution and overscan of the external display.
 ///
 /// A 4K monitor runs at its full resolution by default, which makes everything on the desktop tiny; picking a lower
-/// mode (1920×1080…) makes the monitor scale the picture up, so the desktop looks bigger and stays sharp. Some TVs
+/// mode (1920×1080, etc.) makes the monitor scale the picture up, so the desktop looks bigger and stays sharp. Some TVs
 /// crop the edges of the picture (overscan): iOS can shrink the picture to fit inside them.
 enum ExternalDisplay {
-    private static weak var screen: UIScreen?
+    private(set) static weak var screen: UIScreen?
     private static let modeKey = "iDesk.displayMode"        // "1920x1080", or absent for the display's own choice
     private static let overscanKey = "iDesk.overscan"       // true: shrink the picture to fit a TV's visible area
 

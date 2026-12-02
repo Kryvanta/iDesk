@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The first-run guide on the iPhone: what to plug in, how to point and type, how to add apps.
-/// Shown once (and again from Settings → Help).
+/// Shown once (and again from Settings > Help).
 struct WelcomeView: View {
     static let seenKey = "iDesk.welcomeSeen"
 
@@ -15,7 +15,7 @@ struct WelcomeView: View {
         let lines: [String.LocalizationValue]
         /// Steps to follow in order: numbered instead of ticked.
         var numbered = false
-        /// Lines that say what does NOT work (✕) or add a caveat (ⓘ), by index; the others are ticked.
+        /// Lines that say what does NOT work or add a caveat, by index; the others are ticked.
         var cannot: Set<Int> = []
         var caveat: Set<Int> = []
     }

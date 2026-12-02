@@ -145,7 +145,7 @@ final class TrackpadView: UIView {
 
     /// The mirror is a live portal of the desktop while only web pages and iDesk's own windows are open. iOS
     /// apps are themselves portals of windows on the iPhone screen inside the desktop, and a portal of them in
-    /// turn (desktop → iPhone → desktop) breaks the display: the app window turned black, now and then or for
+    /// turn (desktop to iPhone to desktop) breaks the display: the app window turned black, now and then or for
     /// good, and was not raised when clicked. With an app open, the mirror shows pictures of the desktop instead
     /// (taken by the system, a dozen a second), which leave the display alone.
     private func refreshMirror() {

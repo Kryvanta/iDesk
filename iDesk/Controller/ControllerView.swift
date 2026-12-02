@@ -63,14 +63,13 @@ struct ControllerView: View {
             Text(action).font(.subheadline).foregroundStyle(.secondary)
         }
     }
-    /// The first-run guide, shown once (not in preview mode, which tests the desktop).
-    @State private var showWelcome = !UserDefaults.standard.bool(forKey: WelcomeView.seenKey) && !PreviewController.isRequested
+    /// The first-run guide, shown once.
+    @State private var showWelcome = !UserDefaults.standard.bool(forKey: WelcomeView.seenKey)
     /// Mouse mode: iPhone held in landscape, the whole screen mirrors the desktop for the AssistiveTouch pointer.
     @State private var mouseMode = false
     @State private var assistiveTouch = UIAccessibility.isAssistiveTouchRunning
     @AppStorage(InputSettings.alwaysShowMouseModeKey) private var alwaysShowMouseMode = false
     @Environment(\.verticalSizeClass) private var verticalSizeClass
-    @ObservedObject private var voice = VoiceTyping.shared
     @FocusState private var field: Field?
 
     private enum Field { case compose }
@@ -92,7 +91,6 @@ struct ControllerView: View {
                 VStack(spacing: 10) {
                     header
                     UpdateBanner()
-                    VoiceTypingBanner()
                     trackpadArea
                         .clipShape(RoundedRectangle(cornerRadius: ControllerAppearance.padRadius, style: .continuous))
                     composeBar
@@ -113,14 +111,6 @@ struct ControllerView: View {
         }
         .onChange(of: liveTyping) { _, _ in updateKeyboardMode() }
         .onChange(of: model.isExternalConnected) { _, _ in updateKeyboardMode() }
-        #if DEBUG
-        .onChange(of: model.isExternalConnected) { _, on in
-            guard on, ProcessInfo.processInfo.arguments.contains("-iDeskMouseMode"), !mouseMode else { return }
-            mouseMode = true
-            PhoneHostingController.setLandscape(true)
-        }
-        .onAppear { DebugScript.runIfRequested(model) }
-        #endif
         .onChange(of: showApps) { _, _ in updateKeyboardMode() }
         .onChange(of: showSettings) { _, _ in updateKeyboardMode() }
         // Chosen from the desktop's right-click menu.
@@ -167,7 +157,7 @@ struct ControllerView: View {
     private var mirrorOn: Bool { mouseMode || assistiveTouch }
 
     /// The mouse mode button stays out of the way until there is a mouse to use it with (AssistiveTouch on, or a
-    /// mouse iOS reports), unless Settings → Accessibility keeps it shown. While in mouse mode it is always there.
+    /// mouse iOS reports), unless Settings > Accessibility keeps it shown. While in mouse mode it is always there.
     private var showMouseModeButton: Bool {
         mouseMode || alwaysShowMouseMode || assistiveTouch || devices.mouseConnected
     }
@@ -219,12 +209,6 @@ struct ControllerView: View {
             .padding(.vertical, 4)
             .accessibilityLabel("Audio output")
             .accessibilityHint("Choose where the sound plays: AirPods, the iPhone or the display")
-            roundButton(symbol: voice.isListening ? "mic.fill" : "mic", label: voice.isListening ? "Stop voice typing" : "Voice typing",
-                        caption: "Voice", hint: "Speak, and the words are typed on the desktop", active: voice.isListening) {
-                field = nil
-                voice.toggle()
-            }
-            .disabled(!model.isExternalConnected)
             if !model.isExternalConnected {
                 roundButton(symbol: "laptopcomputer", label: "Use a laptop as the display", caption: "Laptop",
                             hint: "Shows the desktop in a laptop's browser on the same Wi-Fi") {

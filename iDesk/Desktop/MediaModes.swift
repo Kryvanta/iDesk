@@ -3,7 +3,7 @@ import WebKit
 
 // MARK: - Floating video
 
-/// Window menu → Floating video: the biggest video on the page fills the window, which shrinks to a small player in
+/// Window menu > Floating video: the biggest video on the page fills the window, which shrinks to a small player in
 /// the corner and stays on top of the other windows; the same item (or the green button) brings the page back.
 enum FloatingVideo {
     /// Marks the biggest video (playing first) and makes it fill the page; returns false when there is none.
@@ -64,7 +64,7 @@ extension DesktopModel {
 
 // MARK: - Presentation mode
 
-/// Window menu → Present: the window goes fullscreen and the iPhone becomes a remote (next, previous, a laser
+/// Window menu > Present: the window goes fullscreen and the iPhone becomes a remote (next, previous, a laser
 /// pointer that follows the finger, the time since the start).
 struct PresentationState {
     let window: UUID
@@ -164,7 +164,7 @@ struct PresentationRemote: View {
 // MARK: - Volume of web videos
 
 /// On iOS a page cannot change a video's volume (HTMLMediaElement.volume stays 1: the iPhone's buttons set it), so
-/// a player's volume slider (YouTube's…) does nothing but mute. Here the volume a page sets goes through Web Audio:
+/// a player's volume slider (YouTube's, etc.) does nothing but mute. Here the volume a page sets goes through Web Audio:
 /// the video's sound passes a gain set to that volume. Only for videos from the page's own site or a blob (which is
 /// how YouTube plays), as Web Audio gets silence from other sites' media.
 enum WebVolume {
@@ -223,7 +223,7 @@ enum WebVolume {
           this.dispatchEvent(new Event('volumechange'));
         }
       });
-      // For checking: how loud the page's videos are now after the volume (0…1), and the context's state.
+      // For checking: how loud the page's videos are now after the volume (0...1), and the context's state.
       window.__ideskVolumeLevel = () => {
         let peak = 0;
         document.querySelectorAll('video, audio').forEach(el => {

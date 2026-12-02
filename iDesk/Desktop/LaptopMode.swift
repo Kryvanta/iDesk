@@ -2,7 +2,7 @@ import UIKit
 import SwiftUI
 import Combine
 
-/// "Use a laptop as the display": the desktop runs on the iPhone (shown small, and touchable, like preview mode) and
+/// "Use a laptop as the display": the desktop runs on the iPhone (shown small, and touchable) and
 /// RemoteDisplay sends it to a browser on the laptop, which also sends back its mouse and keyboard.
 final class LaptopModeController: UIViewController {
     private let model = DesktopModel.shared
@@ -163,13 +163,7 @@ final class LaptopModeController: UIViewController {
         viewerWatch = nil
         RemoteDisplay.shared.stop()
         if ExternalSceneDelegate.desktopView === host.view { ExternalSceneDelegate.desktopView = nil }
-        // The phone's own desktop (PreviewController) stays alive underneath: hand the display role back to it.
-        if let preview = PhoneWindow.current?.rootViewController as? PreviewController {
-            model.externalConnected()
-            preview.reclaimDesktopView()
-        } else {
-            model.externalDisconnected()
-        }
+        model.externalDisconnected()
         dismiss(animated: true)
     }
 }

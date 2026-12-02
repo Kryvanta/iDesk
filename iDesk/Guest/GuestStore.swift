@@ -6,7 +6,7 @@ struct GuestApp: Identifiable, Equatable {
     let name: String
     let bundleURL: URL
     let icon: UIImage?
-    /// Already bundled inside iDesk and signed together with it by a signing app (ESign…): opens right away.
+    /// Already bundled inside iDesk and signed together with it by a signing app (ESign, etc.): opens right away.
     /// false: just imported, lives in Documents, needs the "install into iDesk" step.
     let isBundled: Bool
     /// The copy in Documents is newer than the bundled one (re-imported): the next export replaces it.
@@ -41,9 +41,9 @@ struct GuestApp: Identifiable, Equatable {
 /// The guest app library.
 ///
 /// With a normal certificate iOS only runs code that is part of an installed app, so:
-/// 1. Add IPA → unpack, patch the executable, keep it temporarily in Documents/GuestApps.
-/// 2. "Install into iDesk" → build an IPA = iDesk + the guest apps in iDesk.app/Frameworks.
-/// 3. The user signs it with a signing app (ESign…) and installs over iDesk → the guests are properly signed and load.
+/// 1. Add IPA: unpack, patch the executable, keep it temporarily in Documents/GuestApps.
+/// 2. "Install into iDesk": build an IPA = iDesk + the guest apps in iDesk.app/Frameworks.
+/// 3. The user signs it with a signing app (ESign, etc.) and installs over iDesk, so the guests are properly signed and load.
 /// After installing, the temporary copies and the exported file are deleted; apps marked for removal are dropped on the next install.
 final class GuestStore: ObservableObject {
     static let shared = GuestStore()
@@ -89,7 +89,7 @@ final class GuestStore: ObservableObject {
     var hasPendingExport: Bool { apps.contains { !$0.isBundled || $0.hasPendingUpdate || $0.pendingRemoval } }
 
     private init() {
-        // Stored in Documents like LiveContainer: with get-task-allow, iOS loads signed code from here.
+        // Stored in Documents: with get-task-allow, iOS loads signed code from here.
         let documents = fm.urls(for: .documentDirectory, in: .userDomainMask)[0]
         root = documents.appendingPathComponent("GuestApps", isDirectory: true)
         try? fm.createDirectory(at: root, withIntermediateDirectories: true)
@@ -110,7 +110,7 @@ final class GuestStore: ObservableObject {
     /// What an install, export or update cut short (iDesk closed or suspended half-way: the user switched apps or
     /// locked the iPhone) left behind: a whole copy of iDesk and its apps each time, never deleted, so a few
     /// updates added up to tens of gigabytes. Nothing of this is in use when iDesk starts. With "clear caches"
-    /// chosen, the apps' caches (Library/Caches: TikTok's videos…) go too, before any app runs again.
+    /// chosen, the apps' caches (Library/Caches: TikTok's videos, etc.) go too, before any app runs again.
     private func purgeLeftovers() {
         let tmp = fm.temporaryDirectory, root = self.root, fm = self.fm
         let clearCaches = UserDefaults.standard.bool(forKey: Self.clearCachesKey)
@@ -311,7 +311,7 @@ final class GuestStore: ObservableObject {
         try MachOPatcher.patchExecutable(at: bundle.appendingPathComponent(executable))
         Self.weakenMissingImports(in: bundle, executable: executable)
         try Self.sign(bundle, executable: executable, bundleID: id)
-        // App extensions (widgets, share…) cannot run inside iDesk.
+        // App extensions (widgets, share, etc.) cannot run inside iDesk.
         for junk in ["PlugIns", "Extensions", "Watch", "SC_Info"] {
             try? fm.removeItem(at: bundle.appendingPathComponent(junk))
         }
@@ -470,7 +470,7 @@ final class GuestStore: ObservableObject {
             try zip.addEntry(name: dest + "/" + Self.exportMarker, file: marker, mode: 0o644)
             try zip.addEntry(name: dest + "/" + Self.frameworkList, file: list, mode: 0o644)
 
-            // The guest's own frameworks → iDesk.app/Frameworks (on a name clash the first one wins).
+            // The guest's own frameworks go to iDesk.app/Frameworks (on a name clash the first one wins).
             for item in (try? fm.contentsOfDirectory(at: inner, includingPropertiesForKeys: [.isDirectoryKey])) ?? [] {
                 let name = item.lastPathComponent
                 guard seenTop.insert(name).inserted else { continue }
@@ -536,7 +536,7 @@ final class GuestStore: ObservableObject {
     }
 
     /// Tweaked apps often bundle old libraries linking removed iOS libraries (libstdc++) or calling removed functions
-    /// (e.g. libsubstrate.dylib → _dyld_get_all_image_infos): make those optional so dyld does not refuse to load the
+    /// (e.g. libsubstrate.dylib importing _dyld_get_all_image_infos): make those optional so dyld does not refuse to load the
     /// whole app. Checked against the iOS that is running.
     private static func weakenMissingImports(in bundle: URL, executable: String) {
         var files = [bundle.appendingPathComponent(executable)]
@@ -549,7 +549,7 @@ final class GuestStore: ObservableObject {
         }
         for url in files {
             try? MachOPatcher.thin(at: url)
-            // A framework's "@executable_path/Frameworks" (iDesk's folder inside iDesk) → the app's Frameworks.
+            // Redirect a framework's "@executable_path/Frameworks" (iDesk's folder inside iDesk) to the app's Frameworks.
             let parent = url.deletingLastPathComponent()
             let replacement: String? = parent.standardizedFileURL == frameworks.standardizedFileURL ? "@loader_path"
                 : parent.pathExtension == "framework" && parent.deletingLastPathComponent().standardizedFileURL == frameworks.standardizedFileURL

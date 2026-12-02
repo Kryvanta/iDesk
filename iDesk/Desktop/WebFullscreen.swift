@@ -1,6 +1,6 @@
 import WebKit
 
-/// Fullscreen for web pages (YouTube, Netflix, embedded videos…).
+/// Fullscreen for web pages (YouTube, Netflix, embedded videos, etc.).
 ///
 /// WebKit on iPhone has no element Fullscreen API (only iPad has it), so pages say
 /// "your browser does not support fullscreen". The script below emulates the API: the element that asks for
@@ -10,7 +10,7 @@ enum WebFullscreen {
 
     static let script = WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: false)
 
-    /// Leaves fullscreen from iDesk's side (Esc, closing the window…).
+    /// Leaves fullscreen from iDesk's side (Esc, closing the window, etc.).
     static let exitScript = "window.__ideskExitFullscreen && window.__ideskExitFullscreen()"
 
     private static let source = #"""

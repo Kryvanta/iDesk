@@ -80,7 +80,7 @@ enum ImportWeakener {
         var data = try Data(contentsOf: url)
         guard data.le32(0) == 0xfeed_facf else { return [] }
 
-        var libraries: [String] = []          // by ordinal 1, 2, 3…
+        var libraries: [String] = []          // by ordinal 1, 2, 3, ...
         var opcodeRanges: [Range<Int>] = []   // bind + lazy bind (old style)
         var chained: Range<Int>?
         var p = 32
@@ -232,7 +232,7 @@ enum ImportWeakener {
             } else {
                 let v = data.le32(at)
                 let raw = Int(v & 0xFF)
-                ordinal = raw >= 0xF0 ? raw - 0x100 : raw         // libraries 128…239 are not special (Facebook has 140)
+                ordinal = raw >= 0xF0 ? raw - 0x100 : raw         // libraries 128...239 are not special (Facebook has 140)
                 weak = (v >> 8) & 1 == 1
                 nameOffset = Int(v >> 9)
             }

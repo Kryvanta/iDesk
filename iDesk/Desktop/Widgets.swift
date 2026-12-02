@@ -3,7 +3,7 @@ import EventKit
 import CoreLocation
 
 /// Desktop widgets: clock, month, weather, upcoming events, reminders, a Pomodoro timer. Each can be shown or hidden
-/// (desktop menu → Widgets) and dragged anywhere on the desktop; places are kept.
+/// (desktop menu > Widgets) and dragged anywhere on the desktop; places are kept.
 enum WidgetKind: String, CaseIterable, Codable {
     case clock, calendar, weather, events, reminders, pomodoro, notes
 

@@ -1,6 +1,6 @@
 import WebKit
 
-/// Blocks ads and trackers in web windows (Settings → Browser): requests to known ad and tracking servers are not
+/// Blocks ads and trackers in web windows (Settings > Browser): requests to known ad and tracking servers are not
 /// made, and the empty ad boxes they leave are hidden. On by default. Ads served from a site's own servers (for
 /// example YouTube's) are not blocked.
 /// The user's own lists: sites always blocked (the site itself and anything it loads from there), and sites where
@@ -26,7 +26,7 @@ enum ContentBlocker {
 
     static var builtInCount: Int { Set(domains).count }
 
-    /// "https://www.Example.com/ads?x" → "example.com/ads"; nil when it is not a site.
+    /// "https://www.Example.com/ads?x" becomes "example.com/ads"; nil when it is not a site.
     static func site(from text: String) -> String? {
         var t = text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         if let r = t.range(of: "://") { t = String(t[r.upperBound...]) }
@@ -200,7 +200,7 @@ enum ContentBlocker {
     }
 }
 
-/// The text size of web pages and iDesk's pages (Settings → Display), and each tab's own zoom (⌘ + = / − / 0).
+/// The text size of web pages and iDesk's pages (Settings > Display), and each tab's own zoom (⌘ + = / - / 0).
 /// Done with CSS zoom on the page: the page lays itself out again for the window's width, as in a desktop browser,
 /// instead of being magnified past the window's edges (which is what WKWebView.pageZoom does on iOS).
 enum PageZoom {

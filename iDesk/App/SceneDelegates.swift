@@ -10,9 +10,7 @@ final class PhoneSceneDelegate: UIResponder, UIWindowSceneDelegate {
                options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = scene as? UIWindowScene else { return }
         let window = PhoneWindow(windowScene: windowScene)
-        window.rootViewController = PreviewController.isRequested
-            ? PreviewController()
-            : PhoneHostingController(rootView: ControllerView(model: .shared))
+        window.rootViewController = PhoneHostingController(rootView: ControllerView(model: .shared))
         window.makeKeyAndVisible()
         PhoneWindow.current = window
         window.claimKeyboard()

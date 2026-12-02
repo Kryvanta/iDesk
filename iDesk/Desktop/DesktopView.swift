@@ -347,6 +347,8 @@ private struct WindowView: View {
             }
             if let guest = window.guestWindow {
                 GuestWindowHost(guest: guest, hidden: !window.isShown, area: window.guestRect) { on in window.onFullscreen?(on) }
+            } else if let process = window.process {
+                ProcessWindowHost(process: process, size: window.contentSize).allowsHitTesting(false)
             } else if let term = window.terminal {
                 TerminalHost(session: term)                     // touches stay with the shield
                     .allowsHitTesting(false)
@@ -509,7 +511,7 @@ private struct AddressBar: View {
             button(window.isLoading ? "xmark" : "arrow.clockwise", enabled: true, hovered: Layout.reloadButton(in: f).contains(p))
             field(hovered: Layout.addressField(in: f).contains(p))
                 .padding(.leading, 4)
-            // ☆ bookmark (web pages only)
+            // Bookmark (web pages only)
             let url = window.webView?.url
             let marked = url.map(browsing.isBookmarked) ?? false
             Image(systemName: marked ? "star.fill" : "star")
@@ -658,7 +660,7 @@ private struct WebViewHost: UIViewRepresentable {
 /// (portal). Two simpler approaches were tried and both broke:
 /// - adding the UIWindow as a subview: the guest's views treat iDesk's window as their own, so alerts and
 ///   sheets cover the whole screen and the desktop pointer cannot reach them;
-/// - adding its layer here: "window → screen" conversions then return desktop positions that do not match
+/// - adding its layer here: "window to screen" conversions then return desktop positions that do not match
 ///   the touch coordinates, so SwiftUI buttons ignore taps.
 private struct GuestWindowHost: UIViewRepresentable {
     let guest: UIWindow
@@ -685,6 +687,26 @@ private struct GuestWindowHost: UIViewRepresentable {
     }
 }
 
+/// Shows the screen of an app running in a process of its own (GuestProcess): a scene of that process, kept at the
+/// size of the window's content. Input goes through DesktopModel, as for in-process apps.
+private struct ProcessWindowHost: UIViewRepresentable {
+    let process: GuestProcess
+    let size: CGSize
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        view.clipsToBounds = true
+        view.backgroundColor = .black
+        view.isUserInteractionEnabled = false
+        return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) {
+        if process.view.superview !== view { view.addSubview(process.view) }
+        if process.view.frame.size != size { process.resize(size) }
+    }
+}
+
 final class GuestContainerView: UIView {
     var guest: UIWindow?
     var isMinimized = false
@@ -692,7 +714,7 @@ final class GuestContainerView: UIView {
     var area: CGRect = .zero { didSet { if area != oldValue { setNeedsLayout() } } }
     var onLandscape: ((Bool) -> Void)?
     private var wantsLandscape = false
-    /// One portal per window of the app (main window, overlays…), bottom to top.
+    /// One portal per window of the app (main window, overlays, etc.), bottom to top.
     private var portals: [ObjectIdentifier: UIView] = [:]
     /// Windows that fill the app's screen (the main one, full-screen overlays): sized to the desktop window.
     /// Smaller ones (a HUD, a floating button) keep their own frame.
@@ -1565,7 +1587,7 @@ extension View {
     /// Panels grow and fade in from their anchor (dock for bottom panels) instead of popping (0.9.21).
     func panelAppear(_ anchor: UnitPoint) -> some View { modifier(PanelAppear(anchor: anchor)) }
 
-    /// The look of the panels that float over the desktop (app menu, Spotlight, menus…): frosted glass, a thin
+    /// The look of the panels that float over the desktop (app menu, Spotlight, menus, etc.): frosted glass, a thin
     /// light edge and a soft shadow.
     func floatingPanel(cornerRadius r: CGFloat, shadow: CGFloat = 20) -> some View {
         background(.regularMaterial, in: RoundedRectangle(cornerRadius: r, style: .continuous))
@@ -1657,7 +1679,7 @@ private struct ArrowShape: Shape {
 }
 
 /// `_UIPortalView` (private UIKit API): renders a view's content somewhere else without moving it,
-/// even on another display (guest window on the iPhone → desktop; desktop → mirror on the iPhone).
+/// even on another display (guest window on the iPhone to desktop; desktop to mirror on the iPhone).
 enum Portal {
     static func make(of source: UIView, hidesSource: Bool) -> UIView? {
         guard let cls = NSClassFromString("_UIPortalView") as? UIView.Type else { return nil }

@@ -108,7 +108,7 @@ enum DesktopPages {
 
     // MARK: Calendar page
 
-    /// A transient message from the last add (a date that did not work, …), shown until the next action.
+    /// A transient message from the last add (a date that did not work, etc.), shown until the next action.
     private static var calError: String?
 
     private static func calendarState() -> [String: Any] {

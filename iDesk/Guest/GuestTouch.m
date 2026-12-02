@@ -114,7 +114,7 @@ static UIEvent *TouchesEvent(void) {
         if (cls && [cls instancesRespondToSelector:sel]) {
             gEvent = ((id (*)(id, SEL))objc_msgSend)([cls alloc], sel);
         }
-        if (!gEvent) gEvent = [UIApplication.sharedApplication _touchesEvent];
+        if (!gEvent) gEvent = [((UIApplication *)[UIApplication valueForKey:@"sharedApplication"]) _touchesEvent];
     }
     return gEvent;
 }
@@ -309,7 +309,7 @@ static NSTimeInterval gFeedLast;
 + (BOOL)performEditAction:(SEL)action inWindow:(UIWindow *)window {
     if (![window respondsToSelector:@selector(firstResponder)]) return NO;
     UIResponder *responder = [window firstResponder];
-    // The text view itself, or whatever up the chain handles it (a web view, a custom editor…).
+    // The text view itself, or whatever up the chain handles it (a web view, a custom editor, etc.).
     UIResponder *target = [responder targetForAction:action withSender:nil];
     if (!target) return NO;
     ((void (*)(id, SEL, id))objc_msgSend)(target, action, nil);

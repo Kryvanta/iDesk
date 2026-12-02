@@ -23,7 +23,7 @@
 //    - CloudKit crashes without the iCloud entitlement: the guest gets an inert container instead.
 //    - HealthKit throws without its entitlement: the authorization request is answered "denied" instead.
 // 2. The app has already launched.
-//    - main() → UIApplicationMain: recorded (which delegate / UIApplication class the app wants) and stopped,
+//    - main() calling UIApplicationMain: recorded (which delegate / UIApplication class the app wants) and stopped,
 //      instead of UIKit refusing a second UIApplication. iDesk then drives the lifecycle with that delegate.
 //    - BGTaskScheduler only accepts registrations before launch finishes, and throws afterwards: ignored.
 //    - Fonts listed in UIAppFonts were never registered (UIKit reads iDesk's Info.plist): registered here.
@@ -81,7 +81,7 @@ static GuestShimsApp *AppAt(int app) {
     return (app >= 0 && app < atomic_load(&gAppCount)) ? gApps[app] : nil;
 }
 
-/// Called for every stack frame of every class lookup, NSBundle.mainBundle call… so it must be quick: one range
+/// Called for every stack frame of every class lookup, NSBundle.mainBundle call, etc., so it must be quick: one range
 /// check over all guest images first (most addresses are system code, outside it), then the image found last.
 static _Atomic uintptr_t gGuestLow = UINTPTR_MAX, gGuestHigh = 0;
 static _Atomic uint32_t gLastImage;
@@ -181,7 +181,7 @@ static OSStatus ShimSecItemDelete(CFDictionaryRef query) {
     return status;
 }
 
-// MARK: - 2. main() → UIApplicationMain
+// MARK: - 2. main() and UIApplicationMain
 
 static BOOL gMainCalled;
 static NSString *gMainPrincipal, *gMainDelegate;
@@ -380,7 +380,7 @@ static NSString *OtherAppsLibrary(const char *path, int app) {
 
 // A bundled app's frameworks were moved out of its folder: "<app>/Frameworks/X" is "iDesk.app/Frameworks/X" now.
 // The load commands of its executable were rewritten when it was packaged, but an app that builds the path itself
-// (its bundle path + "/Frameworks/…", as Facebook does for the parts it loads later) would not find them and quit.
+// (its bundle path + "/Frameworks/...", as Facebook does for the parts it loads later) would not find them and quit.
 // Such a path, when nothing is there, is pointed to the moved copy.
 static NSString *MovedFrameworkPath(NSString *path) {
     if (![path containsString:@"/iDeskGuest_"] || ![path containsString:@".framework/Frameworks/"]) return nil;
@@ -969,7 +969,7 @@ int GuestShimsBeginApp(NSBundle *bundle) {
         gURLForResourceInDirectory = (void *)GuestShimsReplaceMethod(NSBundle.class, @selector(URLForResource:withExtension:subdirectory:), NO,
                                                                      (IMP)ShimURLForResourceInDirectory);
         GuardAttributedStrings();
-        id<MTLDevice> device = MTLCreateSystemDefaultDevice();     // the GPU's own class (AGX…Device) overrides these
+        id<MTLDevice> device = MTLCreateSystemDefaultDevice();     // the GPU's own class (AGX*Device) overrides these
         if (device) {
             gNewLibraryWithFile = (void *)GuestShimsReplaceMethod(object_getClass(device), @selector(newLibraryWithFile:error:), NO,
                                                                   (IMP)ShimNewLibraryWithFile);

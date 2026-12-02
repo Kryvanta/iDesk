@@ -96,7 +96,7 @@ struct CertificateFiles {
         throw lastError
     }
 
-    /// "Password: abc123" or "pass = abc123" → "abc123". Sellers often add a label in pass.txt.
+    /// "Password: abc123" or "pass = abc123" becomes "abc123". Sellers often add a label in pass.txt.
     static func cleanPassword(_ raw: String) -> String {
         let s = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let sep = s.firstIndex(where: { $0 == ":" || $0 == "=" }) else { return s }

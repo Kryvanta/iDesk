@@ -199,7 +199,7 @@ enum Calculator {
         if let a = convert(query) { return a }
         var s = query.lowercased().replacingOccurrences(of: " ", with: "")
         if s.hasPrefix("=") { s.removeFirst() }
-        // "15% of 80" / "15%x80" → 0.15*80
+        // "15% of 80" / "15%x80" becomes 0.15*80
         s = s.replacingOccurrences(of: "%of", with: "%*")
         guard s.rangeOfCharacter(from: CharacterSet(charactersIn: "+-*/x×÷^%()")) != nil,
               s.rangeOfCharacter(from: .decimalDigits) != nil,
@@ -282,7 +282,7 @@ enum Calculator {
         }
     }
 
-    // Units: name → (dimension, factor to the base unit). Temperatures are handled apart.
+    // Units: name mapped to (dimension, factor to the base unit). Temperatures are handled apart.
     private static let units: [String: (String, Double)] = {
         var u: [String: (String, Double)] = [:]
         func add(_ dim: String, _ f: Double, _ names: String...) { for n in names { u[n] = (dim, f) } }

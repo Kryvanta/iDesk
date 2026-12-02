@@ -2,7 +2,7 @@ import SwiftUI
 import PDFKit
 import AVFoundation
 
-/// Quick Look: a preview of a file from Files, over the desktop (Space opens and closes it, ← → / ↑ ↓ go to the
+/// Quick Look: a preview of a file from Files, over the desktop (Space opens and closes it, arrow keys go to the
 /// other files, Esc or a click outside closes it). Drawn by iDesk on the external display: images, PDFs, video and
 /// audio, and text files; anything else shows its name and size.
 enum QuickLook {

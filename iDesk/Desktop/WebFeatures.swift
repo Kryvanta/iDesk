@@ -5,7 +5,7 @@ import NaturalLanguage
 
 // MARK: - Web apps
 
-/// Websites installed as apps (window menu → Install as app): each opens in its own window without an address bar
+/// Websites installed as apps (window menu > Install as app): each opens in its own window without an address bar
 /// or tabs, with its icon on the desktop, in the app menu and on the taskbar, like a web app on a Mac.
 final class WebApps: ObservableObject {
     static let shared = WebApps()
@@ -64,7 +64,7 @@ final class WebApps: ObservableObject {
 
 // MARK: - Dark pages
 
-/// Settings → Browser → Dark pages: light web pages are shown dark (colours turned around, pictures and videos
+/// Settings > Browser > Dark pages: light web pages are shown dark (colours turned around, pictures and videos
 /// kept as they are). Pages that are dark already, or say they handle dark mode, are left alone.
 enum DarkPages {
     private static let key = "iDesk.darkPages"

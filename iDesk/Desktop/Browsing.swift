@@ -16,7 +16,7 @@ final class Browsing: ObservableObject {
     @Published private(set) var history: [WebEntry] = Browsing.loadHistory()
     /// Pages added to the desktop and app menu, in the order they were added.
     @Published private(set) var desktopLinks: [WebEntry] = Browsing.load(Keys.desktopLinks)
-    /// Built-in shortcuts (Google, YouTube…) the user removed from the desktop.
+    /// Built-in shortcuts (Google, YouTube, etc.) the user removed from the desktop.
     @Published private(set) var hiddenShortcuts: [String] = UserDefaults.standard.stringArray(forKey: Keys.hidden) ?? []
 
     /// The bookmarks bar under a browser window's address bar (as in Chrome), when there are bookmarks.
@@ -67,7 +67,7 @@ final class Browsing: ObservableObject {
         return trimmed(a) == trimmed(b)
     }
 
-    /// The built-in shortcut for this page (Google, YouTube…), if it is one.
+    /// The built-in shortcut for this page (Google, YouTube, etc.), if it is one.
     private func builtIn(_ url: String) -> String? {
         DesktopModel.shortcuts.first { Self.same($0.url, url) }?.url
     }

@@ -170,7 +170,7 @@ enum MachOPatcher {
     }
 
     /// When a guest app is bundled into iDesk (export for the signing app), its frameworks sit next to it in
-    /// iDesk.app/Frameworks instead of nested inside, so "@loader_path/Frameworks/…" → "@loader_path/../…".
+    /// iDesk.app/Frameworks instead of nested inside, so "@loader_path/Frameworks/..." becomes "@loader_path/../...".
     /// Writes a new file; the original is left untouched.
     static func relocateFrameworks(from source: URL, to destination: URL) throws {
         var data = try Data(contentsOf: source)

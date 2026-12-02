@@ -37,6 +37,42 @@ final class MouseInput: ObservableObject {
 
     private var attached = Set<ObjectIdentifier>()
 
+    /// Motion and wheel waiting for the main thread. A mouse reports up to 1000 times a second; moving the desktop
+    /// pointer (hover, hot corners, a SwiftUI redraw) for each report lags behind, so reports that arrive before the
+    /// main thread gets to them are added up and applied once.
+    private let pendingLock = NSLock()
+    private var pendingMove = CGVector.zero, pendingScroll = CGVector.zero
+    private var flushQueued = false
+
+    private func queue(move: CGVector = .zero, scroll: CGVector = .zero) {
+        pendingLock.lock()
+        pendingMove.dx += move.dx; pendingMove.dy += move.dy
+        pendingScroll.dx += scroll.dx; pendingScroll.dy += scroll.dy
+        let schedule = !flushQueued
+        flushQueued = true
+        pendingLock.unlock()
+        if schedule { DispatchQueue.main.async { [weak self] in self?.flush() } }
+    }
+
+    /// Applies what has added up (on the main thread). Buttons call it first, so a click lands where the pointer is.
+    private func flush() {
+        pendingLock.lock()
+        let move = pendingMove, scroll = pendingScroll
+        pendingMove = .zero; pendingScroll = .zero; flushQueued = false
+        pendingLock.unlock()
+        let model = DesktopModel.shared
+        if move != .zero { model.moveCursor(dx: move.dx, dy: move.dy) }
+        if scroll != .zero { model.scroll(dx: scroll.dx, dy: scroll.dy) }
+    }
+
+    /// Pointer acceleration, as on a computer: slow, small movements stay precise (about 1:1), quick ones go
+    /// further, so one sweep of the hand crosses a large display.
+    private static func accelerated(_ dx: CGFloat, _ dy: CGFloat) -> CGVector {
+        let k = InputSettings.pointerSpeed / CGFloat(InputSettings.defaultPointer)
+        let gain = k * (1 + min(hypot(dx, dy), 40) / 14)
+        return CGVector(dx: dx * gain, dy: dy * gain)
+    }
+
     /// Called by TrackpadView when the indirect pointer (mouse via AssistiveTouch) is active.
     func indirectPointerSeen() {
         if source != .gameController {
@@ -119,16 +155,16 @@ final class MouseInput: ObservableObject {
         let model = DesktopModel.shared
 
         input.mouseMovedHandler = { [weak self] _, dx, dy in
+            // GameController's Y axis points up, the screen's points down.
+            self?.queue(move: Self.accelerated(CGFloat(dx), CGFloat(-dy)))
             DispatchQueue.main.async {
                 self?.touch()
                 self?.counters.moves += 1
-                // GameController's Y axis points up, the screen's points down.
-                let k = InputSettings.pointerSpeed / CGFloat(InputSettings.defaultPointer)
-                model.moveCursor(dx: CGFloat(dx) * k, dy: CGFloat(-dy) * k)
             }
         }
         input.leftButton.pressedChangedHandler = { [weak self] _, _, pressed in
             DispatchQueue.main.async {
+                self?.flush()
                 self?.touch()
                 if pressed { self?.counters.buttons += 1 }
                 if pressed { model.physicalPress() } else { model.physicalRelease() }
@@ -136,23 +172,25 @@ final class MouseInput: ObservableObject {
         }
         input.rightButton?.pressedChangedHandler = { [weak self] _, _, pressed in
             DispatchQueue.main.async {
+                self?.flush()
                 self?.touch()
                 if pressed { self?.counters.rightButtons += 1; model.rightClick() }
             }
         }
         input.middleButton?.pressedChangedHandler = { [weak self] _, _, pressed in
             DispatchQueue.main.async {
+                self?.flush()
                 self?.touch()
                 if pressed { self?.counters.middleButtons += 1; model.middleClick() }
             }
         }
         input.scroll.valueChangedHandler = { [weak self] _, x, y in
             let speed = (self?.scrollSpeed ?? 12) * InputSettings.scrollSpeed / CGFloat(InputSettings.defaultScroll)
+            let k = speed * InputSettings.scrollDirection
+            self?.queue(scroll: CGVector(dx: CGFloat(x) * k, dy: CGFloat(-y) * k))
             DispatchQueue.main.async {
                 self?.touch()
                 self?.counters.scrolls += 1
-                let k = speed * InputSettings.scrollDirection
-                model.scroll(dx: CGFloat(x) * k, dy: CGFloat(-y) * k)
             }
         }
     }

@@ -74,7 +74,7 @@ final class RemoteDisplay: ObservableObject {
         link.preferredFrameRateRange = CAFrameRateRange(minimum: 15, maximum: 30, preferred: 30)
         link.add(to: .main, forMode: .common)
         self.link = link
-        // The browser draws the pointer itself (no delay); it takes the desktop's shape: arrow, hand, I-beam…
+        // The browser draws the pointer itself (no delay); it takes the desktop's shape: arrow, hand, I-beam, etc.
         cursorWatch = DesktopModel.shared.cursor.$style.removeDuplicates().sink { [weak self] style in
             self?.broadcast(["t": "cursor", "s": Self.css(style)])
         }
@@ -387,7 +387,7 @@ enum RemoteInput {
         if !flags.subtracting(.shift).isEmpty {
             let chars = code.hasPrefix("Key") ? String(code.dropFirst(3)).lowercased()
                 : code.hasPrefix("Digit") ? String(code.dropFirst(5)) : name.lowercased()
-            // A focused terminal takes Ctrl + letter as a control byte (Ctrl+C, Ctrl+Z…), not a shortcut.
+            // A focused terminal takes Ctrl + letter as a control byte (Ctrl+C, Ctrl+Z, etc.), not a shortcut.
             if flags.contains(.control), !flags.contains(.command), chars.count == 1, let c = chars.first,
                model.terminalControl(c) { return }
             if PhoneWindow.performShortcut(chars: chars, keyCode: usage(code), flags: flags) { return }
@@ -411,7 +411,7 @@ enum RemoteInput {
         }
     }
 
-    /// The browser's key code → the HID usage the shortcuts look at (arrows, Tab, the digits for screenshots).
+    /// Maps the browser's key code to the HID usage the shortcuts look at (arrows, Tab, the digits for screenshots).
     private static func usage(_ code: String) -> UIKeyboardHIDUsage {
         switch code {
         case "ArrowLeft": return .keyboardLeftArrow

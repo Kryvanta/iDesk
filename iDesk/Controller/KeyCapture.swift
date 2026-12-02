@@ -2,7 +2,7 @@ import UIKit
 import SwiftUI
 
 /// Hidden text view that receives typing (the iPhone keyboard, or a hardware keyboard) through the iOS input methods,
-/// so Vietnamese Telex / VNI, Japanese, Chinese… work, and mirrors it onto the desktop.
+/// so Vietnamese Telex / VNI, Japanese, Chinese, etc. work, and mirrors it onto the desktop.
 ///
 /// Input methods compose by rewriting what was just typed ("viet" + "j" becomes "việt"), so the view keeps the current
 /// word: after each change, what differs from what the desktop already got is sent as deletions followed by the new
@@ -131,7 +131,7 @@ final class KeyCaptureView: UITextView, UITextViewDelegate {
 
     // MARK: Terminal key bar
 
-    /// The PC-key bar (Esc, Tab, Ctrl, arrows, F1-F12…) riding above the iPhone keyboard.
+    /// The PC-key bar (Esc, Tab, Ctrl, arrows, F1-F12, etc.) riding above the iPhone keyboard.
     private var terminalBar: TerminalKeyBar?
 
     func installTerminalBar(model: DesktopModel) {
@@ -256,7 +256,7 @@ final class PhoneWindow: UIWindow {
         let shift = flags.contains(.shift)
         let chars = key.charactersIgnoringModifiers.lowercased()
 
-        // A focused terminal takes Ctrl + letter as a control byte (Ctrl+C, Ctrl+Z…), not a desktop shortcut.
+        // A focused terminal takes Ctrl + letter as a control byte (Ctrl+C, Ctrl+Z, etc.), not a desktop shortcut.
         if flags.contains(.control), !flags.contains(.command), chars.count == 1, let c = chars.first,
            model.terminalControl(c) { return true }
 
@@ -301,7 +301,7 @@ final class PhoneWindow: UIWindow {
         }
     }
 
-    /// The desktop's shortcuts with ⌘, Ctrl or ⌥ (⌘T, ⌘C, ⌘ + arrows…), for a hardware keyboard and for the keyboard
+    /// The desktop's shortcuts with ⌘, Ctrl or ⌥ (⌘T, ⌘C, ⌘ + arrows, etc.), for a hardware keyboard and for the keyboard
     /// of a laptop showing the desktop in its browser (RemoteDisplay). Returns true if the keys were a shortcut.
     static func performShortcut(chars: String, keyCode: UIKeyboardHIDUsage, flags: UIKeyModifierFlags) -> Bool {
         let model = DesktopModel.shared
@@ -349,9 +349,9 @@ final class PhoneWindow: UIWindow {
             if shift, keyCode == .keyboard3 { model.takeScreenshot(); return true }
             if shift, keyCode == .keyboard5 { ScreenRecorder.shared.toggle(); return true }
             if shift, [.keyboardS, .keyboard4].contains(keyCode) { model.startAreaCapture(); return true }
-            // ⌘1…9: a tab of the browser window.
+            // ⌘1...9: a tab of the browser window.
             if !flags.contains(.control), let n = Int(chars), (1...9).contains(n) { model.selectTab(number: n); return true }
-            // ⌘ + Ctrl + ← / →: previous / next workspace (with Shift: take the window along); ⌘ + Ctrl+1…4.
+            // ⌘ + Ctrl + Left / Right: previous / next workspace (with Shift: take the window along); ⌘ + Ctrl+1...4.
             if flags.contains(.command) && flags.contains(.control) {
                 switch keyCode {
                 case .keyboardLeftArrow: if shift { model.moveFocusedToWorkspace(by: -1) } else { model.switchWorkspace(by: -1) }; return true
@@ -360,7 +360,7 @@ final class PhoneWindow: UIWindow {
                     if let n = Int(chars), (1...DesktopModel.workspaceCount).contains(n) { model.setWorkspace(n - 1); return true }
                 }
             }
-            // ⌘ + arrows arrange the window, as on a computer; Ctrl + ← / → go back / forward.
+            // ⌘ + arrows arrange the window, as on a computer; Ctrl + Left / Right go back / forward.
             let win = flags.contains(.command)
             switch keyCode {
             case .keyboardLeftArrow: if win { model.snapFocused(.left) } else { model.goBack() }; return true

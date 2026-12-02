@@ -1,7 +1,7 @@
 import UIKit
 import WebKit
 
-/// A window on the desktop: a browser with tabs, one of iDesk's own apps (Settings, Files…), or an app installed
+/// A window on the desktop: a browser with tabs, one of iDesk's own apps (Settings, Files, etc.), or an app installed
 /// from an IPA.
 final class DeskWindow: NSObject, ObservableObject, Identifiable, WKUIDelegate, WKNavigationDelegate {
     enum Kind: Equatable {
@@ -44,7 +44,7 @@ final class DeskWindow: NSObject, ObservableObject, Identifiable, WKUIDelegate, 
     /// Close animation in flight: the window fades and shrinks, then the model removes it (0.9.21).
     @Published var isClosing = false
     @Published var isMaximized = false
-    /// Stays above the other windows even when another one is focused (window menu → Keep on top).
+    /// Stays above the other windows even when another one is focused (window menu > Keep on top).
     @Published var keepOnTop = false
     /// The workspace (virtual desktop) it is on, and whether that is another one than the one shown.
     var workspace = 0
@@ -57,6 +57,8 @@ final class DeskWindow: NSObject, ObservableObject, Identifiable, WKUIDelegate, 
     let initialURL: URL
     let guestApp: GuestApp?         // window of an app installed from an IPA
     let guestWindow: UIWindow?
+    /// An app running in a process of its own (GuestProcess, the test in Settings › Advanced) instead of in iDesk's.
+    private(set) var process: GuestProcess?
     /// The session of a terminal window.
     let terminal: TerminalSession?
     var isApp: Bool { guestWindow != nil }
@@ -261,6 +263,19 @@ final class DeskWindow: NSObject, ObservableObject, Identifiable, WKUIDelegate, 
         title = app.name
     }
 
+    /// A window of an app running in a process of its own.
+    init(app: GuestApp, process: GuestProcess, frame: CGRect) {
+        self.frame = frame
+        self.initialURL = app.bundleURL
+        self.guestApp = app
+        self.guestWindow = nil
+        self.terminal = nil
+        self.kind = .guest
+        super.init()
+        self.process = process
+        title = app.name
+    }
+
     /// A terminal window: an SSH or local Alpine session (TerminalApp.swift).
     init(terminalSession frame: CGRect) {
         self.frame = frame
@@ -275,7 +290,7 @@ final class DeskWindow: NSObject, ObservableObject, Identifiable, WKUIDelegate, 
         filesBridge.window = self
     }
 
-    /// A browser window, or the window of one of iDesk's own apps when `url` is one of its pages (idesk://settings…)
+    /// A browser window, or the window of one of iDesk's own apps when `url` is one of its pages (idesk://settings, etc.)
     /// and `system` is true.
     init(url: URL, frame: CGRect, system: Bool = true) {
         self.frame = frame
@@ -484,7 +499,7 @@ final class DeskWindow: NSObject, ObservableObject, Identifiable, WKUIDelegate, 
         }
     }
 
-    /// Sends the Files page what its folder holds now (after a download, a deletion, a move…).
+    /// Sends the Files page what its folder holds now (after a download, a deletion, a move, etc.).
     func refreshFilesPages() {
         if let dir = FileStore.resolve(filesFolder), !FileStore.isFolder(dir) { filesFolder = "" }   // deleted
         for tab in tabs where tab.url.map(FileStore.isFilesPage) == true {
@@ -496,7 +511,7 @@ final class DeskWindow: NSObject, ObservableObject, Identifiable, WKUIDelegate, 
     func exitFullscreen() {
         guard let webView else { onFullscreen?(false); return }
         webView.evaluateJavaScript(WebFullscreen.exitScript, in: fullscreenFrame, in: .page) { [weak self] result in
-            // The page did not answer (navigated away, iframe gone…): leave on our own.
+            // The page did not answer (navigated away, iframe gone, etc.): leave on our own.
             if case .failure = result, self?.isFullscreen == true { self?.onFullscreen?(false) }
         }
     }
@@ -563,9 +578,9 @@ final class DeskWindow: NSObject, ObservableObject, Identifiable, WKUIDelegate, 
             DesktopModel.shared.openWindow(url)
             return
         }
-        // Pages must stay in iDesk's window: a link to an app's own scheme (youtube://, fb://, intent:…) is dropped,
+        // Pages must stay in iDesk's window: a link to an app's own scheme (youtube://, fb://, intent:, etc.) is dropped,
         // and web links are loaded here without trying the iPhone's app for them (WebKit's
-        // _WKNavigationActionPolicyAllowWithoutTryingAppLink, allow + 2). Otherwise YouTube, TikTok, Facebook… pages
+        // _WKNavigationActionPolicyAllowWithoutTryingAppLink, allow + 2). Otherwise YouTube, TikTok, Facebook, etc. pages
         // jump to the installed app on the iPhone, leaving the desktop.
         if let scheme = navigationAction.request.url?.scheme?.lowercased(),
            !["http", "https", "about", "blob", "data", "file", "idesk", "javascript"].contains(scheme) {

@@ -26,6 +26,7 @@ targets:
     dependencies:
       - package: SwiftTerm
       - package: Citadel
+      - target: GuestProcess            # embedded in PlugIns: runs an iOS app in a process of its own
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.kryvanta.idesk
@@ -68,7 +69,7 @@ targets:
         # Apps loaded into iDesk ask for permissions as iDesk: iOS terminates an app that requests one
         # without its description in Info.plist, so declare them all.
         NSCameraUsageDescription: An app running in iDesk needs this permission.
-        NSMicrophoneUsageDescription: Voice typing on the desktop, and apps running in iDesk that use the microphone.
+        NSMicrophoneUsageDescription: An app running in iDesk needs this permission.
         NSPhotoLibraryUsageDescription: An app running in iDesk needs this permission.
         NSPhotoLibraryAddUsageDescription: Saves screenshots of the desktop, and photos from apps running in iDesk.
         NSLocationWhenInUseUsageDescription: Shows the weather where you are in the desktop widget, and lets apps running in iDesk use your location.
@@ -84,7 +85,7 @@ targets:
         NSBluetoothPeripheralUsageDescription: An app running in iDesk needs this permission.
         NSLocalNetworkUsageDescription: Shows the desktop in a laptop's browser on your Wi-Fi (Use a laptop as the display), and lets apps in iDesk reach devices on your network.
         NSMotionUsageDescription: An app running in iDesk needs this permission.
-        NSSpeechRecognitionUsageDescription: Turns what you say into text for voice typing on the desktop.
+        NSSpeechRecognitionUsageDescription: An app running in iDesk needs this permission.
         NSFaceIDUsageDescription: An app running in iDesk needs this permission.
         NSAppleMusicUsageDescription: An app running in iDesk needs this permission.
         NSUserTrackingUsageDescription: An app running in iDesk needs this permission.
@@ -111,3 +112,47 @@ targets:
             UIWindowSceneSessionRoleExternalDisplayNonInteractive:
               - UISceneConfigurationName: External
                 UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).ExternalSceneDelegate
+
+  # Runs one iOS app in a process of its own (GuestProcess/main.m); iDesk starts it from Guest/GuestProcess.m.
+  GuestProcess:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: GuestProcess
+      - path: iDesk/Guest/GuestTouch.m
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.kryvanta.idesk.process
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
+        MARKETING_VERSION: "0.6.5"
+        CURRENT_PROJECT_VERSION: "1"
+        APPLICATION_EXTENSION_API_ONLY: YES
+        # The code must be in the extension's executable itself: NSExtensionMain and UIApplicationMain are found there.
+        ENABLE_DEBUG_DYLIB: NO
+        HEADER_SEARCH_PATHS:
+          - "$(inherited)"
+          - "$(SRCROOT)/iDesk/Guest"
+    info:
+      path: GuestProcess/Info.plist
+      properties:
+        CFBundleDisplayName: iDesk
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ar.viewer
+          NSExtensionPrincipalClass: GuestProcessHandler
+          NSExtensionAttributes:
+            NSExtensionActivationRule: FALSEPREDICATE
+        # The app inside asks for permissions as this extension: iOS ends a process that asks without a description.
+        NSCameraUsageDescription: An app running in iDesk needs this permission.
+        NSMicrophoneUsageDescription: An app running in iDesk needs this permission.
+        NSPhotoLibraryUsageDescription: An app running in iDesk needs this permission.
+        NSPhotoLibraryAddUsageDescription: An app running in iDesk needs this permission.
+        NSLocationWhenInUseUsageDescription: An app running in iDesk needs this permission.
+        NSContactsUsageDescription: An app running in iDesk needs this permission.
+        NSBluetoothAlwaysUsageDescription: An app running in iDesk needs this permission.
+        NSLocalNetworkUsageDescription: An app running in iDesk needs this permission.
+        NSFaceIDUsageDescription: An app running in iDesk needs this permission.
+        NSUserTrackingUsageDescription: An app running in iDesk needs this permission.
+        UIBackgroundModes: [audio]

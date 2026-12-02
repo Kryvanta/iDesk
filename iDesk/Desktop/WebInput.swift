@@ -16,7 +16,7 @@ enum WebInput {
         return a
     }
 
-    /// JS prefix for every command: converts x,y (web view points) → cx,cy (page CSS pixels).
+    /// JS prefix for every command: converts x,y (web view points) to cx,cy (page CSS pixels).
     private static let scaleHead = """
     const sx = (window.innerWidth || document.documentElement.clientWidth || vw) / vw;
     const sy = (window.innerHeight || document.documentElement.clientHeight || vh) / vh;
@@ -24,7 +24,7 @@ enum WebInput {
     """
 
     /// A file dropped on the page at a point: put in the file field there, else dropped the way a computer drops a
-    /// file (Gmail, Drive, WhatsApp Web… take it as an upload). Calls back false when the page threw.
+    /// file (Gmail, Drive, WhatsApp Web, etc. take it as an upload). Calls back false when the page threw.
     static func dropFile(_ webView: WKWebView, at p: CGPoint, name: String, type: String, data: Data,
                          completion: @escaping (Bool) -> Void) {
         webView.callAsyncJavaScript(scaleHead + """
@@ -80,6 +80,48 @@ enum WebInput {
         """, arguments: scaleArgs(webView, p, [:]), in: nil, in: .page) { result in
             completion(try? result.get() as? String)
         }
+    }
+
+    enum DragPhase: String { case down, move, up }
+
+    /// The mouse button held down and moved on the page, as a computer's mouse does: the page gets pointer and
+    /// mouse events with the button down (sliders, maps, drag and drop in web apps); where it does not take them
+    /// itself, the text under the pointer is selected; a range input follows the pointer. `done` runs when the
+    /// page has the step, so moves can be sent one at a time.
+    static func drag(_ webView: WKWebView, _ phase: DragPhase, at p: CGPoint, done: (() -> Void)? = nil) {
+        webView.callAsyncJavaScript(scaleHead + """
+        const e = document.elementFromPoint(cx, cy);
+        const d = window.__ideskDrag || (window.__ideskDrag = {});
+        const o = { bubbles: true, cancelable: true, clientX: cx, clientY: cy, view: window, button: 0,
+                    buttons: phase === 'up' ? 0 : 1, pointerId: 1, pointerType: 'mouse', isPrimary: true };
+        const caret = () => document.caretRangeFromPoint ? document.caretRangeFromPoint(cx, cy) : null;
+        if (phase === 'down') {
+          d.target = e; d.select = false; d.range = null;
+          if (!e) return;
+          const down = e.dispatchEvent(new PointerEvent('pointerdown', o)) & e.dispatchEvent(new MouseEvent('mousedown', o));
+          if (e.matches && e.matches('input[type=range]')) { d.range = e; e.focus(); }
+          else if (down && !e.closest('[draggable=true],button,a[href],select,input,textarea')) {
+            const r = caret();
+            if (r) { const s = getSelection(); s.removeAllRanges(); s.setBaseAndExtent(r.startContainer, r.startOffset, r.startContainer, r.startOffset); d.select = true; }
+          }
+          return;
+        }
+        const t = d.target && d.target.isConnected ? d.target : e;
+        if (!t) return;
+        if (d.range) {
+          const b = d.range.getBoundingClientRect();
+          const min = +d.range.min || 0, max = d.range.max === '' ? 100 : +d.range.max, step = +d.range.step || 1;
+          const f = Math.min(1, Math.max(0, (cx - b.left) / Math.max(1, b.width)));
+          const v = Math.round((min + f * (max - min)) / step) * step;
+          if (+d.range.value !== v) { d.range.value = v; d.range.dispatchEvent(new Event('input', { bubbles: true })); }
+          if (phase === 'up') d.range.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        const at = phase === 'move' ? (e || t) : t;
+        at.dispatchEvent(new PointerEvent(phase === 'move' ? 'pointermove' : 'pointerup', o));
+        at.dispatchEvent(new MouseEvent(phase === 'move' ? 'mousemove' : 'mouseup', o));
+        if (d.select && phase === 'move') { const r = caret(); if (r) getSelection().extend(r.startContainer, r.startOffset); }
+        if (phase === 'up') window.__ideskDrag = {};
+        """, arguments: scaleArgs(webView, p, ["phase": phase.rawValue]), in: nil, in: .page) { _ in done?() }
     }
 
     /// Hover: fires mouseover/mousemove/mouseout and returns the matching pointer style.

@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Looks for a newer iDesk on GitHub Releases (itshieuk/iDesk): at launch and on return, at most hourly, unless off in
-/// Settings → Help, and from "Check for updates" there. Nothing is sent but the request itself.
+/// Looks for a newer iDesk on GitHub Releases (Kryvanta/iDesk): at launch and on return, at most hourly, unless off in
+/// Settings > Help, and from "Check for updates" there. Nothing is sent but the request itself.
 final class UpdateChecker: ObservableObject {
     static let shared = UpdateChecker()
 
@@ -19,14 +19,10 @@ final class UpdateChecker: ObservableObject {
         didSet { UserDefaults.standard.set(dismissedVersion, forKey: Self.dismissedKey) }
     }
 
-    private static let api = URL(string: "https://api.github.com/repos/itshieuk/iDesk/releases/latest")!
+    private static let api = URL(string: "https://api.github.com/repos/Kryvanta/iDesk/releases/latest")!
     private static let autoKey = "iDesk.checkUpdates", lastKey = "iDesk.lastUpdateCheck", dismissedKey = "iDesk.updateDismissed"
 
     static var current: String {
-        #if DEBUG
-        let args = ProcessInfo.processInfo.arguments
-        if let i = args.firstIndex(of: "-iDeskFakeVersion"), i + 1 < args.count { return args[i + 1] }   // to test the banner
-        #endif
         return Bundle.iDesk.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
     }
 
@@ -75,9 +71,9 @@ final class UpdateChecker: ObservableObject {
         }.resume()
     }
 
-    /// github.com/<repo>/releases/latest → …/releases/tag/vX.Y.Z; the IPA's name follows the release workflow.
+    /// github.com/<repo>/releases/latest redirects to .../releases/tag/vX.Y.Z; the IPA's name follows the release workflow.
     private func checkByRedirect(userAsked: Bool) {
-        var request = URLRequest(url: URL(string: "https://github.com/itshieuk/iDesk/releases/latest")!, timeoutInterval: 15)
+        var request = URLRequest(url: URL(string: "https://github.com/Kryvanta/iDesk/releases/latest")!, timeoutInterval: 15)
         request.httpMethod = "HEAD"
         request.setValue("iDesk", forHTTPHeaderField: "User-Agent")
         URLSession.shared.dataTask(with: request) { _, response, _ in
@@ -91,7 +87,7 @@ final class UpdateChecker: ObservableObject {
                 }
                 let tag = final.lastPathComponent
                 let version = tag.hasPrefix("v") ? String(tag.dropFirst()) : tag
-                let ipa = URL(string: "https://github.com/itshieuk/iDesk/releases/download/\(tag)/iDesk-\(version).ipa")
+                let ipa = URL(string: "https://github.com/Kryvanta/iDesk/releases/download/\(tag)/iDesk-\(version).ipa")
                 self.found(tag: tag, page: final, ipa: ipa, userAsked: userAsked)
             }
         }.resume()
@@ -125,13 +121,13 @@ final class UpdateChecker: ObservableObject {
         return false
     }
 
-    /// What the update is doing: downloading (0…1), then packaging with the apps (0…1).
+    /// What the update is doing: downloading (0...1), then packaging with the apps (0...1).
     enum Step: Equatable { case downloading(Double), packaging(Double) }
     @Published private(set) var step: Step?
     private var progressObservation: NSKeyValueObservation?
 
     /// Downloads the new iDesk, puts the iOS apps of this iDesk into it, and hands the one IPA to the signing app
-    /// (ESign…): signing and installing it updates iDesk and keeps the apps. Without apps, the new IPA goes as it is.
+    /// (ESign, etc.): signing and installing it updates iDesk and keeps the apps. Without apps, the new IPA goes as it is.
     func download() {
         guard let release = available, step == nil else { return }
         guard let ipa = release.ipa else { UIApplication.shared.open(release.page); return }

@@ -38,7 +38,7 @@ enum TextEditor {
         }
     }
 
-    /// Save as…: a copy under a new name in the same folder; the window then edits the copy.
+    /// Save as: a copy under a new name in the same folder; the window then edits the copy.
     static func saveAs(_ text: String, name: String, from url: URL, in webView: WKWebView) {
         let m = DesktopModel.shared
         guard var name = FileStore.cleanName(name) else { return }
@@ -237,7 +237,7 @@ enum TextEditor {
     });
     fr.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); replaceOne(); } });
 
-    // Save as…: a name, in the same folder.
+    // Save as: a name, in the same folder.
     function openSaveAs() {
       if (T.missing) return;
       $('findbar').hidden = true; hl.innerHTML = '';

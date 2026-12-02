@@ -1,6 +1,6 @@
 import UIKit
 
-/// A transparent view over a desktop shown on the device's own screen (preview mode, laptop mode): touches stop here
+/// A transparent view over a desktop shown on the device's own screen (laptop mode): touches stop here
 /// and go through DesktopModel, as with an external display. Tap = click, drag = drag, hold = right click, two fingers
 /// = scroll. (The desktop itself can't have interaction disabled: UIKit ignores actions in a guest app when any
 /// superview has interaction disabled.)
