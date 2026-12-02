@@ -107,7 +107,7 @@ static void WriteAddress(int fd, const char *label, uintptr_t address) {
 static void WriteStack(int fd, uintptr_t fp) {
     for (int i = 0; i < 40 && fp && (fp & 0xF) == 0; i++) {
         uintptr_t next = ((uintptr_t *)fp)[0];
-        uintptr_t ret = ((uintptr_t *)fp)[1] & 0x0000000FFFFFFFFFULL;   // strip PAC bits
+        uintptr_t ret = StripPointerAuth(((uintptr_t *)fp)[1]);
         if (!ret) break;
         char label[16];
         snprintf(label, sizeof label, "#%02d", i);
@@ -255,7 +255,7 @@ void CrashReporterRecordExit(int code, const void *caller) {
              "Usually the app checked its environment (jailbreak, signature, running inside another app) and shut itself down.\n",
              code, gGuestName[0] ? gGuestName : "(none)");
     WriteString(fd, line);
-    WriteAddress(fd, "called from", (uintptr_t)caller & 0x0000000FFFFFFFFFULL);
+    WriteAddress(fd, "called from", StripPointerAuth((uintptr_t)caller));
     WriteStack(fd, (uintptr_t)__builtin_frame_address(0));
     WriteMemory(fd);
     close(fd);
@@ -402,14 +402,14 @@ static void WriteMainThreadStack(int fd) {
     arm_thread_state64_t state;
     mach_msg_type_number_t n = ARM_THREAD_STATE64_COUNT;
     if (thread_get_state(gMainThread, ARM_THREAD_STATE64, (thread_state_t)&state, &n) == KERN_SUCCESS) {
-        frames[count++] = (uintptr_t)__darwin_arm_thread_state64_get_pc(state) & 0x0000000FFFFFFFFFULL;
-        frames[count++] = (uintptr_t)__darwin_arm_thread_state64_get_lr(state) & 0x0000000FFFFFFFFFULL;
+        frames[count++] = StripPointerAuth((uintptr_t)__darwin_arm_thread_state64_get_pc(state));
+        frames[count++] = StripPointerAuth((uintptr_t)__darwin_arm_thread_state64_get_lr(state));
         uintptr_t sp = (uintptr_t)__darwin_arm_thread_state64_get_sp(state);
         uintptr_t fp = (uintptr_t)__darwin_arm_thread_state64_get_fp(state);
         uintptr_t low = sp > gMainStackBottom ? sp : gMainStackBottom;
         while (count < 42 && fp >= low && fp + 16 <= gMainStackTop && (fp & 0xF) == 0) {
             uintptr_t next = ((uintptr_t *)fp)[0];
-            uintptr_t ret = ((uintptr_t *)fp)[1] & 0x0000000FFFFFFFFFULL;
+            uintptr_t ret = StripPointerAuth(((uintptr_t *)fp)[1]);
             if (!ret) break;
             frames[count++] = ret;
             if (next <= fp) break;

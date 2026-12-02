@@ -87,7 +87,7 @@ static _Atomic uintptr_t gGuestLow = UINTPTR_MAX, gGuestHigh = 0;
 static _Atomic uint32_t gLastImage;
 
 static const GuestImage *ImageOf(uintptr_t address) {
-    address &= 0x0000000FFFFFFFFFULL;      // drop pointer-authentication bits
+    address = StripPointerAuth(address);
     if (address < atomic_load(&gGuestLow) || address >= atomic_load(&gGuestHigh)) return NULL;
     uint32_t count = atomic_load(&gImageCount), last = atomic_load(&gLastImage);
     if (last < count && address >= gImages[last].start && address < gImages[last].end) return &gImages[last];
