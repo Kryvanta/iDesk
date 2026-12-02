@@ -11,7 +11,7 @@
 
 #ifdef GUEST_ARM64
 // ARM64: 4-level page table for 48-bit address space
-// L0[512] → L1[512] → L2[512] → L3[512 pt_entry]
+// L0[512], L1[512], L2[512], L3[512 pt_entry]
 // 9+9+9+9 = 36-bit page number + 12-bit offset = 48-bit address
 #define PT_LEVELS 4
 #define PT_BITS 9
@@ -56,7 +56,7 @@ struct mem {
 // Address space layout for ARM64 guest.
 // 48-bit address space with 4-level page table and 48-bit JIT masks.
 // Keep stack and mmap in the low 4GB region (same as x86) so that page table
-// walks are shallow (L0[0]→L1[0]→L2→L3 - the first two levels are always
+// walks are shallow (L0[0], L1[0], L2, L3 - the first two levels are always
 // index 0 and stay hot in cache). The 48-bit infrastructure remains available
 // for explicit high-address mmap hints (e.g., V8 CodeRange).
 #define STACK_TOP_PAGE    0xffffeULL        // guard page at 0xffffe000
@@ -69,7 +69,7 @@ struct mem {
 
 #else
 // x86: 2-level flat page table for 32-bit address space
-// pgdir[1024] → pt_entry[1024]
+// pgdir[1024] to pt_entry[1024]
 #define MEM_PGDIR_SIZE (1 << 10)
 
 struct mem {

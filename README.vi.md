@@ -16,7 +16,7 @@ tác vụ, trang web bản máy tính và app iOS chạy trong cửa sổ. iPhon
   Shorts; chụm để thu phóng; *Tắt hẳn app* trong menu cửa sổ.
 - **Tệp**: thư mục, tìm kiếm, zip, thùng rác, xem nhanh, trình soạn văn bản.
 - **Desktop**: widget, ghi chú dán, hình nền, lịch sử clipboard (⌘ + Shift + V), chụp và ghi màn hình.
-- **Nhập liệu**: cử chỉ trackpad, chụm để phóng to, gõ mọi ngôn ngữ (Telex, VNI…), gõ bằng giọng nói, bàn phím
+- **Nhập liệu**: cử chỉ trackpad, chụm để phóng to, gõ mọi ngôn ngữ (Telex, VNI...), bàn phím
   Bluetooth, chuột, tay cầm.
 - **Cập nhật trong app**: *Cài đặt › Trợ giúp › Cập nhật* vẫn giữ các app iOS.
 - **Gửi báo cáo** khi lỗi sẽ mở sẵn một issue trên GitHub.
@@ -25,7 +25,7 @@ tác vụ, trang web bản máy tính và app iOS chạy trong cửa sổ. iPhon
 
 | Cách             | Cần gì                                                                 |
 | ---------------- | ---------------------------------------------------------------------- |
-| Cáp              | Cáp USB-C → HDMI, hoặc bộ chuyển Lightning → HDMI của Apple            |
+| Cáp              | Cáp USB-C sang HDMI, hoặc bộ chuyển Lightning sang HDMI của Apple      |
 | AirPlay          | Apple TV, TV có AirPlay hoặc máy Mac                                   |
 | Laptop           | Bấm **Laptop** rồi mở địa chỉ trong trình duyệt của laptop (cùng Wi-Fi) |
 
@@ -35,14 +35,14 @@ tác vụ, trang web bản máy tính và app iOS chạy trong cửa sổ. iPhon
 
 Cần **iOS 17+**: iPhone XS / XR trở lên, hoặc iPad.
 
-Tải `iDesk-<phiên bản>.ipa` ở [Releases](https://github.com/itshieuk/iDesk/releases), rồi ký và cài bằng ESign,
+Tải `iDesk-<phiên bản>.ipa` ở [Releases](https://github.com/Kryvanta/iDesk/releases), rồi ký và cài bằng ESign,
 Feather hoặc Scarlet. Tự build (Xcode 15+ và [XcodeGen](https://github.com/yonaskolb/XcodeGen)):
 
 ```bash
 brew install xcodegen
-git clone https://github.com/itshieuk/iDesk.git && cd iDesk
+git clone https://github.com/Kryvanta/iDesk.git && cd iDesk
 xcodegen
-scripts/build-ipa.sh      # → build/iDesk.ipa
+scripts/build-ipa.sh      # xuất ra build/iDesk.ipa
 ```
 
 ## Sử dụng
@@ -69,9 +69,9 @@ chạy nền không có, và mọi app dùng chung bộ nhớ của iDesk.
 
 ## Phát triển
 
-- `-iDeskPreview` hiện desktop trên màn hình iPhone. `scripts/sim-ipa.sh App.ipa` chuyển IPA để chạy trên Simulator.
+- `scripts/sim-ipa.sh App.ipa` chuyển IPA để chạy trên Simulator.
 - Code: `App/` các scene, `Desktop/` desktop và trình duyệt, `Controller/` màn hình iPhone, `Input/` chuột, `Guest/`
   nạp app.
 - Chuỗi chữ: `iDesk/Localizable.xcstrings`. Phát hành: đẩy tag như `v0.6.5`.
 
-[GPL-3.0](LICENSE) · © Kryvanta · Chỉ nạp app bạn có quyền dùng. iDesk không liên quan tới Apple hay nhà phát triển app nào.
+[AGPL-3.0](LICENSE) · © Kryvanta · Chỉ nạp app bạn có quyền dùng. iDesk không liên quan tới Apple hay nhà phát triển app nào.

@@ -51,7 +51,7 @@ struct task;
 #define NATIVE_OFFLOAD_MAX 32
 
 // Handler function signature. Called in-process on the guest thread.
-// Receives translated argv (guest absolute paths → host paths) and
+// Receives translated argv (guest absolute paths to host paths) and
 // pipe-backed stdio fds for output.
 // Must return an exit code (0 = success).
 typedef int (*native_handler_func)(int argc, char **argv,

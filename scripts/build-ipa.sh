@@ -1,6 +1,6 @@
 #!/bin/bash
-# Build an unsigned iDesk.ipa (Release, device) for signing with ESign, Feather, Scarlet, …
-# Usage: scripts/build-ipa.sh            → build/iDesk.ipa
+# Build an unsigned iDesk.ipa (Release, device) for signing with ESign, Feather, Scarlet, etc.
+# Usage: scripts/build-ipa.sh (writes build/iDesk.ipa)
 # Optional: VERSION=1.2.0 BUILD_NUMBER=42 scripts/build-ipa.sh   (otherwise the values in project.yml)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -34,4 +34,4 @@ fi
 rm -rf build/ipa && mkdir -p build/ipa/Payload && cp -R "$APP" build/ipa/Payload/
 (cd build/ipa && rm -f ../iDesk.ipa && zip -qry ../iDesk.ipa Payload)
 rm -rf build/ipa
-echo "→ build/iDesk.ipa"
+echo "Built build/iDesk.ipa"

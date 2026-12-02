@@ -15,7 +15,7 @@ a taskbar, desktop websites and iOS apps in windows. The iPhone becomes the trac
   at a time; pinch zooms; *Quit app completely* in the window menu.
 - **Files**: folders, search, zip, Trash, Quick Look, a text editor.
 - **Desktop**: widgets, sticky notes, wallpapers, clipboard history (⌘ + Shift + V), screenshots and screen recording.
-- **Input**: trackpad gestures, pinch to zoom, any keyboard language (Telex, VNI…), voice typing, Bluetooth keyboard,
+- **Input**: trackpad gestures, pinch to zoom, any keyboard language (Telex, VNI, etc.), Bluetooth keyboard,
   mouse, game controller.
 - **Updates in the app**: *Settings › Help › Update* keeps your iOS apps.
 - **Send report** after a crash opens a filled-in GitHub issue.
@@ -24,7 +24,7 @@ a taskbar, desktop websites and iOS apps in windows. The iPhone becomes the trac
 
 | How              | You need                                                               |
 | ---------------- | ---------------------------------------------------------------------- |
-| Cable            | USB-C → HDMI cable, or Apple's Lightning → HDMI adapter                |
+| Cable            | USB-C to HDMI cable, or Apple's Lightning to HDMI adapter              |
 | AirPlay          | Apple TV, an AirPlay TV or a Mac                                       |
 | Laptop           | Tap **Laptop** and open the address in its browser (same Wi-Fi)        |
 
@@ -34,26 +34,26 @@ In laptop mode, turn the iPhone sideways and it becomes the screen itself.
 
 Needs **iOS 17+**: iPhone XS / XR or newer, or an iPad.
 
-Download `iDesk-<version>.ipa` from [Releases](https://github.com/itshieuk/iDesk/releases), then sign and install it
+Download `iDesk-<version>.ipa` from [Releases](https://github.com/Kryvanta/iDesk/releases), then sign and install it
 with ESign, Feather or Scarlet. To build it yourself (Xcode 15+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen)):
 
 ```bash
 brew install xcodegen
-git clone https://github.com/itshieuk/iDesk.git && cd iDesk
+git clone https://github.com/Kryvanta/iDesk.git && cd iDesk
 xcodegen
-scripts/build-ipa.sh      # → build/iDesk.ipa
+scripts/build-ipa.sh      # writes build/iDesk.ipa
 ```
 
 ## Using iDesk
 
-| On the iPhone           | Does                        | Keyboard (⌘)  | Does                     |
-| ----------------------- | --------------------------- | ------------- | ------------------------ |
-| One finger              | Move the pointer            | T / N / W     | New tab / window, close  |
-| Tap / two-finger tap    | Click / right-click         | Shift + T     | Reopen what you closed   |
-| Two-finger drag         | Scroll                      | L / R         | Address bar / reload     |
-| Pinch                   | Zoom                        | F             | Find in page             |
-| Hold, then drag         | Move or resize a window     | Space         | Spotlight                |
-| Three fingers ↑ / ↓ / • | Recent apps / Home / Back   | /             | Every shortcut           |
+| On the iPhone             | Does                        | Keyboard (⌘)  | Does                     |
+| ------------------------- | --------------------------- | ------------- | ------------------------ |
+| One finger                | Move the pointer            | T / N / W     | New tab / window, close  |
+| Tap / two-finger tap      | Click / right-click         | Shift + T     | Reopen what you closed   |
+| Two-finger drag           | Scroll                      | L / R         | Address bar / reload     |
+| Pinch                     | Zoom                        | F             | Find in page             |
+| Hold, then drag           | Move or resize a window     | Space         | Spotlight                |
+| Three fingers ↑ / ↓ / tap | Recent apps / Home / Back   | /             | Every shortcut           |
 
 ## iOS apps from IPA files
 
@@ -68,10 +68,9 @@ iCloud and background tasks don't work, and all apps share iDesk's memory.
 
 ## Development
 
-- `-iDeskPreview` shows the desktop on the iPhone screen. `scripts/sim-ipa.sh App.ipa` makes an IPA run in the
-  Simulator.
+- `scripts/sim-ipa.sh App.ipa` makes an IPA run in the Simulator.
 - Code: `App/` scenes, `Desktop/` desktop and browser, `Controller/` iPhone screen, `Input/` mouse, `Guest/` loading
   apps.
 - Texts: `iDesk/Localizable.xcstrings`. Releases: push a tag such as `v0.6.5`.
 
-[GPL-3.0](LICENSE) · © Kryvanta · Only load apps you have the right to use. iDesk is not affiliated with Apple or any app developer.
+[AGPL-3.0](LICENSE) · © Kryvanta · Only load apps you have the right to use. iDesk is not affiliated with Apple or any app developer.

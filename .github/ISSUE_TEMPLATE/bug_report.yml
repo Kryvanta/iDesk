@@ -13,7 +13,7 @@ body:
     id: app
     attributes:
       label: Guest app and version (if any) / App chạy trong iDesk và phiên bản (nếu có)
-      placeholder: "TikTok 47.7.0, YouTube 21.45.4…"
+      placeholder: "TikTok 47.7.0, YouTube 21.45.4..."
   - type: textarea
     id: report
     attributes:
@@ -34,7 +34,7 @@ body:
     attributes:
       label: How iDesk was installed / Cách cài iDesk
       options:
-        - Signing app (ESign, Feather, Scarlet…)
+        - Signing app (ESign, Feather, Scarlet...)
         - Development certificate (SideStore, AltStore, Xcode)
         - Simulator
     validations:
