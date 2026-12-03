@@ -131,7 +131,8 @@ static int FreePort(void) {
             process.request = identifier;
             process.pid = [extension pidForRequestIdentifier:identifier];
             NSLog(@"[iDesk] %@ runs in process %d", bundlePath.lastPathComponent, process.pid);
-            NSError *hostError = [process hostSceneOn:screen size:size];
+            NSError *hostError = nil;
+            if (@available(iOS 18.0, *)) hostError = [process hostSceneOn:screen size:size];
             if (hostError) {
                 [process terminate];
                 completion(nil, hostError);

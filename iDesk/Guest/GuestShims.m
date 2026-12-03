@@ -646,7 +646,7 @@ static void HideExternalDisplay(void) {
     gOpenSessions = (void *)GuestShimsReplaceMethod(UIApplication.class, @selector(openSessions), NO, (IMP)ShimOpenSessions);
     Class player = NSClassFromString(@"AVPlayer");
     if (player) {
-        gSetUsesExternalPlayback = (void *)GuestShimsReplaceMethod(player, @selector(setUsesExternalPlaybackWhileExternalScreenIsActive:),
+        gSetUsesExternalPlayback = (void *)GuestShimsReplaceMethod(player, NSSelectorFromString(@"setUsesExternalPlaybackWhileExternalScreenIsActive:"),
                                                                    NO, (IMP)ShimSetUsesExternalPlayback);
     }
 }

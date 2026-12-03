@@ -571,14 +571,19 @@ final class TerminalKeyBar: UIView {
 
     @discardableResult
     private func addKey(_ title: String, action: @escaping () -> Void) -> UIButton {
-        let b = UIButton(type: .system)
-        b.setTitle(title, for: .normal)
-        b.setTitleColor(.white, for: .normal)
-        b.titleLabel?.font = UIFont.monospacedSystemFont(ofSize: 14, weight: .medium)
+        var config = UIButton.Configuration.plain()
+        config.title = title
+        config.baseForegroundColor = .white
+        config.contentInsets = NSDirectionalEdgeInsets(top: 4, leading: 10, bottom: 4, trailing: 10)
+        config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
+            var attributes = attributes
+            attributes.font = UIFont.monospacedSystemFont(ofSize: 14, weight: .medium)
+            return attributes
+        }
+        let b = UIButton(configuration: config)
         b.backgroundColor = UIColor(white: 0.28, alpha: 1)
         b.layer.cornerRadius = 6
         b.widthAnchor.constraint(greaterThanOrEqualToConstant: 38).isActive = true
-        b.contentEdgeInsets = UIEdgeInsets(top: 4, left: 10, bottom: 4, right: 10)
         b.addAction(UIAction { _ in action() }, for: .touchUpInside)
         stack.addArrangedSubview(b)
         return b

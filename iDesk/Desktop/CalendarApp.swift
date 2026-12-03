@@ -13,7 +13,7 @@ enum CalendarApp {
     /// A message for the page when calendars cannot be read; empty when all is well.
     static var note: String {
         switch EKEventStore.authorizationStatus(for: .event) {
-        case .fullAccess, .authorized: return ""
+        case .fullAccess: return ""
         case .notDetermined: return String(localized: "iDesk needs access to the calendars.")
         default: return String(localized: "Allow Calendars for iDesk in the iPhone's Settings.")
         }
@@ -54,7 +54,7 @@ enum CalendarApp {
               cal.range(of: .day, in: .month, for: first) != nil,
               let next = cal.date(byAdding: .month, value: 1, to: first) else { return (0, 0, []) }
         var items: [Item] = []
-        if EKEventStore.authorizationStatus(for: .event) == .fullAccess || EKEventStore.authorizationStatus(for: .event) == .authorized {
+        if EKEventStore.authorizationStatus(for: .event) == .fullAccess {
             let found = store.events(matching: store.predicateForEvents(withStart: first, end: next, calendars: nil))
             items = found.map { e in
                 Item(id: e.eventIdentifier ?? "", title: e.title ?? "", start: e.startDate,
@@ -70,7 +70,7 @@ enum CalendarApp {
         let cal = Calendar.current
         let start = cal.startOfDay(for: selected)
         guard let end = cal.date(byAdding: .day, value: 1, to: start) else { return [] }
-        guard EKEventStore.authorizationStatus(for: .event) == .fullAccess || EKEventStore.authorizationStatus(for: .event) == .authorized else { return [] }
+        guard EKEventStore.authorizationStatus(for: .event) == .fullAccess else { return [] }
         return store.events(matching: store.predicateForEvents(withStart: start, end: end, calendars: nil))
             .sorted { $0.startDate < $1.startDate }
             .map { e in Item(id: e.eventIdentifier ?? "", title: e.title ?? "", start: e.startDate,
@@ -82,7 +82,7 @@ enum CalendarApp {
     static func add(title: String, day: String, start: String, end: String) -> String? {
         let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !title.isEmpty else { return String(localized: "Give the event a name.") }
-        guard EKEventStore.authorizationStatus(for: .event) == .fullAccess || EKEventStore.authorizationStatus(for: .event) == .authorized
+        guard EKEventStore.authorizationStatus(for: .event) == .fullAccess
         else { return String(localized: "Allow Calendars for iDesk in the iPhone's Settings.") }
         let df = DateFormatter()
         df.dateFormat = "yyyy-MM-dd HH:mm"
