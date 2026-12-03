@@ -1,6 +1,13 @@
 import SwiftUI
 import AVKit
 
+/// Shared radius scale, same values as Trilith Desk.R_* and Olyvexis DeskRadius.
+enum DeskStyle {
+    static let radiusSmall: CGFloat = 8
+    static let radiusControl: CGFloat = 12
+    static let radiusCard: CGFloat = 22
+}
+
 private enum ControllerAppearance {
     static let accent = Color(red: 10.0 / 255, green: 132.0 / 255, blue: 1)
     static let pad = Color(white: 33.0 / 255)
@@ -8,7 +15,7 @@ private enum ControllerAppearance {
     static let icon = Color.white.opacity(0.75)
     static let caption = Color.white.opacity(0.6)
     static let controlSize: CGFloat = 42
-    static let padRadius: CGFloat = 22
+    static let padRadius = DeskStyle.radiusCard
 
     static func controlFill(landscape: Bool, active: Bool = false) -> Color {
         if active { return accent }
@@ -381,7 +388,7 @@ struct ControllerView: View {
         }
         .padding(.leading, 12)
         .frame(height: 44)
-        .background(RoundedRectangle(cornerRadius: 12).fill(ControllerAppearance.raised))
+        .background(RoundedRectangle(cornerRadius: DeskStyle.radiusControl, style: .continuous).fill(ControllerAppearance.raised))
         .disabled(!model.isExternalConnected)
         .opacity(model.isExternalConnected ? 1 : 0.4)
     }

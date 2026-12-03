@@ -133,7 +133,7 @@ struct AppsSheet: View {
                 }
             }
             .frame(width: 40, height: 40)
-            .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: DeskStyle.radiusSmall, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
                 Text(app.name).foregroundStyle(.primary)
                 status(app)

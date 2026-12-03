@@ -231,7 +231,7 @@ struct UpdateBanner: View {
                     .buttonStyle(.plain).foregroundStyle(.secondary)
             }
             .padding(12)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: DeskStyle.radiusControl, style: .continuous))
             .padding(.horizontal, 14)
         }
     }
