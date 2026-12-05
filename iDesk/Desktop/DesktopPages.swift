@@ -384,6 +384,9 @@ enum DesktopPages {
         #endif
         return [
             "apps": apps,
+            "needsInstall": store.apps.contains { !store.opensRightAway($0) },
+            "needsCertificate": GuestStore.canLoadOutsideBundle &&
+                (SigningStore.shared.identity == nil || SigningStore.shared.matchesOwnTeam == false),
             "total": store.totalSize > 0 ? ByteCountFormatter.string(fromByteCount: Int64(store.totalSize), countStyle: .file) : "",
             "adding": adding,
             "export": exportProgress.map { Int($0 * 100) } ?? NSNull(),
@@ -653,6 +656,11 @@ enum DesktopPages {
             "remove": String(localized: "Remove"),
         ] : page == .apps ? [
             "title": String(localized: "Apps"),
+            "stageTitle": String(localized: "Get an app ready"),
+            "stageAdd": String(localized: "Add a decrypted IPA"),
+            "stageInstall": String(localized: "Sign and reinstall iDesk"),
+            "stageCertificate": String(localized: "Import the certificate used to install iDesk"),
+            "stageOpen": String(localized: "Open the app on the desktop"),
             "add": String(localized: "Add IPA files…"),
             "empty": String(localized: "No apps yet. Add a decrypted IPA file, or download one and install it from Files."),
             "howTo": String(localized: "How to add an iOS app"),
@@ -968,6 +976,11 @@ enum DesktopPages {
       const key = JSON.stringify(s); if (key === window.__shown) return; window.__shown = key;
       let h = `<div class="head"><div class="grow"><h1>${esc(T.title)}</h1></div>`;
       h += `<button class="primary" ${s.adding ? 'disabled' : ''} onclick="send('add')">${esc(s.adding || T.add)}</button></div>`;
+      const stage = !s.apps.length ? 0 : s.needsInstall ? 1 : 2;
+      h += `<h2>${esc(T.stageTitle)}</h2><div class="card">`
+        + [T.stageAdd, s.needsCertificate ? T.stageCertificate : T.stageInstall, T.stageOpen].map((label, i) =>
+            `<div class="row"><span class="${stage === i ? 'good' : 'muted'}">${i + 1}.</span><div class="label ${stage === i ? '' : 'muted'}">${esc(label)}</div></div>`).join('')
+        + `</div>`;
       if (s.export !== null) {
         h += `<h2>${esc(T.preparing)}</h2><div class="card" style="padding:14px 16px"><div class="bar"><div style="width:${s.export}%"></div></div></div>`;
       } else if (s.canExport) {

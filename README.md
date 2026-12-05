@@ -61,8 +61,12 @@ scripts/build-ipa.sh      # writes build/iDesk.ipa
 2. Tap **Install new apps into iDesk** and pick ESign: it signs iDesk again with the apps inside.
 3. Open iDesk again: the apps are in the app menu.
 
+The **Apps** screens on the iPhone and desktop show the current step and each app's ready or waiting status.
+
 iOS only runs code inside an installed app, hence the reinstall. App Store apps can't be shown. Push notifications,
 iCloud and background tasks don't work. Apps running inside iDesk's process share its memory.
+
+If an imported app says it is waiting, tap **Install new apps into iDesk**, sign the exported IPA with your signing app, install it over iDesk, then reopen iDesk. If on-device signing reports a different Team ID, import the certificate used to install iDesk. If IPA import fails, check that it is decrypted and contains `Payload/*.app`; the previous imported copy remains available after a failed replacement.
 
 **Known issues:** YouTube may say "No stream"; Facebook may ask for a captcha; some modded IPAs make iOS close iDesk.
 On iOS 18+, opening a second iOS app uses a separate process to keep guest apps from interfering with each other;

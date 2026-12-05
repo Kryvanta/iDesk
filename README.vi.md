@@ -62,8 +62,12 @@ scripts/build-ipa.sh      # xuất ra build/iDesk.ipa
 2. Bấm **Cài app mới vào iDesk** rồi chọn ESign: ESign ký lại iDesk kèm các app bên trong.
 3. Mở lại iDesk: các app nằm trong menu ứng dụng.
 
+Màn **App** trên iPhone và desktop cho biết bước hiện tại và trạng thái sẵn sàng hoặc đang chờ của từng app.
+
 iOS chỉ chạy code nằm trong app đã cài, nên phải cài lại. App từ App Store không hiện được. Thông báo đẩy, iCloud và
 chạy nền không có. Các app chạy trong tiến trình iDesk dùng chung bộ nhớ của nó.
+
+Nếu app đã thêm báo đang chờ, bấm **Cài app mới vào iDesk**, ký IPA đã xuất bằng app ký của bạn, cài đè lên iDesk rồi mở lại. Nếu ký trực tiếp báo Team ID khác, hãy nhập chứng chỉ đã dùng để cài iDesk. Nếu thêm IPA thất bại, kiểm tra file đã giải mã và có `Payload/*.app`; bản đã nhập trước đó vẫn còn sau một lần thay thế thất bại.
 
 **Lỗi đã biết:** YouTube có thể báo "Không có luồng"; Facebook có thể đòi captcha; vài IPA mod làm iOS đóng iDesk.
 Trên iOS 18 trở lên, app iOS thứ hai chạy trong tiến trình riêng để các app không ảnh hưởng lẫn nhau;

@@ -47,7 +47,7 @@ final class Compatibility: ObservableObject {
         **iPhone / iPad:** \(Device.summary)
         **Bản gốc hay bản mod / Original or modded:**
 
-        **Chạy thế nào? / How did it run?** (mở được, đăng nhập, phát video, văng… / opens, signs in, plays video, crashes…)
+        **Chạy thế nào? / How did it run?** (mở được, đăng nhập, phát video, văng... / opens, signs in, plays video, crashes...)
 
         """
         return Device.newIssue(title: "[App] \(app.name) \(version)", label: "app-report", body: body)

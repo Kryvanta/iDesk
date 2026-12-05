@@ -17,6 +17,12 @@ struct AppsSheet: View {
     var body: some View {
         NavigationStack {
             List {
+                Section("Get an app ready") {
+                    stage(1, "Add a decrypted IPA", active: store.apps.isEmpty)
+                    stage(2, needsCertificate ? "Import the certificate used to install iDesk" : "Sign and reinstall iDesk",
+                          active: !store.apps.isEmpty && store.apps.contains { !store.opensRightAway($0) })
+                    stage(3, "Open the app on the desktop", active: !store.apps.isEmpty && store.apps.allSatisfy(store.opensRightAway))
+                }
                 Section {
                     if store.apps.isEmpty {
                         VStack(alignment: .leading, spacing: 6) {
@@ -121,6 +127,21 @@ struct AppsSheet: View {
             }
         }
         .preferredColorScheme(.dark)
+    }
+
+    private var needsCertificate: Bool {
+        GuestStore.canLoadOutsideBundle && (signing.identity == nil || signing.matchesOwnTeam == false)
+    }
+
+    private func stage(_ number: Int, _ title: LocalizedStringKey, active: Bool) -> some View {
+        Label {
+            Text(title).foregroundStyle(active ? .primary : .secondary)
+        } icon: {
+            Image(systemName: active ? "\(number).circle.fill" : "\(number).circle")
+                .foregroundStyle(active ? Color.accentColor : Color.secondary)
+        }
+        .font(.subheadline)
+        .accessibilityAddTraits(active ? [.isSelected] : [])
     }
 
     private func row(_ app: GuestApp) -> some View {

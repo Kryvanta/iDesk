@@ -232,6 +232,11 @@
         }
       }
     },
+    "Add a decrypted IPA": {
+      "localizations": {
+        "vi": { "stringUnit": { "state": "translated", "value": "Thêm IPA đã giải mã" } }
+      }
+    },
     "Add to desktop": {
       "localizations": {
         "vi": {
@@ -912,6 +917,16 @@
         }
       }
     },
+    "Certificate differs from iDesk: import the certificate used to install iDesk.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chứng chỉ không khớp iDesk: nhập chứng chỉ đã dùng để cài iDesk."
+          }
+        }
+      }
+    },
     "Certificate imported and installed apps re-signed.": {
       "localizations": {
         "vi": {
@@ -1080,6 +1095,11 @@
             "value": "Chọn nơi lưu trên iPhone."
           }
         }
+      }
+    },
+    "Get an app ready": {
+      "localizations": {
+        "vi": { "stringUnit": { "state": "translated", "value": "Chuẩn bị app" } }
       }
     },
     "More…": {
@@ -2482,6 +2502,11 @@
         }
       }
     },
+    "Import the certificate used to install iDesk": {
+      "localizations": {
+        "vi": { "stringUnit": { "state": "translated", "value": "Nhập chứng chỉ đã dùng để cài iDesk" } }
+      }
+    },
     "Imported %lld files into Files.": {
       "localizations": {
         "vi": {
@@ -3745,6 +3770,11 @@
         }
       }
     },
+    "Open the app on the desktop": {
+      "localizations": {
+        "vi": { "stringUnit": { "state": "translated", "value": "Mở app trên desktop" } }
+      }
+    },
     "Open window": {
       "localizations": {
         "vi": {
@@ -4743,6 +4773,11 @@
             "value": "Xem chuột gửi gì cho iDesk"
           }
         }
+      }
+    },
+    "Sign and reinstall iDesk": {
+      "localizations": {
+        "vi": { "stringUnit": { "state": "translated", "value": "Ký và cài lại iDesk" } }
       }
     },
     "Signing failed: %@": {

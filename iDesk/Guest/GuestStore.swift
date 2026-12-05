@@ -29,9 +29,12 @@ struct GuestApp: Identifiable, Equatable {
         if pendingRemoval { return (String(localized: "Removed when iDesk is reinstalled · \(size)"), .bad) }
         if isBundled && !hasPendingUpdate { return (String(localized: "Ready · \(size)"), .good) }
         if GuestStore.canLoadOutsideBundle {
-            return SigningStore.shared.identity == nil
-                ? (String(localized: "Needs a certificate (Advanced)"), .warn)
-                : (String(localized: "Ready (signed on device)"), .good)
+            let signing = SigningStore.shared
+            if signing.identity == nil { return (String(localized: "Needs a certificate (Advanced)"), .warn) }
+            if signing.matchesOwnTeam == false {
+                return (String(localized: "Certificate differs from iDesk: import the certificate used to install iDesk."), .warn)
+            }
+            return (String(localized: "Ready (signed on device)"), .good)
         }
         return (String(localized: "Waiting to be installed into iDesk · \(size)"), .warn)
         #endif
@@ -101,8 +104,35 @@ final class GuestStore: ObservableObject {
             if !fm.fileExists(atPath: target.path) { try? fm.moveItem(at: item, to: target) }
         }
         try? fm.removeItem(at: old)
+        recoverGuestBackups()
         purgeLeftovers()
         reload()
+    }
+
+    /// Recover a replacement interrupted after Foundation created its backup.
+    private func recoverGuestBackups() {
+        let items = (try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? []
+        for backup in items {
+            let name = backup.lastPathComponent
+            guard let marker = name.range(of: ".app.backup-", options: .backwards),
+                  UUID(uuidString: String(name[marker.upperBound...])) != nil,
+                  let oldApp = Self.describe(backup, bundled: false) else { continue }
+            let targetName = String(name[..<marker.lowerBound]) + ".app"
+            guard targetName == oldApp.id.replacingOccurrences(of: "/", with: "_") + ".app" else { continue }
+            let target = root.appendingPathComponent(targetName, isDirectory: true)
+            do {
+                if let current = Self.describe(target, bundled: false) {
+                    guard current.id == oldApp.id else { continue }
+                    try fm.removeItem(at: backup)
+                } else if fm.fileExists(atPath: target.path) {
+                    _ = try fm.replaceItemAt(target, withItemAt: backup)
+                } else {
+                    try fm.moveItem(at: backup, to: target)
+                }
+            } catch {
+                NSLog("[iDesk] could not recover guest backup %@: %@", backup.lastPathComponent, error.localizedDescription)
+            }
+        }
     }
 
     // MARK: Space
@@ -316,15 +346,34 @@ final class GuestStore: ObservableObject {
             try? fm.removeItem(at: bundle.appendingPathComponent(junk))
         }
 
-        // Re-importing an app marked for removal: cancel the removal.
-        var removal = pendingRemoval
-        if removal.remove(id) != nil { pendingRemoval = removal }
-
         let safeName = id.replacingOccurrences(of: "/", with: "_")
         let target = root.appendingPathComponent("\(safeName).app", isDirectory: true)
-        try? fm.removeItem(at: target)
-        try fm.moveItem(at: bundle, to: target)
-        guard let app = Self.describe(target, bundled: false) else { throw Failure.badInfo }
+        guard Self.describe(bundle, bundled: false)?.id == id else { throw Failure.badInfo }
+        var backup: URL?
+        if fm.fileExists(atPath: target.path) {
+            let name = "\(safeName).app.backup-\(UUID().uuidString)"
+            backup = root.appendingPathComponent(name)
+            do {
+                _ = try fm.replaceItemAt(target, withItemAt: bundle, backupItemName: name,
+                                         options: [.withoutDeletingBackupItem])
+            } catch {
+                recoverGuestBackups()
+                throw error
+            }
+        } else {
+            try fm.moveItem(at: bundle, to: target)
+        }
+        guard let app = Self.describe(target, bundled: false), app.id == id else {
+            recoverGuestBackups()
+            throw Failure.badInfo
+        }
+        if let backup, fm.fileExists(atPath: backup.path) {
+            do { try fm.removeItem(at: backup) }
+            catch { NSLog("[iDesk] could not remove guest backup %@: %@", backup.lastPathComponent, error.localizedDescription) }
+        }
+        // Re-importing an app marked for removal: cancel the removal only after it is installed.
+        var removal = pendingRemoval
+        if removal.remove(id) != nil { pendingRemoval = removal }
         return app
     }
 
@@ -603,7 +652,8 @@ final class GuestStore: ObservableObject {
         #if targetEnvironment(simulator)
         return true
         #else
-        return (app.isBundled && !app.hasPendingUpdate) || (Self.canLoadOutsideBundle && SigningStore.shared.identity != nil)
+        return (app.isBundled && !app.hasPendingUpdate) ||
+            (Self.canLoadOutsideBundle && SigningStore.shared.identity != nil && SigningStore.shared.matchesOwnTeam != false)
         #endif
     }
 
