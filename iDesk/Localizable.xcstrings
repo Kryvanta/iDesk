@@ -867,6 +867,16 @@
         }
       }
     },
+    "Calendar": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lịch"
+          }
+        }
+      }
+    },
     "Cancel": {
       "localizations": {
         "vi": {
