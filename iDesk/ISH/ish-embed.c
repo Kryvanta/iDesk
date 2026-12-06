@@ -10,7 +10,9 @@ int idesk_shell_rows = 24;
 
 #if !TARGET_OS_SIMULATOR
 
+#include <errno.h>
 #include <pthread.h>
+#include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 #include <unistd.h>
@@ -108,8 +110,9 @@ static void make_dev_nodes(void) {
 // rootfs: the fakefs directory (the one containing data/ and meta.db).
 int idesk_shell_boot(const char *rootfs) {
     char root[MAX_PATH];
-    strcpy(root, rootfs);
-    strcat(root, "/data");
+    int n = snprintf(root, sizeof(root), "%s/data", rootfs);
+    if (n < 0 || (size_t)n >= sizeof(root))
+        return -ENAMETOOLONG;
     int err = mount_root(&fakefs, root);
     if (err < 0)
         return err;

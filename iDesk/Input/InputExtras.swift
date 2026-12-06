@@ -158,9 +158,13 @@ final class ControllerInput {
     private var gameInFront: Bool {
         let model = DesktopModel.shared
         guard let w = model.focused, w.isShown else { return false }
-        if w.guestWindow != nil { return true }
+        if w.isApp { return true }
         if let web = w.webView { return Self.gamePages.contains(ObjectIdentifier(web)) }
         return false
+    }
+
+    static func forget(_ web: WKWebView) {
+        gamePages.remove(ObjectIdentifier(web))
     }
 
     private var drives: Bool { DesktopModel.shared.isExternalConnected && !gameInFront }

@@ -1,5 +1,4 @@
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// Manages apps installed from IPA files: import, open, remove, and the certificate used for re-signing.
 struct AppsSheet: View {

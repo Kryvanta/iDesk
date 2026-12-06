@@ -94,6 +94,6 @@ scripts/build-ipa.sh      # writes build/iDesk.ipa
 
 - `scripts/sim-ipa.sh App.ipa` adapts an IPA to run in the Simulator.
 - Localization: `iDesk/Localizable.xcstrings`.
-- Releases: push a `v*` tag (for example `v0.6.10`) to trigger the GitHub Actions release build.
+- Releases: push a `v*` tag (for example `v0.7.0`) to trigger the GitHub Actions release build.
 
 [AGPL-3.0](LICENSE) - Kryvanta - Only load apps you have the right to use. iDesk is not affiliated with Apple or any app developer.

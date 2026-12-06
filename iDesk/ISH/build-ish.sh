@@ -40,9 +40,8 @@ cd "$ISH"
 PATH=$SWIFT:$PATH meson setup build-ios --cross-file build-ios/ios-cross.txt \
     --buildtype=release -Db_ndebug=true -Dlog= -Dlog_handler=nslog \
     -Dkernel=ish -Dengine=asbestos -Dguest_arch=arm64
-PATH=$SWIFT:$PATH ninja -C build-ios libish.a libish_emu.a libfakefs.a vdso/arm64/libvdso.so.elf
+PATH=$SWIFT:$PATH ninja -C build-ios libish.a libish_emu.a libfakefs.a
 cp build-ios/libish.a build-ios/libish_emu.a build-ios/libfakefs.a lib/
-cp build-ios/vdso/arm64/libvdso.so.elf lib/
 
 # 2. fakefsify (host tool, Linux): packs the Alpine minirootfs into fakefs format
 curl -sL -o /tmp/alpine.tar.gz \

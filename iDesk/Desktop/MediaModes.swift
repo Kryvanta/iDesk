@@ -198,9 +198,9 @@ enum WebVolume {
           const c = context();
           if (!c || c.state !== 'running') { pending.add(el); return; }
           try {
-            const gain = c.createGain(), meter = c.createAnalyser();
-            c.createMediaElementSource(el).connect(gain).connect(meter).connect(c.destination);
-            r = { gain, meter };
+            const gain = c.createGain();
+            c.createMediaElementSource(el).connect(gain).connect(c.destination);
+            r = { gain };
             routes.set(el, r);
           } catch (e) { return; }
         }
@@ -223,16 +223,6 @@ enum WebVolume {
           this.dispatchEvent(new Event('volumechange'));
         }
       });
-      // For checking: how loud the page's videos are now after the volume (0...1), and the context's state.
-      window.__ideskVolumeLevel = () => {
-        let peak = 0;
-        document.querySelectorAll('video, audio').forEach(el => {
-          const r = routes.get(el); if (!r) return;
-          const a = new Float32Array(r.meter.fftSize); r.meter.getFloatTimeDomainData(a);
-          for (const x of a) peak = Math.max(peak, Math.abs(x));
-        });
-        return (ctx ? ctx.state : 'none') + ' ' + peak.toFixed(3);
-      };
     })();
     """#, injectionTime: .atDocumentStart, forMainFrameOnly: false)
 }

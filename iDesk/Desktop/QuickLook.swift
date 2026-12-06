@@ -153,7 +153,10 @@ private struct TextPreview: UIViewRepresentable {
         if context.coordinator.url != url {
             context.coordinator.url = url
             // Only the start of a big file: enough to see what it is.
-            let data = (try? FileHandle(forReadingFrom: url).readData(ofLength: 512 * 1024)) ?? Data()
+            let data: Data = (try? FileHandle(forReadingFrom: url)).flatMap { handle in
+                defer { try? handle.close() }
+                return try? handle.read(upToCount: 512 * 1024)
+            } ?? Data()
             view.text = String(decoding: data, as: UTF8.self)
             view.contentOffset = .zero
         }

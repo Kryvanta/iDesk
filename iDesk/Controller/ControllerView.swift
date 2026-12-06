@@ -134,7 +134,7 @@ struct ControllerView: View {
             assistiveTouch = UIAccessibility.isAssistiveTouchRunning
         }
         .sheet(isPresented: $showApps) { AppsSheet(model: model) }
-        .sheet(isPresented: $showSettings) { SettingsSheet(model: model) }
+        .sheet(isPresented: $showSettings) { SettingsSheet() }
         .sheet(isPresented: $showMouseCheck) { MouseCheckView() }
         .sheet(isPresented: $showShortcuts) { shortcutsSheet }
         .fullScreenCover(isPresented: $showWelcome) { WelcomeView() }

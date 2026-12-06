@@ -422,16 +422,6 @@
         }
       }
     },
-    "Allow Microphone and Speech Recognition for iDesk in the iPhone's Settings.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cho phép iDesk dùng Micro và Nhận dạng giọng nói trong Cài đặt của iPhone."
-          }
-        }
-      }
-    },
     "Allow Reminders for iDesk in the iPhone's Settings.": {
       "localizations": {
         "vi": {
@@ -2972,16 +2962,6 @@
         }
       }
     },
-    "Listening… tap the microphone again to type it": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đang nghe… bấm micro lần nữa để gõ"
-          }
-        }
-      }
-    },
     "Live typing": {
       "localizations": {
         "vi": {
@@ -5285,16 +5265,6 @@
         }
       }
     },
-    "Speak, and the words are typed on the desktop": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nói, và lời bạn được gõ lên desktop"
-          }
-        }
-      }
-    },
     "Spotlight Search": {
       "localizations": {
         "vi": {
@@ -5381,16 +5351,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dừng ghi"
-          }
-        }
-      }
-    },
-    "Stop voice typing": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dừng gõ bằng giọng nói"
           }
         }
       }
@@ -6018,16 +5978,6 @@
         }
       }
     },
-    "Trackpad on the iPhone": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trackpad trên iPhone"
-          }
-        }
-      }
-    },
     "Trackpad speed": {
       "localizations": {
         "vi": {
@@ -6424,26 +6374,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Giọng nói"
-          }
-        }
-      }
-    },
-    "Voice typing": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gõ bằng giọng nói"
-          }
-        }
-      }
-    },
-    "Voice typing is not available for this language right now.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hiện chưa gõ bằng giọng nói được với ngôn ngữ này."
           }
         }
       }

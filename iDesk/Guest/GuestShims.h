@@ -37,6 +37,9 @@ IMP _Nullable GuestShimsReplaceMethod(Class _Nullable cls, SEL selector, BOOL cl
 /// Whether `address` lies in a guest app's code (its executable or one of its frameworks).
 BOOL GuestShimsIsGuestCode(const void *address);
 
+/// iDesk's own bundle (safe to call even when Bundle.main is swapped for a guest app).
+NSBundle *GuestShimsHostBundle(void);
+
 /// Name of the exception thrown when the guest's main() reaches UIApplicationMain.
 extern NSString *const GuestShimsMainReached;
 

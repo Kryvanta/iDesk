@@ -1,6 +1,5 @@
 import UIKit
 import SwiftUI
-import Combine
 
 /// iPhone screen: trackpad + keyboard controller for the desktop on the external display.
 final class PhoneSceneDelegate: UIResponder, UIWindowSceneDelegate {

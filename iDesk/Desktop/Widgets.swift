@@ -347,28 +347,26 @@ struct DesktopWidgetsView: View {
     @ObservedObject var cursor: CursorModel
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { ctx in
-            ZStack(alignment: .topLeading) {
-                ForEach(store.enabled, id: \.self) { k in
-                    let r = model.widgetRect(k)
-                    content(k, ctx.date)
-                        .padding(14)
-                        .frame(width: r.width, height: r.height, alignment: .topLeading)
-                        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                        .offset(x: r.minX, y: r.minY)
-                }
+        ZStack(alignment: .topLeading) {
+            ForEach(store.enabled, id: \.self) { k in
+                let r = model.widgetRect(k)
+                content(k)
+                    .padding(14)
+                    .frame(width: r.width, height: r.height, alignment: .topLeading)
+                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .offset(x: r.minX, y: r.minY)
             }
         }
     }
 
-    @ViewBuilder private func content(_ k: WidgetKind, _ date: Date) -> some View {
+    @ViewBuilder private func content(_ k: WidgetKind) -> some View {
         switch k {
-        case .clock: clock(date)
-        case .calendar: month(date)
+        case .clock: TimelineView(.periodic(from: .now, by: 1)) { ctx in clock(ctx.date) }
+        case .calendar: TimelineView(.periodic(from: .now, by: 60)) { ctx in month(ctx.date) }
         case .weather: weather
         case .events: events
         case .reminders: reminders
-        case .pomodoro: pomodoro(date)
+        case .pomodoro: TimelineView(.periodic(from: .now, by: 1)) { ctx in pomodoro(ctx.date) }
         case .notes: notes
         }
     }

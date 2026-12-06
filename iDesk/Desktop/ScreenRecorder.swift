@@ -1,6 +1,7 @@
 import SwiftUI
 import AVFoundation
 import MediaPlayer
+import Photos
 
 /// Records the external display to a video (⌘ + Shift + 5, the desktop menu, or the quick panel): 20 frames a
 /// second at the display's size, pointer included. While recording a red button with the time shows on the taskbar;
@@ -103,15 +104,40 @@ final class ScreenRecorder: ObservableObject {
                 guard writer.status == .completed else {
                     model.showToast(String(localized: "The recording could not be saved.")); return
                 }
-                UISaveVideoAtPathToSavedPhotosAlbum(url.path, nil, nil, nil)
-                model.showToast(String(localized: "Screen recording saved to Photos and Files"))
                 model.refreshFilesPages()
+                Self.saveToPhotos(url) { savedToPhotos in
+                    if savedToPhotos {
+                        model.showToast(String(localized: "Screen recording saved to Photos and Files"))
+                    } else {
+                        model.showToast(String(localized: "Screen recording saved to Files"))
+                    }
+                }
             }
         }
     }
 
+    private static func saveToPhotos(_ url: URL, completion: @escaping (Bool) -> Void) {
+        PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
+            guard status == .authorized || status == .limited else {
+                DispatchQueue.main.async { completion(false) }
+                return
+            }
+            PHPhotoLibrary.shared().performChanges({
+                PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: url)
+            }) { ok, _ in
+                DispatchQueue.main.async { completion(ok) }
+            }
+        }
+    }
+
+    private static let stampFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "yyyy-MM-dd HH.mm.ss"
+        return f
+    }()
+
     private static func stamp() -> String {
-        let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd HH.mm.ss"; return f.string(from: Date())
+        stampFormatter.string(from: Date())
     }
 
     private final class Tick: NSObject {
@@ -171,9 +197,9 @@ final class MediaControl: NSObject, ObservableObject {
             DispatchQueue.main.async { self?.show(volume: v) }
         }
         let center = MPRemoteCommandCenter.shared()
-        center.togglePlayPauseCommand.addTarget { [weak self] _ in self?.playPause(); return .success }
-        center.playCommand.addTarget { [weak self] _ in self?.playPause(); return .success }
-        center.pauseCommand.addTarget { [weak self] _ in self?.playPause(); return .success }
+        center.togglePlayPauseCommand.addTarget { [weak self] _ in self?.playPause(.toggle); return .success }
+        center.playCommand.addTarget { [weak self] _ in self?.playPause(.play); return .success }
+        center.pauseCommand.addTarget { [weak self] _ in self?.playPause(.pause); return .success }
     }
 
     private func show(volume: Float) {
@@ -207,18 +233,37 @@ final class MediaControl: NSObject, ObservableObject {
         if let m = mutedLevel { setVolume(m); mutedLevel = nil } else { mutedLevel = max(now, 0.1); setVolume(0) }
     }
 
-    /// Plays or pauses the video or sound on the desktop: the one in the window in front, else any that plays.
-    func playPause() {
+    enum PlaybackCommand { case toggle, play, pause }
+
+    /// Controls video/audio playback on the desktop: the focused window first, else any active media.
+    func playPause(_ command: PlaybackCommand = .toggle) {
         let model = DesktopModel.shared
+        let mode: String
+        switch command {
+        case .toggle: mode = "toggle"
+        case .play: mode = "play"
+        case .pause: mode = "pause"
+        }
         let script = """
-        (() => {
+        ((mode) => {
           const media = Array.from(document.querySelectorAll('video, audio'));
           const playing = media.filter(m => !m.paused);
-          if (playing.length) { playing.forEach(m => m.pause()); return 'paused'; }
-          const m = media.find(m => m.currentTime > 0) || media[0];
-          if (m) { m.play().catch(() => {}); return 'playing'; }
+          if (mode === 'pause') {
+            if (!playing.length) return 'none';
+            playing.forEach(m => m.pause());
+            return 'paused';
+          }
+          if (mode === 'toggle' && playing.length) {
+            playing.forEach(m => m.pause());
+            return 'paused';
+          }
+          const m = media.find(m => m.paused && m.currentTime > 0) || media.find(m => m.paused) || media[0];
+          if (m && (m.paused || mode === 'play')) {
+            m.play().catch(() => {});
+            return 'playing';
+          }
           return 'none';
-        })()
+        })('\(mode)')
         """
         let ordered = ([model.focused] + model.windows.reversed()).compactMap { $0?.webView }
         func attempt(_ i: Int) {

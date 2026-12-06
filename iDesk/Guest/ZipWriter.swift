@@ -28,6 +28,11 @@ final class ZipWriter {
         scratch = url.deletingLastPathComponent().appendingPathComponent(".zip-\(UUID().uuidString).tmp")
     }
 
+    deinit {
+        try? handle.close()
+        try? FileManager.default.removeItem(at: scratch)
+    }
+
     /// Total uncompressed bytes added so far (for progress by data processed).
     private(set) var bytesRead: UInt64 = 0
 
@@ -189,6 +194,7 @@ private final class DeflateStream {
     private let buffer: UnsafeMutablePointer<UInt8>
     private let size: Int
     private var written: UInt64 = 0
+    private var initialized = false
 
     init(output: FileHandle, chunk: Int) throws {
         self.output = output
@@ -198,10 +204,11 @@ private final class DeflateStream {
         guard compression_stream_init(stream, COMPRESSION_STREAM_ENCODE, COMPRESSION_ZLIB) == COMPRESSION_STATUS_OK else {
             throw CocoaError(.fileWriteUnknown)
         }
+        initialized = true
     }
 
     deinit {
-        compression_stream_destroy(stream)
+        if initialized { compression_stream_destroy(stream) }
         stream.deallocate()
         buffer.deallocate()
     }

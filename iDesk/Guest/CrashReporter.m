@@ -51,6 +51,7 @@ static void ReadBuildID(void) {
 }
 static char gHeartbeatPath[1024];
 static char gGuestName[256];
+static pthread_mutex_t gHeartbeatLock = PTHREAD_MUTEX_INITIALIZER;
 static volatile sig_atomic_t gReported = 0;
 static volatile sig_atomic_t gInForeground = 1;
 static volatile sig_atomic_t gMemoryWarnings = 0;
@@ -428,9 +429,16 @@ static void WriteMainThreadStack(int fd) {
 }
 
 static void WriteHeartbeat(void) {
-    if (!gGuestName[0]) return;                 // no guest app running yet: nothing to record
+    pthread_mutex_lock(&gHeartbeatLock);
+    if (!gGuestName[0]) {                 // no guest app running yet: nothing to record
+        pthread_mutex_unlock(&gHeartbeatLock);
+        return;
+    }
     int fd = open(gHeartbeatPath, O_WRONLY | O_CREAT | O_TRUNC, 0644);
-    if (fd < 0) return;
+    if (fd < 0) {
+        pthread_mutex_unlock(&gHeartbeatLock);
+        return;
+    }
     char line[600];
     snprintf(line, sizeof line, "guest app: %s\nstate: %s\nbuild: %s\n", gGuestName,
              gInForeground ? "foreground" : "background", gBuildID);
@@ -445,6 +453,7 @@ static void WriteHeartbeat(void) {
         WriteMainThreadStack(fd);
     }
     close(fd);
+    pthread_mutex_unlock(&gHeartbeatLock);
 }
 
 @implementation CrashReporter
@@ -500,7 +509,9 @@ static void WriteHeartbeat(void) {
 }
 
 + (void)setGuestName:(NSString *)name {
+    pthread_mutex_lock(&gHeartbeatLock);
     strlcpy(gGuestName, name.UTF8String ?: "", sizeof gGuestName);
+    pthread_mutex_unlock(&gHeartbeatLock);
     WriteHeartbeat();
 }
 

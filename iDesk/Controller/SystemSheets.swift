@@ -3,7 +3,7 @@ import UniformTypeIdentifiers
 import PhotosUI
 
 /// The topmost view controller on the iPhone, to present system sheets from anywhere (even from a sheet).
-private func topViewController() -> UIViewController? {
+func topViewController() -> UIViewController? {
     var top = PhoneWindow.current?.rootViewController
     while let next = top?.presentedViewController, !next.isBeingDismissed { top = next }
     return top

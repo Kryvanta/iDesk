@@ -76,7 +76,8 @@ enum DesktopPage: String {
             webView.loadHTMLString(TextEditor.html(for: address), baseURL: address)
         case .reader:
             let address = address ?? url
-            webView.loadHTMLString(EpubReader.html(for: address), baseURL: EpubReader.baseURL(for: address))
+            let rendered = EpubReader.page(for: address)
+            webView.loadHTMLString(rendered.html, baseURL: rendered.baseURL)
         case .office:
             let address = address ?? url
             webView.loadHTMLString(OfficeViewer.html(for: address), baseURL: address)
@@ -270,19 +271,20 @@ enum DesktopPages {
       if (S.note) { note.hidden = false; note.innerHTML = esc(S.note) + (S.allow ? `<button onclick="send('access')">${esc(S.allow)}</button>` : ''); }
       else { note.hidden = true; }
       document.getElementById('wd').innerHTML = (S.weekdays || []).map(w => `<div>${esc(w)}</div>`).join('');
+      const safeColor = c => /^#[0-9a-f]{3,8}$/i.test(String(c || '')) ? String(c) : '#0a84ff';
       document.getElementById('grid').innerHTML = (S.cells || []).map(c => {
         if (!c.day) return '<div class="cell empty"></div>';
-        const evs = (c.events || []).map(e => `<div class="ev" style="border-color:${e.color}">${esc(e.title)}</div>`).join('');
+        const evs = (c.events || []).map(e => `<div class="ev" style="border-color:${safeColor(e.color)}">${esc(e.title)}</div>`).join('');
         const more = c.more ? `<div class="more">+${c.more}</div>` : '';
-        return `<div class="cell${c.today ? ' today' : ''}${c.selected ? ' selected' : ''}" onclick="send('day','${c.iso}')">`
+        return `<div class="cell${c.today ? ' today' : ''}${c.selected ? ' selected' : ''}" data-iso="${esc(c.iso)}" onclick="send('day', this.dataset.iso)">`
           + `<div class="d">${c.day}</div>${evs}${more}</div>`;
       }).join('');
       document.getElementById('sellabel').textContent = S.selectedLabel;
       const ev = S.events || [];
       document.getElementById('events').innerHTML = ev.length ? ev.map(e =>
-        `<div class="event"><span class="dot" style="background:${e.color}"></span>`
+        `<div class="event"><span class="dot" style="background:${safeColor(e.color)}"></span>`
         + `<span class="t">${esc(e.title)}</span><span class="time">${esc(e.allDay ? '' : e.time)}</span>`
-        + `<button onclick="send('delete','${e.id}')" title="${esc(S.delete)}">✕</button></div>`).join('')
+        + `<button data-id="${esc(e.id)}" onclick="send('delete', this.dataset.id)" title="${esc(S.delete)}">×</button></div>`).join('')
         : `<p class="dim">${esc(S.noEvents)}</p>`;
       const fd = document.getElementById('f-date');
       if (!fd.value) fd.value = S.selectedDay;
@@ -990,7 +992,7 @@ enum DesktopPages {
         + `</div></div><div class="row"><div class="label">${esc(T.security)}</div><button onclick="send('lockNow')">${esc(T.lockNow)}</button></div></div>`;
 
       h += '@@typing@@' + `<div class="card">` + s.replacements.map(([a, b]) =>
-          `<div class="row"><div class="label"><b>${esc(a)}</b> → ${esc(b)}</div><button onclick="send('removeReplacement', '${esc(a).replace(/'/g, "\\'")}')">×</button></div>`).join('')
+          `<div class="row"><div class="label"><b>${esc(a)}</b> -> ${esc(b)}</div><button data-short="${esc(a)}" onclick="send('removeReplacement', this.dataset.short)">×</button></div>`).join('')
         + `<div class="row"><input id="rs" placeholder="${esc(T.short)}" style="width:90px"> <input id="rp" placeholder="${esc(T.phrase)}" style="flex:1;margin:0 8px">`
         + `<button onclick="const a = document.getElementById('rs').value, b = document.getElementById('rp').value; if (a && b) send('addReplacement', a + '\\u0001' + b)">${esc(T.add)}</button></div></div>`;
 

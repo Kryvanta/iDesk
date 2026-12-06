@@ -30,10 +30,8 @@ enum OfficeViewer {
     private static func unpack(_ file: URL) -> URL? {
         let stamp = try? file.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
         let key = "\(file.path)-\(stamp?.fileSize ?? 0)-\(Int(stamp?.contentModificationDate?.timeIntervalSince1970 ?? 0))"
-        var hash = UInt(5381)
-        for s in key.unicodeScalars { hash = hash &* 33 &+ UInt(s.value) }
         let folder = FileManager.default.temporaryDirectory
-            .appendingPathComponent("OfficeCache").appendingPathComponent(String(hash))
+            .appendingPathComponent("OfficeCache").appendingPathComponent(String(key.djb2))
         if FileManager.default.fileExists(atPath: folder.path) { return folder }
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -105,12 +103,16 @@ enum OfficeViewer {
                   let target = firstMatch(#"\bTarget="([^"]+)""#, in: tag) else { continue }
             targets[id] = target.hasPrefix("/") ? String(target.dropFirst()) : "xl/" + target
         }
+        let folderPath = folder.standardizedFileURL.path
+        let folderPrefix = folderPath.hasSuffix("/") ? folderPath : folderPath + "/"
         var sheets: [Sheet] = []
         for tag in allMatches(#"<sheet\b[^>]*/?>"#, in: book) {
             guard let name = firstMatch(#"\bname="([^"]+)""#, in: tag),
                   let rid = firstMatch(#"\br:id="([^"]+)""#, in: tag),
-                  let target = targets[rid],
-                  let xml = try? String(contentsOf: folder.appendingPathComponent(target), encoding: .utf8) else { continue }
+                  let target = targets[rid] else { continue }
+            let sheetURL = folder.appendingPathComponent(target).standardizedFileURL
+            guard sheetURL.path.hasPrefix(folderPrefix),
+                  let xml = try? String(contentsOf: sheetURL, encoding: .utf8) else { continue }
             sheets.append(Sheet(name: esc(name), table: xlsxTable(xml, shared: shared)))
         }
         return sheets
@@ -214,11 +216,7 @@ enum OfficeViewer {
 
     // MARK: Markup helpers
 
-    private static func esc(_ text: String) -> String {
-        text.replacingOccurrences(of: "&", with: "&amp;")
-            .replacingOccurrences(of: "<", with: "&lt;")
-            .replacingOccurrences(of: ">", with: "&gt;")
-    }
+    private static func esc(_ text: String) -> String { text.htmlEscaped }
 
     private static func firstMatch(_ pattern: String, in text: String) -> String? {
         guard let re = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]),

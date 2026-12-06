@@ -42,12 +42,16 @@ final class MouseInput: ObservableObject {
     /// main thread gets to them are added up and applied once.
     private let pendingLock = NSLock()
     private var pendingMove = CGVector.zero, pendingScroll = CGVector.zero
+    private var pendingMoveCount = 0, pendingScrollCount = 0
     private var flushQueued = false
 
-    private func queue(move: CGVector = .zero, scroll: CGVector = .zero) {
+    private func queue(move: CGVector = .zero, scroll: CGVector = .zero,
+                       moves: Int = 0, scrolls: Int = 0) {
         pendingLock.lock()
         pendingMove.dx += move.dx; pendingMove.dy += move.dy
         pendingScroll.dx += scroll.dx; pendingScroll.dy += scroll.dy
+        pendingMoveCount += moves
+        pendingScrollCount += scrolls
         let schedule = !flushQueued
         flushQueued = true
         pendingLock.unlock()
@@ -58,8 +62,16 @@ final class MouseInput: ObservableObject {
     private func flush() {
         pendingLock.lock()
         let move = pendingMove, scroll = pendingScroll
-        pendingMove = .zero; pendingScroll = .zero; flushQueued = false
+        let moves = pendingMoveCount, scrolls = pendingScrollCount
+        pendingMove = .zero; pendingScroll = .zero
+        pendingMoveCount = 0; pendingScrollCount = 0
+        flushQueued = false
         pendingLock.unlock()
+        if moves > 0 || scrolls > 0 {
+            touch()
+            counters.moves += moves
+            counters.scrolls += scrolls
+        }
         let model = DesktopModel.shared
         if move != .zero { model.moveCursor(dx: move.dx, dy: move.dy) }
         if scroll != .zero { model.scroll(dx: scroll.dx, dy: scroll.dy) }
@@ -156,11 +168,7 @@ final class MouseInput: ObservableObject {
 
         input.mouseMovedHandler = { [weak self] _, dx, dy in
             // GameController's Y axis points up, the screen's points down.
-            self?.queue(move: Self.accelerated(CGFloat(dx), CGFloat(-dy)))
-            DispatchQueue.main.async {
-                self?.touch()
-                self?.counters.moves += 1
-            }
+            self?.queue(move: Self.accelerated(CGFloat(dx), CGFloat(-dy)), moves: 1)
         }
         input.leftButton.pressedChangedHandler = { [weak self] _, _, pressed in
             DispatchQueue.main.async {
@@ -187,11 +195,7 @@ final class MouseInput: ObservableObject {
         input.scroll.valueChangedHandler = { [weak self] _, x, y in
             let speed = (self?.scrollSpeed ?? 12) * InputSettings.scrollSpeed / CGFloat(InputSettings.defaultScroll)
             let k = speed * InputSettings.scrollDirection
-            self?.queue(scroll: CGVector(dx: CGFloat(x) * k, dy: CGFloat(-y) * k))
-            DispatchQueue.main.async {
-                self?.touch()
-                self?.counters.scrolls += 1
-            }
+            self?.queue(scroll: CGVector(dx: CGFloat(x) * k, dy: CGFloat(-y) * k), scrolls: 1)
         }
     }
 }

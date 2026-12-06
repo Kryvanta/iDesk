@@ -1,4 +1,5 @@
 #import "GuestProcess.h"
+#import "GuestShims.h"
 #import <objc/runtime.h>
 #import <sys/socket.h>
 #import <netinet/in.h>
@@ -51,7 +52,7 @@ static NSError *ProcessError(NSString *message) {
 
 /// The extension's bundle ID as installed (a signing app may have changed iDesk's).
 static NSString *ExtensionIdentifier(void) {
-    NSURL *appex = [NSBundle.mainBundle.builtInPlugInsURL URLByAppendingPathComponent:@"GuestProcess.appex"];
+    NSURL *appex = [GuestShimsHostBundle().builtInPlugInsURL URLByAppendingPathComponent:@"GuestProcess.appex"];
     return [NSBundle bundleWithURL:appex].bundleIdentifier;
 }
 

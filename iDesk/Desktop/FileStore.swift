@@ -214,11 +214,7 @@ enum FileStore {
         return String(decoding: data, as: UTF8.self)
     }
 
-    private static func escape(_ s: String) -> String {
-        s.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;")
-            .replacingOccurrences(of: ">", with: "&gt;").replacingOccurrences(of: "\"", with: "&quot;")
-            .replacingOccurrences(of: "'", with: "&#39;")
-    }
+    private static func escape(_ s: String) -> String { s.htmlEscaped }
 
     /// The SF Symbol of a file's desktop shortcut.
     static func iconSymbol(for ext: String) -> String {

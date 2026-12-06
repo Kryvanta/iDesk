@@ -1308,9 +1308,6 @@ private struct NotificationCard: View {
     }
 }
 
-// MARK: - Widgets
-
-/// Desktop widgets: a clock and this month's calendar, top right, behind the windows.
 // MARK: - Taskbar preview
 
 /// A picture of a window above its taskbar button, shown while the pointer rests on the button.

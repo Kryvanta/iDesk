@@ -24,11 +24,10 @@ enum EpubReader {
         file.pathExtension.lowercased() == "epub"
     }
 
-    /// The folder the book is unpacked into (its pictures and styles load relative to it); the reader's own
-    /// address when the book could not be unpacked.
-    static func baseURL(for url: URL) -> URL {
-        guard let book = book(at: url) else { return url }
-        return book.opfDir
+    /// Unpacks once and returns both the rendered HTML and its base URL in a single pass.
+    static func page(for url: URL) -> (html: String, baseURL: URL) {
+        guard let book = book(at: url) else { return (errorPage(for: url), url) }
+        return (render(book), book.opfDir)
     }
 
     // MARK: Unpacking and parsing
@@ -49,14 +48,20 @@ enum EpubReader {
               FileManager.default.fileExists(atPath: file.path) else { return nil }
         guard let unpacked = unpack(file) else { return nil }
 
+        let unpackedPath = unpacked.standardizedFileURL.path
+        let unpackedPrefix = unpackedPath.hasSuffix("/") ? unpackedPath : unpackedPath + "/"
+
         // The container names the OPF (the book's manifest).
         let container = unpacked.appendingPathComponent("META-INF/container.xml")
         guard let containerText = try? String(contentsOf: container, encoding: .utf8),
               let opfPath = firstMatch(#"full-path\s*=\s*"([^"]+)""#, in: containerText) else { return nil }
-        let opf = unpacked.appendingPathComponent(opfPath)
-        guard let opfText = try? String(contentsOf: opf, encoding: .utf8) else { return nil }
+        let opf = unpacked.appendingPathComponent(opfPath).standardizedFileURL
+        guard opf.path.hasPrefix(unpackedPrefix),
+              let opfText = try? String(contentsOf: opf, encoding: .utf8) else { return nil }
         // Chapter hrefs and everything the page loads are relative to this folder (the page's base).
         let opfDir = opf.deletingLastPathComponent()
+        let opfDirPath = opfDir.standardizedFileURL.path
+        let opfPrefix = opfDirPath.hasSuffix("/") ? opfDirPath : opfDirPath + "/"
 
         let title = firstMatch(#"<dc:title[^>]*>(.*?)</dc:title>"#, in: opfText) ?? file.deletingPathExtension().lastPathComponent
 
@@ -82,8 +87,9 @@ enum EpubReader {
 
         var chapters: [Chapter] = []
         for (i, href) in hrefs.enumerated() {
-            let chapterFile = opfDir.appendingPathComponent(href)
-            guard let text = try? String(contentsOf: chapterFile, encoding: .utf8) else { continue }
+            let chapterFile = opfDir.appendingPathComponent(href).standardizedFileURL
+            guard chapterFile.path.hasPrefix(unpackedPrefix) || chapterFile.path.hasPrefix(opfPrefix),
+                  let text = try? String(contentsOf: chapterFile, encoding: .utf8) else { continue }
             let chapterDir = String(href.split(separator: "/").dropLast().joined(separator: "/"))
             var body = firstMatch(#"(?s)<body[^>]*>(.*?)</body>"#, in: text) ?? text
             body = strip(#"(?s)<script[^>]*>.*?</script>"#, from: body)
@@ -190,34 +196,35 @@ enum EpubReader {
 
     // MARK: The page
 
-    static func html(for url: URL) -> String {
-        guard let book = book(at: url) else { return errorPage(for: url) }
+    private static func render(_ book: Book) -> String {
+        let nonce = UUID().uuidString.replacingOccurrences(of: "-", with: "")
+            + UUID().uuidString.replacingOccurrences(of: "-", with: "")
         let strings: [String: Any] = [
             "title": book.title,
             "contents": String(localized: "Contents"),
             "chapters": book.chapters.map { $0.name },
         ]
         let data = (try? JSONSerialization.data(withJSONObject: strings)) ?? Data("{}".utf8)
-        let title = book.title
-            .replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;")
+        let title = book.title.htmlEscaped
         var sections = ""
         for (i, chapter) in book.chapters.enumerated() {
             sections += "<section class=\"ch\" id=\"ch-\(i)\">\(chapter.body)</section>\n"
         }
         return """
         <!doctype html><html><head><meta charset="utf-8">
+        <meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'nonce-\(nonce)';">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
         <title>\(title)</title>
-        <style>\(css)</style><script>const T = \(String(decoding: data, as: UTF8.self));</script>
+        <style>\(css)</style><script nonce="\(nonce)">const T = \(String(decoding: data, as: UTF8.self));</script>
         </head><body>
         <div class="bar">
-          <select id="toc" onchange="go(this.value)"></select>
+          <select id="toc"></select>
           <span class="grow"></span>
-          <button onclick="font(-1)">A−</button><button onclick="font(1)">A+</button>
+          <button id="font-dec">A-</button><button id="font-inc">A+</button>
           <span id="pct">0%</span>
         </div>
         <div class="book" id="book">\(sections)</div>
-        <script>\(script)</script>
+        <script nonce="\(nonce)">\(script)</script>
         </body></html>
         """
     }
@@ -228,8 +235,7 @@ enum EpubReader {
         let missing = path != nil
             ? String(localized: "Could not open “\(name)”. The book may be damaged.")
             : String(localized: "This book is no longer in Files.")
-        let escaped = missing
-            .replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;")
+        let escaped = missing.htmlEscaped
         return """
         <!doctype html><html><head><meta charset="utf-8"><style>\(css)</style></head>
         <body><div class="book"><p class="err">\(escaped)</p></div></body></html>
@@ -268,6 +274,9 @@ enum EpubReader {
       const n = Math.min(30, Math.max(13, s + d * 2));
       document.body.style.fontSize = n + 'px';
     }
+    toc.addEventListener('change', () => go(toc.value));
+    document.getElementById('font-dec').addEventListener('click', () => font(-1));
+    document.getElementById('font-inc').addEventListener('click', () => font(1));
     book.addEventListener('scroll', () => {
       const max = book.scrollHeight - book.clientHeight;
       pct.textContent = (max > 0 ? Math.round(book.scrollTop / max * 100) : 0) + '%';
@@ -283,11 +292,4 @@ enum EpubReader {
       if (h.startsWith('#')) { const el = document.getElementById(h.slice(1)); if (el) el.scrollIntoView(); }
     });
     """#
-}
-
-private extension String {
-    /// A stable hash for cache folder names.
-    var djb2: UInt {
-        unicodeScalars.reduce(UInt(5381)) { ($0 &* 33) &+ UInt($1.value) }
-    }
 }

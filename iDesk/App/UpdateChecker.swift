@@ -180,6 +180,7 @@ final class UpdateChecker: ObservableObject {
             }
             DispatchQueue.main.async {
                 guard let app else {
+                    try? FileManager.default.removeItem(at: work)
                     self.step = nil
                     model.showToast(String(localized: "The downloaded file is not an iDesk IPA."))
                     return

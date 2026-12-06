@@ -39,7 +39,6 @@ enum InputSettings {
 /// in the desktop's Settings, so there is one place for it. (No volume: over HDMI/DisplayPort iOS sends audio at
 /// full level and the display or TV sets the volume.)
 struct SettingsSheet: View {
-    @ObservedObject var model: DesktopModel
     @Environment(\.dismiss) private var dismiss
     @AppStorage(InputSettings.pointerKey) private var pointerSpeed = InputSettings.defaultPointer
     @AppStorage(InputSettings.scrollKey) private var scrollSpeed = InputSettings.defaultScroll

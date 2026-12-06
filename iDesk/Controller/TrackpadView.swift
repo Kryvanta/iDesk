@@ -93,8 +93,18 @@ final class TrackpadView: UIView {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     deinit {
+        holdTimer?.invalidate()
+        momentum?.invalidate()
         mirrorTimer?.invalidate()
         snapshotLink?.invalidate()
+    }
+
+    override func willMove(toWindow newWindow: UIWindow?) {
+        super.willMove(toWindow: newWindow)
+        if newWindow == nil {
+            resetGesture()
+            removeMirror()
+        }
     }
 
     override func layoutSubviews() {
@@ -385,12 +395,12 @@ final class TrackpadView: UIView {
         guard speed > 180, CACurrentMediaTime() - lastScrollTime < 0.08 else { scrollVelocity = .zero; return }
         stopMomentum()
         momentumLast = CACurrentMediaTime()
-        let link = CADisplayLink(target: self, selector: #selector(momentumTick(_:)))
+        let link = CADisplayLink(target: MomentumTick(self), selector: #selector(MomentumTick.tick(_:)))
         link.add(to: .main, forMode: .common)
         momentum = link
     }
 
-    @objc private func momentumTick(_ link: CADisplayLink) {
+    @objc fileprivate func momentumTick(_ link: CADisplayLink) {
         let now = link.timestamp, dt = min(0.05, max(0, now - momentumLast))
         momentumLast = now
         model.scroll(dx: -scrollVelocity.x * dt * scrollGain, dy: -scrollVelocity.y * dt * scrollGain)
@@ -593,5 +603,14 @@ private final class MirrorTick: NSObject {
     @objc func tick(_ link: CADisplayLink) {
         guard let view else { link.invalidate(); return }
         view.updateSnapshot()
+    }
+}
+
+private final class MomentumTick: NSObject {
+    weak var view: TrackpadView?
+    init(_ view: TrackpadView) { self.view = view }
+    @objc func tick(_ link: CADisplayLink) {
+        guard let view else { link.invalidate(); return }
+        view.momentumTick(link)
     }
 }

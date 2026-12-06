@@ -13,4 +13,18 @@ extension String {
     init(localized key: String.LocalizationValue, table: String? = nil) {
         self.init(localized: key, table: table, bundle: .iDesk)
     }
+
+    /// Stable DJB2 hash for cache directory keys.
+    var djb2: UInt {
+        unicodeScalars.reduce(UInt(5381)) { ($0 &* 33) &+ UInt($1.value) }
+    }
+
+    /// Escapes HTML special characters for safe interpolation into generated HTML.
+    var htmlEscaped: String {
+        replacingOccurrences(of: "&", with: "&amp;")
+            .replacingOccurrences(of: "<", with: "&lt;")
+            .replacingOccurrences(of: ">", with: "&gt;")
+            .replacingOccurrences(of: "\"", with: "&quot;")
+            .replacingOccurrences(of: "'", with: "&#39;")
+    }
 }

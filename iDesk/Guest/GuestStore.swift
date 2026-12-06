@@ -72,7 +72,7 @@ final class GuestStore: ObservableObject {
     private let fm = FileManager.default
 
     /// iDesk's own bundle (not Bundle.main, which is swapped while a guest app runs).
-    private static let ownBundle = URL(fileURLWithPath: OwnSignature.executablePath).deletingLastPathComponent()
+    private static let ownBundle = Bundle.iDesk.bundleURL
     private static let bundledPrefix = "iDeskGuest_"
     private static let exportMarker = "iDeskExport.id"
     /// Frameworks a guest app put into iDesk.app/Frameworks (so they can be removed later).
@@ -632,9 +632,9 @@ final class GuestStore: ObservableObject {
         #endif
     }
 
-    /// Re-signs every installed app (after the user imports or changes the certificate).
+    /// Re-signs every imported app (after the user imports or changes the certificate).
     func resignAll() throws {
-        for app in apps {
+        for app in apps where !app.isBundled {
             guard let info = Self.info(of: app.bundleURL),
                   let executable = info["CFBundleExecutable"] as? String else { continue }
             try Self.sign(app.bundleURL, executable: executable, bundleID: app.id)

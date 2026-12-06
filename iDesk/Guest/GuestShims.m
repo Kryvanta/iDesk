@@ -842,6 +842,10 @@ static NSBundle *ShimMainBundle(id self, SEL _cmd) {
     return AppAt(ANSWERING_APP()).bundle ?: gMainBundle(self, _cmd);
 }
 
+NSBundle *GuestShimsHostBundle(void) {
+    return gHostBundle ?: (gMainBundle ? gMainBundle(NSBundle.class, @selector(mainBundle)) : NSBundle.mainBundle);
+}
+
 static BOOL IsGuestBundle(NSBundle *bundle) {
     int count = atomic_load(&gAppCount);
     for (int i = 0; i < count; i++) if (gApps[i].bundle == bundle) return YES;

@@ -467,9 +467,9 @@ extension Data {
 enum AppleCA {
     static let bundled: [Data] = {
         let names = ["AppleWWDRCAG3", "AppleWWDRCAG6", "AppleRootCA", "AppleRootCAG3"]
-        let bundle = Bundle(url: URL(fileURLWithPath: OwnSignature.executablePath).deletingLastPathComponent())
+        let bundle = Bundle.iDesk
         return names.compactMap { name in
-            (bundle?.url(forResource: name, withExtension: "cer")).flatMap { try? Data(contentsOf: $0) }
+            (bundle.url(forResource: name, withExtension: "cer")).flatMap { try? Data(contentsOf: $0) }
         }
     }()
 

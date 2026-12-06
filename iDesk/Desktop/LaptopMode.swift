@@ -29,8 +29,7 @@ final class LaptopModeController: UIViewController {
     private var isLandscape: Bool { view.bounds.width > view.bounds.height }
 
     static func present() {
-        guard !ExternalDisplay.isConnected, var top = PhoneWindow.current?.rootViewController else { return }
-        while let p = top.presentedViewController, !p.isBeingDismissed { top = p }
+        guard !ExternalDisplay.isConnected, let top = topViewController() else { return }
         let vc = LaptopModeController()
         vc.modalPresentationStyle = .fullScreen
         top.present(vc, animated: true)
@@ -70,7 +69,7 @@ final class LaptopModeController: UIViewController {
         host.view.backgroundColor = .black
         host.view.layer.masksToBounds = true
         host.view.layer.cornerRadius = 0
-        if #available(iOS 16.4, *) { host.safeAreaRegions = [] }
+        host.safeAreaRegions = []
         desktopClip.addSubview(host.view)
         host.didMove(toParent: self)
         ExternalSceneDelegate.desktopView = host.view
@@ -177,14 +176,18 @@ private struct LaptopHeader: View {
     @State private var showQR = false
 
     private static let qrContext = CIContext()
+    private static var cachedQR: (text: String, image: UIImage)?
 
     static func qrImage(for text: String) -> UIImage? {
+        if let cached = cachedQR, cached.text == text { return cached.image }
         guard let filter = CIFilter(name: "CIQRCodeGenerator") else { return nil }
         filter.setValue(Data(text.utf8), forKey: "inputMessage")
         filter.setValue("M", forKey: "inputCorrectionLevel")
         guard let output = filter.outputImage?.transformed(by: CGAffineTransform(scaleX: 8, y: 8)),
               let cg = qrContext.createCGImage(output, from: output.extent) else { return nil }
-        return UIImage(cgImage: cg)
+        let img = UIImage(cgImage: cg)
+        cachedQR = (text, img)
+        return img
     }
 
     var body: some View {

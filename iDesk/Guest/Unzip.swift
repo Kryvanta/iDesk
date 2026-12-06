@@ -61,7 +61,8 @@ enum Unzip {
                 let parts = name.split(separator: "/", omittingEmptySubsequences: true)
                 if name.hasPrefix("/") || parts.contains("..") || parts.isEmpty { continue }
                 let target = destination.appendingPathComponent(parts.joined(separator: "/"))
-                guard target.standardizedFileURL.path.hasPrefix(root) else { continue }
+                let rootPrefix = root.hasSuffix("/") ? root : root + "/"
+                guard target.standardizedFileURL.path.hasPrefix(rootPrefix) else { continue }
 
                 if name.hasSuffix("/") {
                     try fm.createDirectory(at: target, withIntermediateDirectories: true)

@@ -183,8 +183,6 @@ struct ContextMenu {
     }
 }
 
-// MARK: - Windows
-
 // MARK: - Notifications
 
 /// A notification from an app running in iDesk, shown on the desktop.
@@ -1222,15 +1220,7 @@ final class DesktopModel: ObservableObject {
         do {
             let guest = try GuestRuntime.launchBundle(atPath: app.bundleURL.path, scene: scene)
             GuestRuntime.resumeApp(with: guest)        // reopened after its window was closed
-            let area = desktopArea
-            // Default size matches a phone screen, since iPhone apps are designed for it.
-            let size = CGSize(width: min(430, area.width - 16),
-                              height: min(800 + Layout.titleBar, area.height - 16))
-            let step = CGFloat(windows.count % 8) * 32
-            let origin = CGPoint(x: min(max(8, area.width - size.width - 48 - step), area.width - size.width),
-                                 y: max(8, min(24 + step, area.height - size.height)))
-            // Where the user left this app's window last time, if it still fits.
-            let frame = rememberedFrame(of: app) ?? CGRect(origin: origin, size: size)
+            let frame = defaultAppFrame(for: app)
             let w = DeskWindow(app: app, window: guest, frame: frame)
             add(w)
             focusedID = w.id
@@ -1248,7 +1238,18 @@ final class DesktopModel: ObservableObject {
         PhoneWindow.current?.claimKeyboard()
     }
 
-    /// Test (Settings › Advanced): each iOS app in a process of its own (GuestProcess) instead of inside iDesk.
+    private func defaultAppFrame(for app: GuestApp) -> CGRect {
+        let area = desktopArea
+        // Default size matches a phone screen, since iPhone apps are designed for it.
+        let size = CGSize(width: min(430, area.width - 16),
+                          height: min(800 + Layout.titleBar, area.height - 16))
+        let step = CGFloat(windows.count % 8) * 32
+        let origin = CGPoint(x: min(max(8, area.width - size.width - 48 - step), area.width - size.width),
+                             y: max(8, min(24 + step, area.height - size.height)))
+        return rememberedFrame(of: app) ?? CGRect(origin: origin, size: size)
+    }
+
+    /// Test (Settings > Advanced): each iOS app in a process of its own (GuestProcess) instead of inside iDesk.
     static var appsInOwnProcess: Bool {
         get { UserDefaults.standard.bool(forKey: "iDesk.appsInOwnProcess") }
         set { UserDefaults.standard.set(newValue, forKey: "iDesk.appsInOwnProcess") }
@@ -1258,12 +1259,7 @@ final class DesktopModel: ObservableObject {
     func openAppInProcess(_ app: GuestApp) {
         let screen = ExternalDisplay.screen ?? PhoneWindow.current?.screen ?? UIScreen.main
         do { try GuestStore.shared.prepareForLaunch(app) } catch { notice = error.localizedDescription; return }
-        let area = desktopArea
-        let size = CGSize(width: min(430, area.width - 16), height: min(800 + Layout.titleBar, area.height - 16))
-        let step = CGFloat(windows.count % 8) * 32
-        let origin = CGPoint(x: min(max(8, area.width - size.width - 48 - step), area.width - size.width),
-                             y: max(8, min(24 + step, area.height - size.height)))
-        let frame = rememberedFrame(of: app) ?? CGRect(origin: origin, size: size)
+        let frame = defaultAppFrame(for: app)
         let content = CGSize(width: frame.width, height: frame.height - Layout.titleBar)
         GuestProcess.startBundle(atPath: app.bundleURL.path, screen: screen, size: content) { [weak self] process, error in
             guard let self else { return }
@@ -3078,8 +3074,7 @@ final class DesktopModel: ObservableObject {
 
     /// The iPhone's share sheet for a file: save it to Photos or Files, or send it to another app.
     func shareOnPhone(_ files: [URL]) {
-        guard var top = PhoneWindow.current?.rootViewController else { return }
-        while let p = top.presentedViewController, !p.isBeingDismissed { top = p }
+        guard let top = topViewController() else { return }
         let sheet = UIActivityViewController(activityItems: files, applicationActivities: nil)
         sheet.popoverPresentationController?.sourceView = top.view
         top.present(sheet, animated: true)

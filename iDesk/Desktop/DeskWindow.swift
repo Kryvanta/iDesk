@@ -61,7 +61,7 @@ final class DeskWindow: NSObject, ObservableObject, Identifiable, WKUIDelegate, 
     private(set) var process: GuestProcess?
     /// The session of a terminal window.
     let terminal: TerminalSession?
-    var isApp: Bool { guestWindow != nil }
+    var isApp: Bool { guestWindow != nil || process != nil }
     var onChange: (() -> Void)?
     /// The last tab closed itself: the desktop closes the window.
     var onCloseRequest: (() -> Void)?
@@ -307,7 +307,12 @@ final class DeskWindow: NSObject, ObservableObject, Identifiable, WKUIDelegate, 
     }
 
     deinit {
-        for tab in tabs { Self.detachAll(tab) }
+        for tab in tabs {
+            PageZoom.forget(tab)
+            ControllerInput.forget(tab)
+            discarded[ObjectIdentifier(tab)] = nil
+            Self.detachAll(tab)
+        }
     }
 
     // MARK: Tabs
@@ -395,6 +400,8 @@ final class DeskWindow: NSObject, ObservableObject, Identifiable, WKUIDelegate, 
         let tab = tabs[i]
         tab.stopLoading()
         PageZoom.forget(tab)
+        ControllerInput.forget(tab)
+        discarded[ObjectIdentifier(tab)] = nil
         detach(tab)
         tabs.remove(at: i)
         titleObservations[ObjectIdentifier(tab)] = nil

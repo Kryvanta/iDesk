@@ -94,6 +94,6 @@ scripts/build-ipa.sh      # xuất ra build/iDesk.ipa
 
 - `scripts/sim-ipa.sh App.ipa` chuyển IPA để chạy trên Simulator.
 - Bản địa hóa: `iDesk/Localizable.xcstrings`.
-- Phát hành: đẩy tag `v*` (ví dụ `v0.6.10`) để GitHub Actions tự build bản release.
+- Phát hành: đẩy tag `v*` (ví dụ `v0.7.0`) để GitHub Actions tự build bản release.
 
 [AGPL-3.0](LICENSE) - Kryvanta - Chỉ nạp app bạn có quyền dùng. iDesk không liên quan tới Apple hay nhà phát triển app nào.

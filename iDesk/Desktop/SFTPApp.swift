@@ -259,8 +259,7 @@ final class SFTPManager: @unchecked Sendable {
                     defer { try? handle.close() }
                     var offset: UInt64 = 0
                     while true {
-                        let chunk = (try? handle.read(upToCount: 65_536)) ?? Data()
-                        if chunk.isEmpty { break }
+                        guard let chunk = try handle.read(upToCount: 65_536), !chunk.isEmpty else { break }
                         try await file.write(ByteBuffer(bytes: chunk), at: offset)
                         offset += UInt64(chunk.count)
                     }

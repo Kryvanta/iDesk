@@ -56,12 +56,14 @@ final class RemoteDisplay: ObservableObject {
     func start() {
         guard !isOn else { return }
         failure = nil
+        var page: NWListener?
         do {
-            let page = try NWListener(using: .tcp, on: NWEndpoint.Port(rawValue: Self.httpPort)!)
-            page.service = NWListener.Service(name: "iDesk", type: "_http._tcp")
-            page.newConnectionHandler = { [weak self] c in self?.serveHTTP(c) }
-            page.stateUpdateHandler = { [weak self] state in self?.listenerChanged(state) }
-            page.start(queue: queue)
+            let httpListener = try NWListener(using: .tcp, on: NWEndpoint.Port(rawValue: Self.httpPort)!)
+            httpListener.service = NWListener.Service(name: "iDesk", type: "_http._tcp")
+            httpListener.newConnectionHandler = { [weak self] c in self?.serveHTTP(c) }
+            httpListener.stateUpdateHandler = { [weak self] state in self?.listenerChanged(state) }
+            httpListener.start(queue: queue)
+            page = httpListener
 
             // No Nagle delay: clicks and keys leave at once instead of waiting to be grouped.
             let tcp = NWProtocolTCP.Options()
@@ -69,15 +71,23 @@ final class RemoteDisplay: ObservableObject {
             let params = NWParameters(tls: nil, tcp: tcp)
             let ws = NWProtocolWebSocket.Options()
             ws.autoReplyPing = true
+            ws.setClientRequestHandler(queue) { _, headers in
+                let origin = headers.first { $0.name.caseInsensitiveCompare("Origin") == .orderedSame }?.value
+                guard Self.isAllowedWebSocketOrigin(origin) else {
+                    return .init(status: .reject, subprotocol: nil, additionalHeaders: nil)
+                }
+                return .init(status: .accept, subprotocol: nil, additionalHeaders: nil)
+            }
             params.defaultProtocolStack.applicationProtocols.insert(ws, at: 0)
             let socket = try NWListener(using: params, on: NWEndpoint.Port(rawValue: Self.socketPort)!)
             socket.newConnectionHandler = { [weak self] c in self?.accept(c) }
             socket.stateUpdateHandler = { [weak self] state in self?.listenerChanged(state) }
             socket.start(queue: queue)
 
-            pageListener = page
+            pageListener = httpListener
             socketListener = socket
         } catch {
+            page?.cancel()
             failure = error.localizedDescription
             return
         }
@@ -115,6 +125,14 @@ final class RemoteDisplay: ObservableObject {
             self.clients.removeAll()
             DispatchQueue.main.async { self.viewers = 0 }
         }
+    }
+
+    private static func isAllowedWebSocketOrigin(_ origin: String?) -> Bool {
+        guard let origin, !origin.isEmpty else { return true }
+        guard let host = URL(string: origin)?.host?.lowercased() else { return false }
+        if host == "localhost" || host == "127.0.0.1" { return true }
+        if let wifi = wifiAddress()?.lowercased(), host == wifi { return true }
+        return false
     }
 
     private func listenerChanged(_ state: NWListener.State) {
@@ -510,13 +528,11 @@ final class RemoteDisplay: ObservableObject {
         encoding = true
         let viewSize = view.bounds.size
         let h264Size = H264Encoder.targetSize(for: viewSize, scale: frameScale)
-        // Render directly into a pooled CVPixelBuffer when an H.264 encoder can be prepared, or
-        // capture UIImage if needed for JPEG fallback.
-        var pixelBuffer: CVPixelBuffer?
-        var jpegImage: UIImage?
-        queue.sync {
+        queue.async { [weak self] in
+            guard let self else { return }
             let needH264 = self.clients.values.contains { $0.wantsH264 }
             let needJPEG = self.clients.values.contains { !$0.wantsH264 && $0.sent.count < 2 }
+            var pixelBuffer: CVPixelBuffer?
             if needH264 {
                 if self.h264 == nil || self.h264?.width != Int(h264Size.width) || self.h264?.height != Int(h264Size.height) {
                     self.h264?.invalidate()
@@ -524,85 +540,97 @@ final class RemoteDisplay: ObservableObject {
                 }
                 pixelBuffer = self.h264?.makePixelBuffer()
             }
-            if needJPEG || (needH264 && pixelBuffer == nil) {
-                jpegImage = UIImage() // placeholder flag so main thread renders UIImage below
+            let wantJPEG = needJPEG || (needH264 && pixelBuffer == nil)
+            if pixelBuffer == nil && !wantJPEG {
+                DispatchQueue.main.async { self.encoding = false }
+                return
             }
-        }
 
-        if let pb = pixelBuffer {
-            autoreleasepool {
-                CVPixelBufferLockBaseAddress(pb, [])
-                defer { CVPixelBufferUnlockBaseAddress(pb, []) }
-                let w = CVPixelBufferGetWidth(pb), h = CVPixelBufferGetHeight(pb)
-                if let base = CVPixelBufferGetBaseAddress(pb),
-                   let ctx = CGContext(data: base, width: w, height: h, bitsPerComponent: 8,
-                                       bytesPerRow: CVPixelBufferGetBytesPerRow(pb),
-                                       space: CGColorSpaceCreateDeviceRGB(),
-                                       bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue) {
-                    ctx.translateBy(x: 0, y: CGFloat(h))
-                    ctx.scaleBy(x: CGFloat(w) / viewSize.width, y: -CGFloat(h) / viewSize.height)
-                    UIGraphicsPushContext(ctx)
-                    view.drawHierarchy(in: CGRect(origin: .zero, size: viewSize), afterScreenUpdates: false)
-                    UIGraphicsPopContext()
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                guard let currentView = ExternalSceneDelegate.desktopView,
+                      currentView.bounds.width > 0, currentView.bounds.height > 0 else {
+                    self.encoding = false
+                    return
                 }
-            }
-        }
-        if jpegImage != nil {
-            let format = UIGraphicsImageRendererFormat()
-            format.scale = frameScale
-            jpegImage = autoreleasepool {
-                UIGraphicsImageRenderer(size: viewSize, format: format).image { _ in
-                    view.drawHierarchy(in: CGRect(origin: .zero, size: viewSize), afterScreenUpdates: false)
-                }
-            }
-        }
-
-        let ptsUs = Int64(max(0, (CACurrentMediaTime() - streamStartTime) * 1_000_000))
-        queue.async {
-            if let pb = pixelBuffer, let encoder = self.h264 {
-                let h264Clients = self.clients.values.filter { $0.wantsH264 }
-                let forceKey = h264Clients.contains { $0.needsKeyframe }
-                if !h264Clients.isEmpty {
-                    let encoded = encoder.encode(pixelBuffer: pb, ptsUs: ptsUs, forceKey: forceKey)
-                    if let packet = encoded {
-                        let context = NWConnection.ContentContext(identifier: "h264",
-                                                                  metadata: [NWProtocolWebSocket.Metadata(opcode: .binary)])
-                        for client in h264Clients {
-                            if client.needsKeyframe && !packet.isKey { continue }
-                            if client.inFlightH264 >= 3 && !packet.isKey {
-                                client.needsKeyframe = true
-                                continue
-                            }
-                            client.needsKeyframe = false
-                            client.inFlightH264 += 1
-                            client.connection.send(content: packet.data, contentContext: context, isComplete: true,
-                                                   completion: .contentProcessed { [weak self, weak client] _ in
-                                self?.queue.async {
-                                    guard let client else { return }
-                                    client.inFlightH264 = max(0, client.inFlightH264 - 1)
-                                }
-                            })
+                let currentSize = currentView.bounds.size
+                if let pb = pixelBuffer {
+                    autoreleasepool {
+                        CVPixelBufferLockBaseAddress(pb, [])
+                        defer { CVPixelBufferUnlockBaseAddress(pb, []) }
+                        let w = CVPixelBufferGetWidth(pb), h = CVPixelBufferGetHeight(pb)
+                        if let base = CVPixelBufferGetBaseAddress(pb),
+                           let ctx = CGContext(data: base, width: w, height: h, bitsPerComponent: 8,
+                                               bytesPerRow: CVPixelBufferGetBytesPerRow(pb),
+                                               space: CGColorSpaceCreateDeviceRGB(),
+                                               bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue) {
+                            ctx.translateBy(x: 0, y: CGFloat(h))
+                            ctx.scaleBy(x: CGFloat(w) / currentSize.width, y: -CGFloat(h) / currentSize.height)
+                            UIGraphicsPushContext(ctx)
+                            currentView.drawHierarchy(in: CGRect(origin: .zero, size: currentSize), afterScreenUpdates: false)
+                            UIGraphicsPopContext()
                         }
                     }
                 }
-            }
-
-            if let image = jpegImage {
-                let fallbackNeeded = (pixelBuffer == nil) || (self.h264 == nil)
-                let waiting = self.clients.values.filter { ($0.wantsH264 ? fallbackNeeded : true) && $0.sent.count < 2 }
-                let slowest = waiting.map(\.roundTrip).max() ?? 0.05
-                let quality: CGFloat = slowest > 0.25 ? 0.55 : slowest > 0.12 ? 0.68 : 0.8
-                if !waiting.isEmpty, let jpeg = image.jpegData(compressionQuality: quality) {
-                    let context = NWConnection.ContentContext(identifier: "frame",
-                                                              metadata: [NWProtocolWebSocket.Metadata(opcode: .binary)])
-                    let now = CACurrentMediaTime()
-                    for client in waiting {
-                        client.sent.append(now)
-                        client.connection.send(content: jpeg, contentContext: context, isComplete: true, completion: .idempotent)
+                var jpegImage: UIImage?
+                if wantJPEG {
+                    let format = UIGraphicsImageRendererFormat()
+                    format.scale = self.frameScale
+                    jpegImage = autoreleasepool {
+                        UIGraphicsImageRenderer(size: currentSize, format: format).image { _ in
+                            currentView.drawHierarchy(in: CGRect(origin: .zero, size: currentSize), afterScreenUpdates: false)
+                        }
                     }
                 }
+
+                let ptsUs = Int64(max(0, (CACurrentMediaTime() - self.streamStartTime) * 1_000_000))
+                self.queue.async {
+                    if let pb = pixelBuffer, let encoder = self.h264 {
+                        let h264Clients = self.clients.values.filter { $0.wantsH264 }
+                        let forceKey = h264Clients.contains { $0.needsKeyframe }
+                        if !h264Clients.isEmpty {
+                            let encoded = encoder.encode(pixelBuffer: pb, ptsUs: ptsUs, forceKey: forceKey)
+                            if let packet = encoded {
+                                let context = NWConnection.ContentContext(identifier: "h264",
+                                                                          metadata: [NWProtocolWebSocket.Metadata(opcode: .binary)])
+                                for client in h264Clients {
+                                    if client.needsKeyframe && !packet.isKey { continue }
+                                    if client.inFlightH264 >= 3 && !packet.isKey {
+                                        client.needsKeyframe = true
+                                        continue
+                                    }
+                                    client.needsKeyframe = false
+                                    client.inFlightH264 += 1
+                                    client.connection.send(content: packet.data, contentContext: context, isComplete: true,
+                                                           completion: .contentProcessed { [weak self, weak client] _ in
+                                        self?.queue.async {
+                                            guard let client else { return }
+                                            client.inFlightH264 = max(0, client.inFlightH264 - 1)
+                                        }
+                                    })
+                                }
+                            }
+                        }
+                    }
+
+                    if let image = jpegImage {
+                        let fallbackNeeded = (pixelBuffer == nil) || (self.h264 == nil)
+                        let waiting = self.clients.values.filter { ($0.wantsH264 ? fallbackNeeded : true) && $0.sent.count < 2 }
+                        let slowest = waiting.map(\.roundTrip).max() ?? 0.05
+                        let quality: CGFloat = slowest > 0.25 ? 0.55 : slowest > 0.12 ? 0.68 : 0.8
+                        if !waiting.isEmpty, let jpeg = image.jpegData(compressionQuality: quality) {
+                            let context = NWConnection.ContentContext(identifier: "frame",
+                                                                      metadata: [NWProtocolWebSocket.Metadata(opcode: .binary)])
+                            let now = CACurrentMediaTime()
+                            for client in waiting {
+                                client.sent.append(now)
+                                client.connection.send(content: jpeg, contentContext: context, isComplete: true, completion: .idempotent)
+                            }
+                        }
+                    }
+                    DispatchQueue.main.async { self.encoding = false }
+                }
             }
-            DispatchQueue.main.async { self.encoding = false }
         }
     }
 
@@ -669,12 +697,17 @@ final class RemoteDisplay: ObservableObject {
             return buffer
         }
 
+        private final class EncodeBox {
+            let lock = NSLock()
+            var packet: Packet?
+        }
+
         func encode(pixelBuffer: CVPixelBuffer, ptsUs: Int64, forceKey: Bool) -> Packet? {
             guard let session else { return nil }
             let props: CFDictionary? = forceKey
                 ? ([kVTEncodeFrameOptionKey_ForceKeyFrame: kCFBooleanTrue] as CFDictionary)
                 : nil
-            var outPacket: Packet?
+            let box = EncodeBox()
             let pts = CMTime(value: ptsUs, timescale: 1_000_000)
             let sem = DispatchSemaphore(value: 0)
             let status = VTCompressionSessionEncodeFrame(
@@ -687,12 +720,18 @@ final class RemoteDisplay: ObservableObject {
             ) { encodeStatus, _, sampleBuffer in
                 defer { sem.signal() }
                 guard encodeStatus == noErr, let sb = sampleBuffer else { return }
-                outPacket = Self.annexBPacket(from: sb, ptsUs: ptsUs)
+                let pkt = Self.annexBPacket(from: sb, ptsUs: ptsUs)
+                box.lock.lock()
+                box.packet = pkt
+                box.lock.unlock()
             }
             if status == noErr {
                 _ = sem.wait(timeout: .now() + 0.1)
             }
-            return outPacket
+            box.lock.lock()
+            let result = box.packet
+            box.lock.unlock()
+            return result
         }
 
         func invalidate() {
@@ -706,11 +745,22 @@ final class RemoteDisplay: ObservableObject {
 
         private static func annexBPacket(from sampleBuffer: CMSampleBuffer, ptsUs: Int64) -> Packet? {
             guard let dataBuffer = CMSampleBufferGetDataBuffer(sampleBuffer) else { return nil }
-            var totalLen = 0
+            let totalLen = CMBlockBufferGetDataLength(dataBuffer)
+            guard totalLen > 4 else { return nil }
+            var copiedData: Data?
+            var contiguousLen = 0
             var dataPtr: UnsafeMutablePointer<CChar>?
-            guard CMBlockBufferGetDataPointer(dataBuffer, atOffset: 0, lengthAtOffsetOut: nil,
-                                            totalLengthOut: &totalLen, dataPointerOut: &dataPtr) == noErr,
-                  let dataPtr, totalLen > 4 else { return nil }
+            if CMBlockBufferGetDataPointer(dataBuffer, atOffset: 0, lengthAtOffsetOut: &contiguousLen,
+                                           totalLengthOut: nil, dataPointerOut: &dataPtr) != noErr ||
+               dataPtr == nil || contiguousLen < totalLen {
+                var buf = Data(count: totalLen)
+                let copyStatus = buf.withUnsafeMutableBytes { raw -> OSStatus in
+                    guard let base = raw.baseAddress else { return kCMBlockBufferBadLengthParameterErr }
+                    return CMBlockBufferCopyDataBytes(dataBuffer, atOffset: 0, dataLength: totalLen, destination: base)
+                }
+                guard copyStatus == noErr else { return nil }
+                copiedData = buf
+            }
 
             var isKey = true
             if let attachments = CMSampleBufferGetSampleAttachmentsArray(sampleBuffer, createIfNecessary: false) as? [[CFString: Any]],
@@ -746,22 +796,27 @@ final class RemoteDisplay: ObservableObject {
                 }
             }
 
-            let raw = UnsafeRawBufferPointer(start: dataPtr, count: totalLen)
-            var offset = 0
-            while offset + 4 <= totalLen {
-                let nalLen = (Int(raw[offset]) << 24)
-                    | (Int(raw[offset + 1]) << 16)
-                    | (Int(raw[offset + 2]) << 8)
-                    | Int(raw[offset + 3])
-                offset += 4
-                guard nalLen > 0, offset + nalLen <= totalLen else { break }
-                out.append(contentsOf: startCode)
-                if let sliceBase = raw.baseAddress?.advanced(by: offset).assumingMemoryBound(to: UInt8.self) {
-                    out.append(sliceBase, count: nalLen)
+            let extract: (UnsafeRawBufferPointer) -> Packet? = { raw in
+                var offset = 0
+                while offset + 4 <= totalLen {
+                    let nalLen = (Int(raw[offset]) << 24)
+                        | (Int(raw[offset + 1]) << 16)
+                        | (Int(raw[offset + 2]) << 8)
+                        | Int(raw[offset + 3])
+                    offset += 4
+                    guard nalLen > 0, offset + nalLen <= totalLen else { break }
+                    out.append(contentsOf: startCode)
+                    if let sliceBase = raw.baseAddress?.advanced(by: offset).assumingMemoryBound(to: UInt8.self) {
+                        out.append(sliceBase, count: nalLen)
+                    }
+                    offset += nalLen
                 }
-                offset += nalLen
+                return out.count > 10 ? Packet(data: out, isKey: isKey) : nil
             }
-            return out.count > 10 ? Packet(data: out, isKey: isKey) : nil
+            if let copiedData {
+                return copiedData.withUnsafeBytes { extract($0) }
+            }
+            return extract(UnsafeRawBufferPointer(start: dataPtr, count: totalLen))
         }
     }
 

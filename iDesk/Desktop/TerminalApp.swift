@@ -6,12 +6,10 @@ import Citadel
 import NIOCore
 import NIOSSH
 
-/// An SSH terminal window: SwiftTerm draws the terminal, Citadel carries the SSH session.
-///
-/// Stock iOS has no local shell (no fork/exec), so the terminal is an SSH client: connect to a PC,
-/// a server, or WSL on the same machine. Everything is driven by iDesk's own keyboard routing - the
-/// desktop's touch shield means text fields and the terminal view never become first responder, so
-/// typing arrives through DesktopModel.send / sendKey and the session echoes prompts itself.
+/// A terminal window: hosts either the local Alpine Linux shell (on device via the embedded iSH kernel)
+/// or an SSH session connected through Citadel. Everything is driven by iDesk's own keyboard routing -
+/// the desktop's touch shield means text fields and the terminal view never become first responder, so
+/// typing arrives through DesktopModel.send / sendKey.
 final class TerminalSession: ObservableObject {
     /// A remembered SSH host and username (never stores passwords).
     struct SSHProfile: Codable, Equatable {
@@ -515,8 +513,8 @@ enum LocalShell {
     /// root, then any *.bundle subdirectory (iDeskPM_iDesk.bundle and friends).
     static func bundledRootfs() -> URL? {
         let fm = FileManager.default
-        var roots = [Bundle.main.bundleURL]
-        if let res = Bundle.main.resourceURL, !roots.contains(res) { roots.append(res) }
+        var roots = [Bundle.iDesk.bundleURL]
+        if let res = Bundle.iDesk.resourceURL, !roots.contains(res) { roots.append(res) }
         for root in roots {
             let direct = root.appendingPathComponent("alpine-rootfs")
             if fm.fileExists(atPath: direct.path) { return direct }
@@ -535,7 +533,7 @@ enum LocalShell {
     /// file and reports percent so first boot shows progress instead of looking hung.
     static func installRootfs(progress: (Int) -> Void) -> String? {
         guard let bundled = bundledRootfs() else {
-            lastError = "not found under \(Bundle.main.bundleURL.path) or its resource bundles"
+            lastError = "not found under \(Bundle.iDesk.bundleURL.path) or its resource bundles"
             return nil
         }
         let fm = FileManager.default
