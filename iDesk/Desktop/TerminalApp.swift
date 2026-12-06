@@ -13,9 +13,17 @@ import NIOSSH
 /// desktop's touch shield means text fields and the terminal view never become first responder, so
 /// typing arrives through DesktopModel.send / sendKey and the session echoes prompts itself.
 final class TerminalSession: ObservableObject {
+    /// A remembered SSH host and username (never stores passwords).
+    struct SSHProfile: Codable, Equatable {
+        var host: String
+        var port: Int
+        var user: String
+        var label: String { port == 22 ? "\(user)@\(host)" : "\(user)@\(host):\(port)" }
+    }
+
     /// Where the session is: choosing a mode, asking for SSH details, connecting, or live.
     enum Stage: Equatable {
-        case pickMode, askHost, askUser, askPass, connecting, connected, closed
+        case pickMode, askHost, askUser, askPass, askDeleteProfile, connecting, connected, closed
     }
     /// Local = Alpine Linux running on the phone (embedded iSH-ARM64); ssh = a PC / server.
     enum Mode { case local, ssh }
@@ -50,28 +58,62 @@ final class TerminalSession: ObservableObject {
     }
 
     private func banner() {
+        let profiles = Self.loadProfiles()
         feedText("iDesk Terminal\r\n\r\n")
         if LocalShell.session != nil {
             feedText("  1. Local   resume the Alpine session already running\r\n")
             feedText("  2. SSH     your PC, server or WSL (full speed)\r\n")
-            feedText("  R. Reset   kill the stuck local session and boot fresh\r\n\r\n")
-            feedText("Type 1, 2 or R: ")
         } else {
             feedText("  1. Local   Alpine Linux on this device (slower, works offline)\r\n")
-            feedText("  2. SSH     your PC, server or WSL (full speed)\r\n\r\n")
-            feedText("Type 1 or 2: ")
+            feedText("  2. SSH     your PC, server or WSL (full speed)\r\n")
         }
+        for (i, p) in profiles.enumerated() {
+            feedText("  \(i + 3). SSH     \(p.label)\r\n")
+        }
+        var extra: [String] = []
+        if !profiles.isEmpty {
+            feedText("  D. Delete  remove a saved SSH host\r\n")
+            extra.append("D")
+        }
+        if LocalShell.session != nil {
+            feedText("  R. Reset   kill the stuck local session and boot fresh\r\n")
+            extra.append("R")
+        }
+        let maxNum = profiles.count + 2
+        let rangeText = maxNum == 2 ? "1 or 2" : "1-\(maxNum)"
+        let prompt = extra.isEmpty ? rangeText : "\(rangeText), " + extra.joined(separator: " or ")
+        feedText("\r\nType \(prompt): ")
     }
 
     private enum Keys {
         static let host = "iDesk.terminal.host"
         static let user = "iDesk.terminal.user"
+        static let profiles = "iDesk.terminal.sshProfiles"
+    }
+
+    static func loadProfiles() -> [SSHProfile] {
+        guard let data = UserDefaults.standard.data(forKey: Keys.profiles) else { return [] }
+        return (try? JSONDecoder().decode([SSHProfile].self, from: data)) ?? []
+    }
+
+    private static func saveProfiles(_ list: [SSHProfile]) {
+        if let data = try? JSONEncoder().encode(list) {
+            UserDefaults.standard.set(data, forKey: Keys.profiles)
+        }
+    }
+
+    static func rememberProfile(_ p: SSHProfile) {
+        var list = loadProfiles().filter { !($0.host == p.host && $0.port == p.port && $0.user == p.user) }
+        list.insert(p, at: 0)
+        if list.count > 7 { list.removeLast(list.count - 7) }
+        saveProfiles(list)
     }
 
     // MARK: Prompts
 
     private func startSSH() {
         mode = .ssh
+        port = 22
         feedText("\r\n\u{1B}[1mSSH mode.\u{1B}[0m Host keys are not verified (private use).\r\n\r\n")
         askHost()
     }
@@ -110,10 +152,37 @@ final class TerminalSession: ObservableObject {
         case .pickMode:
             if s == "1" { startLocal() }
             else if s == "2" { startSSH() }
-            else if (s == "r" || s == "R"), LocalShell.session != nil { resetLocal() }
+            else if (s == "d" || s == "D") {
+                let profiles = Self.loadProfiles()
+                if !profiles.isEmpty {
+                    stage = .askDeleteProfile
+                    draft = ""
+                    feedText("\r\nDelete saved host # (3-\(profiles.count + 2), Enter to cancel): ")
+                }
+            } else if (s == "r" || s == "R"), LocalShell.session != nil {
+                resetLocal()
+            } else if s.count == 1, let digit = Int(s), (3...9).contains(digit) {
+                let profiles = Self.loadProfiles()
+                let idx = digit - 3
+                if profiles.indices.contains(idx) {
+                    let p = profiles[idx]
+                    mode = .ssh
+                    host = p.host
+                    port = p.port
+                    user = p.user
+                    feedText("\r\nConnecting to \(p.label)...\r\n")
+                    askPass()
+                }
+            }
         case .askHost, .askUser:
             draft += s
             feedText(s)
+        case .askDeleteProfile:
+            let digits = s.filter(\.isNumber)
+            if !digits.isEmpty {
+                draft += digits
+                feedText(digits)
+            }
         case .askPass:
             draft += s
             feedText(String(repeating: "*", count: s.count))
@@ -126,7 +195,7 @@ final class TerminalSession: ObservableObject {
         switch stage {
         case .connected:
             write("\u{7f}")
-        case .askHost, .askUser, .askPass:
+        case .askHost, .askUser, .askPass, .askDeleteProfile:
             guard !draft.isEmpty else { return }
             draft.removeLast()
             feedText("\u{8}\u{20}\u{8}")        // erase the echoed character
@@ -160,6 +229,23 @@ final class TerminalSession: ObservableObject {
             draft = ""
             feedText("\r\n")
             connect()
+        case .askDeleteProfile:
+            if let num = Int(draft) {
+                var profiles = Self.loadProfiles()
+                let idx = num - 3
+                if profiles.indices.contains(idx) {
+                    let removed = profiles.remove(at: idx)
+                    Self.saveProfiles(profiles)
+                    feedText("\r\nRemoved \(removed.label).\r\n\r\n")
+                } else {
+                    feedText("\r\nInvalid number.\r\n\r\n")
+                }
+            } else {
+                feedText("\r\n\r\n")
+            }
+            draft = ""
+            stage = .pickMode
+            banner()
         case .connected:
             write("\r")
         case .closed:
@@ -383,6 +469,7 @@ final class TerminalSession: ObservableObject {
                     terminalModes: .init([:]))
                 try await client.withPTY(pty) { inbound, outbound in
                     await MainActor.run {
+                        Self.rememberProfile(SSHProfile(host: host, port: port, user: user))
                         self.stdin = outbound
                         self.stage = .connected
                         self.updateSize()

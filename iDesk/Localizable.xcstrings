@@ -234,7 +234,12 @@
     },
     "Add a decrypted IPA": {
       "localizations": {
-        "vi": { "stringUnit": { "state": "translated", "value": "Thêm IPA đã giải mã" } }
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thêm IPA đã giải mã"
+          }
+        }
       }
     },
     "Add to desktop": {
@@ -523,6 +528,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Menu ứng dụng (gõ để tìm)"
+          }
+        }
+      }
+    },
+    "Applied layout “%@”": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã áp dụng bố cục “%@”"
+          }
+        }
+      }
+    },
+    "Apply": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Áp dụng"
           }
         }
       }
@@ -1107,21 +1132,6 @@
         }
       }
     },
-    "Get an app ready": {
-      "localizations": {
-        "vi": { "stringUnit": { "state": "translated", "value": "Chuẩn bị app" } }
-      }
-    },
-    "More…": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thêm…"
-          }
-        }
-      }
-    },
     "Choose widgets…": {
       "localizations": {
         "vi": {
@@ -1282,6 +1292,16 @@
         }
       }
     },
+    "Clipboard synced from laptop": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã đồng bộ clipboard từ laptop"
+          }
+        }
+      }
+    },
     "Clock": {
       "localizations": {
         "vi": {
@@ -1392,6 +1412,16 @@
         }
       }
     },
+    "Connect": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kết nối"
+          }
+        }
+      }
+    },
     "Connect a display": {
       "localizations": {
         "vi": {
@@ -1438,6 +1468,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kết nối nhưng không có dữ liệu chuột"
+          }
+        }
+      }
+    },
+    "Connecting to %@@%@...": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang kết nối tới %@@%@..."
           }
         }
       }
@@ -1682,6 +1722,26 @@
         }
       }
     },
+    "Create": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tạo"
+          }
+        }
+      }
+    },
+    "Creating folder...": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang tạo thư mục..."
+          }
+        }
+      }
+    },
     "Cut": {
       "localizations": {
         "vi": {
@@ -1772,6 +1832,16 @@
         }
       }
     },
+    "Deleted layout": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã xóa bố cục"
+          }
+        }
+      }
+    },
     "Desktop": {
       "localizations": {
         "vi": {
@@ -1808,6 +1878,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Trực tiếp (GameController)"
+          }
+        }
+      }
+    },
+    "Disconnect": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ngắt kết nối"
           }
         }
       }
@@ -1892,6 +1972,16 @@
         }
       }
     },
+    "Download": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tải về"
+          }
+        }
+      }
+    },
     "Downloaded %@": {
       "localizations": {
         "vi": {
@@ -1908,6 +1998,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đang tải"
+          }
+        }
+      }
+    },
+    "Downloading %@...": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang tải xuống %@..."
           }
         }
       }
@@ -2058,6 +2158,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đủ chỗ để thêm và cập nhật app."
+          }
+        }
+      }
+    },
+    "Enter host and username.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hãy nhập máy chủ và tên đăng nhập."
           }
         }
       }
@@ -2312,6 +2422,16 @@
         }
       }
     },
+    "Folder name...": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tên thư mục..."
+          }
+        }
+      }
+    },
     "Forward": {
       "localizations": {
         "vi": {
@@ -2368,6 +2488,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lấy file IPA đã giải mã của app. Bản tải từ App Store bị mã hóa nên không chạy được."
+          }
+        }
+      }
+    },
+    "Get an app ready": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chuẩn bị app"
           }
         }
       }
@@ -2452,6 +2582,16 @@
         }
       }
     },
+    "Host": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy chủ"
+          }
+        }
+      }
+    },
     "Hot corners": {
       "localizations": {
         "vi": {
@@ -2514,7 +2654,12 @@
     },
     "Import the certificate used to install iDesk": {
       "localizations": {
-        "vi": { "stringUnit": { "state": "translated", "value": "Nhập chứng chỉ đã dùng để cài iDesk" } }
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhập chứng chỉ đã dùng để cài iDesk"
+          }
+        }
       }
     },
     "Imported %lld files into Files.": {
@@ -2613,6 +2758,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đang cài %@…"
+          }
+        }
+      }
+    },
+    "Invalid folder name.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tên thư mục không hợp lệ."
           }
         }
       }
@@ -2747,6 +2902,16 @@
         }
       }
     },
+    "Laptop QR code": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mã QR cho Laptop"
+          }
+        }
+      }
+    },
     "Laptop as the display": {
       "localizations": {
         "vi": {
@@ -2773,6 +2938,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "To hơn"
+          }
+        }
+      }
+    },
+    "Layout": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bố cục"
+          }
+        }
+      }
+    },
+    "Layout name": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tên bố cục"
           }
         }
       }
@@ -2807,12 +2992,32 @@
         }
       }
     },
+    "Loading folder...": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang tải thư mục..."
+          }
+        }
+      }
+    },
     "Loading…": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Đang tải…"
+          }
+        }
+      }
+    },
+    "Local file not found.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không tìm thấy tệp cục bộ."
           }
         }
       }
@@ -2973,6 +3178,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tháng"
+          }
+        }
+      }
+    },
+    "More…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thêm…"
           }
         }
       }
@@ -3427,6 +3642,16 @@
         }
       }
     },
+    "No files in iDesk Downloads to upload.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa có tệp nào trong Tải về của iDesk để gửi."
+          }
+        }
+      }
+    },
     "No files match.": {
       "localizations": {
         "vi": {
@@ -3513,6 +3738,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không có ứng dụng gần đây"
+          }
+        }
+      }
+    },
+    "No saved layouts yet.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa có bố cục nào được lưu."
           }
         }
       }
@@ -3700,6 +3935,16 @@
         }
       }
     },
+    "Open at least one window first": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hãy mở ít nhất một cửa sổ trước"
+          }
+        }
+      }
+    },
     "Open at most": {
       "localizations": {
         "vi": {
@@ -3782,7 +4027,12 @@
     },
     "Open the app on the desktop": {
       "localizations": {
-        "vi": { "stringUnit": { "state": "translated", "value": "Mở app trên desktop" } }
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở app trên desktop"
+          }
+        }
       }
     },
     "Open window": {
@@ -3975,6 +4225,16 @@
         }
       }
     },
+    "Port": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cổng"
+          }
+        }
+      }
+    },
     "Preparing the install file…": {
       "localizations": {
         "vi": {
@@ -4135,6 +4395,16 @@
         }
       }
     },
+    "Received %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã nhận %@"
+          }
+        }
+      }
+    },
     "Recent": {
       "localizations": {
         "vi": {
@@ -4171,6 +4441,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đang ghi màn hình. Bấm ⌘ + Shift + 5 hoặc nút đỏ để dừng."
+          }
+        }
+      }
+    },
+    "Refresh": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Làm mới"
           }
         }
       }
@@ -4261,6 +4541,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sẽ gỡ khi cài lại iDesk · %@"
+          }
+        }
+      }
+    },
+    "Removing item...": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang xoá mục..."
           }
         }
       }
@@ -4405,6 +4695,36 @@
         }
       }
     },
+    "SFTP": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SFTP"
+          }
+        }
+      }
+    },
+    "SFTP File Manager": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trình quản lý tệp SFTP"
+          }
+        }
+      }
+    },
+    "SFTP connected: %@@%@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã kết nối SFTP: %@@%@"
+          }
+        }
+      }
+    },
     "Save": {
       "localizations": {
         "vi": {
@@ -4425,12 +4745,32 @@
         }
       }
     },
+    "Save current": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lưu hiện tại"
+          }
+        }
+      }
+    },
     "Save to iPhone…": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Lưu vào iPhone…"
+          }
+        }
+      }
+    },
+    "Save workspace layout": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lưu bố cục workspace"
           }
         }
       }
@@ -4451,6 +4791,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đã lưu thành %@."
+          }
+        }
+      }
+    },
+    "Saved hosts": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy chủ đã lưu"
+          }
+        }
+      }
+    },
+    "Saved layout “%@”": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã lưu bố cục “%@”"
+          }
+        }
+      }
+    },
+    "Saved workspace layouts": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bố cục workspace đã lưu"
+          }
+        }
+      }
+    },
+    "Scan with another device or open in a browser on the same Wi-Fi": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quét bằng thiết bị khác hoặc mở trong trình duyệt cùng mạng Wi-Fi"
           }
         }
       }
@@ -4695,6 +5075,16 @@
         }
       }
     },
+    "Show QR code": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện mã QR"
+          }
+        }
+      }
+    },
     "Show bookmarks bar": {
       "localizations": {
         "vi": {
@@ -4787,7 +5177,12 @@
     },
     "Sign and reinstall iDesk": {
       "localizations": {
-        "vi": { "stringUnit": { "state": "translated", "value": "Ký và cài lại iDesk" } }
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ký và cài lại iDesk"
+          }
+        }
       }
     },
     "Signing failed: %@": {
@@ -5553,6 +5948,16 @@
         }
       }
     },
+    "This remote folder is empty.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thư mục từ xa này đang trống."
+          }
+        }
+      }
+    },
     "Three fingers: up for recent apps, down for the desktop, tap to go back.": {
       "localizations": {
         "vi": {
@@ -5639,6 +6044,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Truyền thống"
+          }
+        }
+      }
+    },
+    "Transfer files securely over SSH with your computer or server.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Truyền tệp an toàn qua SSH với máy tính hoặc máy chủ của bạn."
           }
         }
       }
@@ -5933,12 +6348,62 @@
         }
       }
     },
+    "Upload": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tải lên"
+          }
+        }
+      }
+    },
+    "Upload from iDesk Files": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tải lên từ iDesk Files"
+          }
+        }
+      }
+    },
+    "Uploaded %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã tải lên %@"
+          }
+        }
+      }
+    },
+    "Uploading %@...": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang tải lên %@..."
+          }
+        }
+      }
+    },
     "Use a laptop as the display": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Dùng laptop làm màn hình"
+          }
+        }
+      }
+    },
+    "Username": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tên đăng nhập"
           }
         }
       }
@@ -6089,6 +6554,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Màn hình ảo %lld"
+          }
+        }
+      }
+    },
+    "Workspace layouts...": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bố cục workspace..."
           }
         }
       }
@@ -6592,6 +7067,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "không đọc được"
+          }
+        }
+      }
+    },
+    "windows": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cửa sổ"
           }
         }
       }

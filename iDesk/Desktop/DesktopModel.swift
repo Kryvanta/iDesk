@@ -261,6 +261,7 @@ final class DesktopModel: ObservableObject {
         Shortcut(name: String(localized: "Files"), symbol: "folder.fill", url: DesktopPage.files.url.absoluteString, hue: 0.57),
         Shortcut(name: String(localized: "Settings"), symbol: "gearshape.fill", url: DesktopPage.settings.url.absoluteString, hue: 0.0),
         Shortcut(name: String(localized: "Calendar"), symbol: "calendar", url: DesktopPage.calendar.url.absoluteString, hue: 0.05),
+        Shortcut(name: String(localized: "SFTP"), symbol: "externaldrive.connected.to.line.below", url: DesktopPage.sftp.url.absoluteString, hue: 0.52),
         Shortcut(name: String(localized: "Terminal"), symbol: "apple.terminal.fill", url: terminalURL, hue: 0.35),
         Shortcut(name: String(localized: "Trash"), symbol: "trash.fill", url: trashURL, hue: 0.0),
     ]
@@ -498,6 +499,14 @@ final class DesktopModel: ObservableObject {
         }
     }
     static let workspaceCount = 4
+    @Published private(set) var workspacePresets: [WorkspacePreset] = DesktopModel.loadPresets() {
+        didSet {
+            if let data = try? JSONEncoder().encode(workspacePresets) {
+                UserDefaults.standard.set(data, forKey: Keys.presets)
+            }
+            DesktopPages.refresh()
+        }
+    }
     /// A short message on the desktop; goes away by itself.
     @Published private(set) var toast: String?
     private var toastWork: DispatchWorkItem?
@@ -525,6 +534,7 @@ final class DesktopModel: ObservableObject {
         static let reopenApps = "iDesk.reopenApps"
         static let hotCorners = "iDesk.hotCorners"
         static let workspaceWallpapers = "iDesk.workspaceWallpapers"
+        static let presets = "iDesk.workspacePresets.v1"
     }
 
     private enum Drag {
@@ -2638,6 +2648,20 @@ final class DesktopModel: ObservableObject {
             MenuItem(ScreenRecorder.shared.isRecording ? "Stop recording" : "Record the screen", "record.circle") {
                 ScreenRecorder.shared.toggle()
             },
+            MenuItem("Save workspace layout", "rectangle.3.group.badge.plus",
+                     enabled: windows.contains { !$0.isApp }) { [weak self] in
+                guard let self else { return }
+                self.saveWorkspacePreset(name: self.nextPresetDefaultName())
+            },
+            MenuItem("Workspace layouts...", "rectangle.3.group", enabled: !workspacePresets.isEmpty) { [weak self] in
+                guard let self else { return }
+                let list: [MenuItem] = self.workspacePresets.map { preset in
+                    MenuItem(verbatim: preset.name, "rectangle.3.group") { [weak self] in
+                        self?.applyWorkspacePreset(preset.id)
+                    }
+                }
+                DispatchQueue.main.async { self.presentMenu(list, at: self.cursor.position) }
+            },
             MenuItem("Lock the desktop", "lock") { [weak self] in self?.lockDesktop(force: true) },
             MenuItem("Keyboard shortcuts", "keyboard") { [weak self] in self?.showShortcuts = true },
         ]
@@ -3688,9 +3712,9 @@ final class DesktopModel: ObservableObject {
         return c.url!
     }
 
-    // MARK: Save / restore the session
+    // MARK: Save / restore the session & workspace presets
 
-    private struct SavedWindow: Codable {
+    struct SavedWindow: Codable {
         var url: String
         var x, y, w, h: Double
         var maximized: Bool
@@ -3699,6 +3723,114 @@ final class DesktopModel: ObservableObject {
         var tabs: [String]?
         var activeTab: Int?
         var webApp: Bool?
+        var isTerminal: Bool? = nil
+    }
+
+    struct WorkspacePreset: Codable, Identifiable {
+        let id: UUID
+        var name: String
+        var windows: [SavedWindow]
+        var createdAt: Date
+    }
+
+    private static func loadPresets() -> [WorkspacePreset] {
+        guard let data = UserDefaults.standard.data(forKey: Keys.presets) else { return [] }
+        return (try? JSONDecoder().decode([WorkspacePreset].self, from: data)) ?? []
+    }
+
+    private func nextPresetDefaultName() -> String {
+        let existing = Set(workspacePresets.map { $0.name.lowercased() })
+        var n = 1
+        while existing.contains("layout \(n)") { n += 1 }
+        return "Layout \(n)"
+    }
+
+    private func captureSavedWindows(includeTerminal: Bool) -> [SavedWindow] {
+        windows.filter { !$0.isApp && (includeTerminal || $0.terminal == nil) }.map { w -> SavedWindow in
+            let current = w.fullscreenRestore?.frame ?? w.frame
+            let f = (w.isMaximized || w.isSnapped) ? (w.restoreFrame ?? current) : current
+            return SavedWindow(url: w.currentURL.absoluteString, x: f.minX, y: f.minY, w: f.width, h: f.height,
+                               maximized: w.isMaximized, minimized: w.isMinimized, workspace: w.workspace,
+                               tabs: w.terminal == nil ? w.tabs.indices.map { w.url(ofTab: $0).absoluteString } : nil,
+                               activeTab: w.terminal == nil ? w.activeTab : nil,
+                               webApp: w.isWebApp,
+                               isTerminal: w.terminal != nil ? true : nil)
+        }
+    }
+
+    @discardableResult
+    private func instantiateSavedWindow(_ s: SavedWindow, in area: CGRect, allowWorkspaces: Bool) -> DeskWindow? {
+        let w = min(max(Layout.minWindowSize.width, CGFloat(s.w)), area.width)
+        let h = min(max(Layout.minWindowSize.height, CGFloat(s.h)), area.height)
+        let frame = CGRect(x: min(max(area.minX, CGFloat(s.x)), area.maxX - w),
+                           y: min(max(area.minY, CGFloat(s.y)), area.maxY - h), width: w, height: h)
+        let win: DeskWindow
+        if s.isTerminal == true {
+            win = DeskWindow(terminalSession: frame)
+        } else {
+            let tabs = (s.tabs ?? [s.url]).compactMap(URL.init(string:))
+            guard let url = tabs.first ?? URL(string: s.url) else { return nil }
+            win = DeskWindow(url: url, frame: frame, system: tabs.count == 1)
+            win.isWebApp = s.webApp ?? false
+            for tab in tabs.dropFirst() { win.newTab(tab, activate: false) }
+            win.selectTab(min(max(0, s.activeTab ?? 0), win.tabs.count - 1))
+        }
+        if s.maximized {
+            win.restoreFrame = frame
+            win.frame = maximizedFrame
+            win.isMaximized = true
+        }
+        win.isMinimized = s.minimized
+        add(win)
+        win.workspace = allowWorkspaces ? min(max(0, s.workspace ?? 0), Self.workspaceCount - 1) : 0
+        win.isOffDesk = win.workspace != workspace
+        return win
+    }
+
+    func saveWorkspacePreset(name: String) {
+        let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !clean.isEmpty else { return }
+        let captured = captureSavedWindows(includeTerminal: true)
+        guard !captured.isEmpty else {
+            showToast(String(localized: "Open at least one window first"))
+            return
+        }
+        if let i = workspacePresets.firstIndex(where: { $0.name.caseInsensitiveCompare(clean) == .orderedSame }) {
+            workspacePresets[i].name = clean
+            workspacePresets[i].windows = captured
+            workspacePresets[i].createdAt = Date()
+        } else {
+            if workspacePresets.count >= 12 { workspacePresets.removeFirst() }
+            workspacePresets.append(WorkspacePreset(id: UUID(), name: clean, windows: captured, createdAt: Date()))
+        }
+        showToast(String(localized: "Saved layout “\(clean)”"))
+    }
+
+    func applyWorkspacePreset(_ id: UUID) {
+        guard let preset = workspacePresets.first(where: { $0.id == id }) else { return }
+        closePanels()
+        hiddenByShowDesktop = []
+        for w in Array(windows) { finishClose(w) }
+        if preset.windows.contains(where: { ($0.workspace ?? 0) > 0 }), !workspacesEnabled {
+            workspacesEnabled = true
+        }
+        if let firstWorkspace = preset.windows.first?.workspace, workspacesEnabled {
+            let clamped = min(max(0, firstWorkspace), Self.workspaceCount - 1)
+            if clamped != workspace { setWorkspace(clamped) }
+        }
+        let area = desktopArea
+        for s in preset.windows {
+            _ = instantiateSavedWindow(s, in: area, allowWorkspaces: workspacesEnabled)
+        }
+        focusedID = windows.last(where: { $0.isShown })?.id
+        scheduleSave()
+        showToast(String(localized: "Applied layout “\(preset.name)”"))
+    }
+
+    func deleteWorkspacePreset(_ id: UUID) {
+        guard workspacePresets.contains(where: { $0.id == id }) else { return }
+        workspacePresets.removeAll { $0.id == id }
+        showToast(String(localized: "Deleted layout"))
     }
 
     private func scheduleSave() {
@@ -3712,14 +3844,8 @@ final class DesktopModel: ObservableObject {
         saveWork?.cancel()
         windows.filter(\.isApp).forEach(rememberFrame)
         // Guest app windows are not saved: a crashing app would take iDesk down on every launch.
-        // Terminal windows are not saved either: a session cannot resume, they open fresh.
-        let saved = windows.filter { !$0.isApp && $0.terminal == nil }.map { w -> SavedWindow in
-            let current = w.fullscreenRestore?.frame ?? w.frame
-            let f = (w.isMaximized || w.isSnapped) ? (w.restoreFrame ?? current) : current
-            return SavedWindow(url: w.currentURL.absoluteString, x: f.minX, y: f.minY, w: f.width, h: f.height,
-                               maximized: w.isMaximized, minimized: w.isMinimized, workspace: w.workspace,
-                               tabs: w.tabs.indices.map { w.url(ofTab: $0).absoluteString }, activeTab: w.activeTab, webApp: w.isWebApp)
-        }
+        // Terminal windows are not saved in the auto-session either: they open fresh.
+        let saved = captureSavedWindows(includeTerminal: false)
         if let data = try? JSONEncoder().encode(saved) {
             UserDefaults.standard.set(data, forKey: Keys.session)
         }
@@ -3734,24 +3860,7 @@ final class DesktopModel: ObservableObject {
               let saved = try? JSONDecoder().decode([SavedWindow].self, from: data), !saved.isEmpty else { return false }
         let area = desktopArea
         for s in maxWindows > 0 ? Array(saved.suffix(maxWindows)) : saved {
-            let tabs = (s.tabs ?? [s.url]).compactMap(URL.init(string:))
-            guard let url = tabs.first ?? URL(string: s.url) else { continue }
-            let w = min(CGFloat(s.w), area.width), h = min(CGFloat(s.h), area.height)
-            let frame = CGRect(x: min(max(0, CGFloat(s.x)), area.maxX - w),
-                               y: min(max(0, CGFloat(s.y)), area.maxY - h), width: w, height: h)
-            let win = DeskWindow(url: url, frame: frame, system: tabs.count == 1)
-            win.isWebApp = s.webApp ?? false
-            for tab in tabs.dropFirst() { win.newTab(tab, activate: false) }
-            win.selectTab(min(max(0, s.activeTab ?? 0), win.tabs.count - 1))
-            if s.maximized {
-                win.restoreFrame = frame
-                win.frame = maximizedFrame
-                win.isMaximized = true
-            }
-            win.isMinimized = s.minimized
-            add(win)
-            win.workspace = workspacesEnabled ? min(max(0, s.workspace ?? 0), Self.workspaceCount - 1) : 0
-            win.isOffDesk = win.workspace != workspace
+            _ = instantiateSavedWindow(s, in: area, allowWorkspaces: workspacesEnabled)
         }
         focusedID = windows.last(where: { $0.isShown })?.id
         return !windows.isEmpty

@@ -4,7 +4,7 @@ import SwiftUI
 /// shortcuts, files, bookmarks and history, works out sums ("12*3+4") and converts units ("5 km to mi"), and
 /// otherwise searches the web. ↑ ↓ pick a result, Enter opens it, Esc closes.
 struct SpotlightResult {
-    enum Kind { case answer, window, app, recent, file, bookmark, history, web }
+    enum Kind { case answer, preset, window, app, recent, file, bookmark, history, web }
     let kind: Kind
     let title: String
     var subtitle: String = ""
@@ -16,6 +16,7 @@ struct SpotlightResult {
     var label: LocalizedStringKey {
         switch kind {
         case .answer: return "Answer"
+        case .preset: return "Layout"
         case .window: return "Open window"
         case .app: return "App"
         case .recent: return "Recent"
@@ -98,6 +99,14 @@ extension DesktopModel {
             out.append(SpotlightResult(kind: .window, title: w.title,
                                        subtitle: w.guestApp?.name ?? w.currentURL.host ?? "",
                                        symbol: w.symbol, image: w.icon) { [weak self] in self?.focus(w) })
+        }
+
+        // Saved workspace layouts.
+        let presets = workspacePresets.map { ($0, Spotlight.score($0.name, q)) }.filter { $0.1 > 0 }
+        for (p, _) in presets.sorted(by: { $0.1 > $1.1 }).prefix(3) {
+            out.append(SpotlightResult(kind: .preset, title: p.name,
+                                       subtitle: String(localized: "\(p.windows.count) windows"),
+                                       symbol: "rectangle.3.group") { [weak self] in self?.applyWorkspacePreset(p.id) })
         }
 
         // Apps, web shortcuts and iDesk's pages.

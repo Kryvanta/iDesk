@@ -5,7 +5,7 @@ import WebKit
 /// iDesk's own pages, shown in ordinary desktop windows so they work with the pointer and keyboard like any page:
 /// Files (idesk://files), Settings (idesk://settings), Apps (idesk://apps), Bookmarks and history (idesk://history).
 enum DesktopPage: String {
-    case files, settings, apps, history, editor, reader, office, calendar
+    case files, settings, apps, history, editor, reader, office, calendar, sftp
     /// The browser's own settings (ads, dark pages, bookmarks bar): from ⋯ in a browser window.
     case browser
 
@@ -22,6 +22,7 @@ enum DesktopPage: String {
         case .reader: return String(localized: "Reader")
         case .office: return String(localized: "Document viewer")
         case .calendar: return String(localized: "Calendar")
+        case .sftp: return String(localized: "SFTP")
         case .browser: return String(localized: "Browser settings")
         }
     }
@@ -36,6 +37,7 @@ enum DesktopPage: String {
         case .reader: return "book.closed.fill"
         case .office: return "doc.richtext.fill"
         case .calendar: return "calendar"
+        case .sftp: return "externaldrive.connected.to.line.below"
         case .browser: return "globe"
         }
     }
@@ -58,6 +60,7 @@ enum DesktopPage: String {
         case .reader: return CGSize(width: 780, height: 720)
         case .office: return CGSize(width: 820, height: 720)
         case .calendar: return CGSize(width: 760, height: 700)
+        case .sftp: return CGSize(width: 820, height: 640)
         case .browser: return CGSize(width: 620, height: 700)
         }
     }
@@ -79,6 +82,8 @@ enum DesktopPage: String {
             webView.loadHTMLString(OfficeViewer.html(for: address), baseURL: address)
         case .calendar:
             webView.loadHTMLString(DesktopPages.calendarHTML(), baseURL: url)
+        case .sftp:
+            webView.loadHTMLString(SFTPManager.shared.html(bridgeName: DesktopPages.messageName), baseURL: url)
         }
     }
 
@@ -102,6 +107,7 @@ enum DesktopPages {
         case .apps: return appsState()
         case .history: return historyState()
         case .calendar: return calendarState()
+        case .sftp: return SFTPManager.shared.state()
         case .settings, .files, .editor, .reader, .office, .browser: return settingsState()
         }
     }
@@ -327,6 +333,7 @@ enum DesktopPages {
             "widgets": m.showWidgets,
             "iconSize": m.iconSize,
             "workspaces": m.workspacesEnabled,
+            "presets": m.workspacePresets.map { ["id": $0.id.uuidString, "name": $0.name, "count": $0.windows.count] },
             "hotCorners": m.hotCorners,
             "lock": LockSettings.lockEnabled, "saver": LockSettings.saverMinutes, "biometry": LockSettings.biometryName,
             "replacements": TextReplacements.all.map { [$0.short, $0.phrase] },
@@ -480,6 +487,9 @@ enum DesktopPages {
         case (.settings, "iconSize"): if let n = Int(value) { m.iconSize = min(max(n, 0), 2) }
         case (.settings, "dnd"): m.doNotDisturb.toggle()
         case (.settings, "workspaces"): m.workspacesEnabled.toggle()
+        case (.settings, "savePreset"): m.saveWorkspacePreset(name: value)
+        case (.settings, "applyPreset"): if let id = UUID(uuidString: value) { m.applyWorkspacePreset(id) }
+        case (.settings, "deletePreset"): if let id = UUID(uuidString: value) { m.deleteWorkspacePreset(id) }
         case (.settings, "reopenApps"): m.reopenApps.toggle()
         case (.settings, "hotCorners"): m.hotCorners.toggle()
         case (.settings, "lock"): LockSettings.lockEnabled.toggle()
@@ -581,6 +591,9 @@ enum DesktopPages {
             CalendarApp.delete(id: value)
         case (.calendar, "access"):
             CalendarApp.requestAccess { DesktopPages.refresh() }
+        case (.sftp, _):
+            SFTPManager.shared.handle(action: action, value: value)
+            return
         case (.apps, "clearCaches"):
             GuestStore.shared.clearCachesOnLaunch.toggle()
             if GuestStore.shared.clearCachesOnLaunch {
@@ -709,6 +722,12 @@ enum DesktopPages {
             "medium": String(localized: "Medium"), "large": String(localized: "Large"), "widgets": String(localized: "Clock and calendar widgets"),
             "dnd": String(localized: "Do not disturb (no notification pop-ups)"),
             "workspaces": String(localized: "Workspaces (4 desktops)"),
+            "presets": String(localized: "Saved workspace layouts"),
+            "presetPlaceholder": String(localized: "Layout name"),
+            "savePreset": String(localized: "Save current"),
+            "applyPreset": String(localized: "Apply"),
+            "noPresets": String(localized: "No saved layouts yet."),
+            "windowsCount": String(localized: "windows"),
             "zoom": String(localized: "Text size of pages"),
             "tvMode": String(localized: "TV mode"), "apply": String(localized: "Turn on"),
             "browser": String(localized: "Browser"), "browserTitle": String(localized: "Browser settings"),
@@ -915,7 +934,16 @@ enum DesktopPages {
         + `<div class="row"><div class="label">${esc(T.iconSize)}</div><div class="seg">`
         + [[0, T.small], [1, T.medium], [2, T.large]].map(([n, l]) =>
             `<button class="${s.iconSize === n ? 'on' : ''}" onclick="send('iconSize', ${n})">${esc(l)}</button>`).join('')
-        + `</div></div>` + toggle('workspaces', s.workspaces, T.workspaces) + toggle('hotCorners', s.hotCorners, T.hotCorners) + `</div>`;
+        + `</div></div>` + toggle('workspaces', s.workspaces, T.workspaces) + toggle('hotCorners', s.hotCorners, T.hotCorners) + `</div>`
+        + `<div class="card"><div class="row"><div class="label"><b>${esc(T.presets)}</b></div></div>`
+        + (s.presets.length ? s.presets.map(p => {
+            const pid = JSON.stringify(p.id).replace(/"/g, '&quot;');
+            return `<div class="row"><div class="label">${esc(p.name)} <span class="sub">(${p.count} ${esc(T.windowsCount)})</span></div>`
+              + `<button onclick="send('applyPreset', ${pid})">${esc(T.applyPreset)}</button> `
+              + `<button onclick="send('deletePreset', ${pid})">×</button></div>`;
+          }).join('') : `<div class="row"><div class="label muted">${esc(T.noPresets)}</div></div>`)
+        + `<div class="row"><input id="preset-name" placeholder="${esc(T.presetPlaceholder)}" style="flex:1;margin-right:8px">`
+        + `<button onclick="const el = document.getElementById('preset-name'); if (el && el.value.trim()) { send('savePreset', el.value.trim()); el.value = ''; }">${esc(T.savePreset)}</button></div></div>`;
 
       h += '@@display@@';
       if (s.connected) {

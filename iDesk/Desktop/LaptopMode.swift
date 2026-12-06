@@ -1,6 +1,7 @@
 import UIKit
 import SwiftUI
 import Combine
+import CoreImage
 
 /// "Use a laptop as the display": the desktop runs on the iPhone (shown small, and touchable) and
 /// RemoteDisplay sends it to a browser on the laptop, which also sends back its mouse and keyboard.
@@ -173,6 +174,18 @@ private struct LaptopHeader: View {
     @ObservedObject var remote = RemoteDisplay.shared
     let stop: () -> Void
     @State private var copied = false
+    @State private var showQR = false
+
+    private static let qrContext = CIContext()
+
+    static func qrImage(for text: String) -> UIImage? {
+        guard let filter = CIFilter(name: "CIQRCodeGenerator") else { return nil }
+        filter.setValue(Data(text.utf8), forKey: "inputMessage")
+        filter.setValue("M", forKey: "inputCorrectionLevel")
+        guard let output = filter.outputImage?.transformed(by: CGAffineTransform(scaleX: 8, y: 8)),
+              let cg = qrContext.createCGImage(output, from: output.extent) else { return nil }
+        return UIImage(cgImage: cg)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -190,27 +203,54 @@ private struct LaptopHeader: View {
             if let failure = remote.failure {
                 Text(verbatim: failure).font(.footnote).foregroundStyle(.orange)
             } else if let address = remote.address {
-                Button {
-                    UIPasteboard.general.string = address
-                    copied = true
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { copied = false }
-                } label: {
-                    HStack(spacing: 12) {
-                        Circle().fill(remote.viewers > 0 ? Color.green : Color.orange).frame(width: 9, height: 9)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: address.replacingOccurrences(of: "http://", with: ""))
-                                .font(.system(.title3, design: .monospaced).weight(.semibold))
-                                .lineLimit(1).minimumScaleFactor(0.6)
-                            Text(remote.viewers > 0 ? "Connected" : "Open it in the laptop's browser")
-                                .font(.caption).foregroundStyle(.secondary)
+                HStack(spacing: 10) {
+                    Button {
+                        UIPasteboard.general.string = address
+                        copied = true
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { copied = false }
+                    } label: {
+                        HStack(spacing: 12) {
+                            Circle().fill(remote.viewers > 0 ? Color.green : Color.orange).frame(width: 9, height: 9)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(verbatim: address.replacingOccurrences(of: "http://", with: ""))
+                                    .font(.system(.title3, design: .monospaced).weight(.semibold))
+                                    .lineLimit(1).minimumScaleFactor(0.6)
+                                Text(remote.viewers > 0 ? "Connected" : "Open it in the laptop's browser")
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Image(systemName: copied ? "checkmark" : "doc.on.doc").font(.subheadline).foregroundStyle(.secondary)
                         }
-                        Spacer()
-                        Image(systemName: copied ? "checkmark" : "doc.on.doc").font(.subheadline).foregroundStyle(.secondary)
+                        .padding(.horizontal, 16).padding(.vertical, 12)
+                        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.white.opacity(0.07)))
                     }
-                    .padding(.horizontal, 16).padding(.vertical, 12)
-                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.white.opacity(0.07)))
+                    .buttonStyle(.plain)
+
+                    Button { showQR = true } label: {
+                        Group {
+                            if let qr = Self.qrImage(for: address) {
+                                Image(uiImage: qr)
+                                    .interpolation(.none)
+                                    .resizable()
+                                    .scaledToFit()
+                                    .padding(5)
+                                    .background(Color.white)
+                                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            } else {
+                                Image(systemName: "qrcode")
+                                    .font(.title2)
+                                    .foregroundStyle(.white)
+                            }
+                        }
+                        .frame(width: 54, height: 54)
+                        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.white.opacity(0.07)))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Show QR code")
                 }
-                .buttonStyle(.plain)
+                .sheet(isPresented: $showQR) {
+                    LaptopQRSheet(address: address, qrImage: Self.qrImage(for: address))
+                }
             } else {
                 Text("Join the same Wi-Fi as the laptop.").font(.footnote).foregroundStyle(.orange)
             }
@@ -218,6 +258,48 @@ private struct LaptopHeader: View {
         .padding(.horizontal, 18)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .padding(.top, 8)
+    }
+}
+
+private struct LaptopQRSheet: View {
+    let address: String
+    let qrImage: UIImage?
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 20) {
+                Spacer()
+                if let qrImage {
+                    Image(uiImage: qrImage)
+                        .interpolation(.none)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 220, height: 220)
+                        .padding(16)
+                        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color.white))
+                }
+                Text(verbatim: address)
+                    .font(.system(.title3, design: .monospaced).weight(.semibold))
+                    .textSelection(.enabled)
+                Text("Scan with another device or open in a browser on the same Wi-Fi")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 24)
+                Spacer()
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color.black)
+            .navigationTitle("Laptop QR code")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+        }
+        .preferredColorScheme(.dark)
     }
 }
 

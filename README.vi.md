@@ -16,11 +16,12 @@
 
 ## Tính năng
 
-- **Cửa sổ**: kéo, đổi cỡ, ghép bố cục (nửa, một phần ba, một phần tư), màn hình ảo, Spotlight (`⌘ + Space`), `⌥ + Tab`.
+- **Cửa sổ**: kéo, đổi cỡ, ghép bố cục (nửa, một phần ba, một phần tư), màn hình ảo, lưu bố cục workspace, Spotlight (`⌘ + Space`), `⌥ + Tab`.
 - **Trình duyệt**: tab, trang bản máy tính, thanh dấu trang, chặn quảng cáo với danh sách riêng, chế độ đọc, dịch, trang tối.
 - **App iOS từ file IPA** chạy trong cửa sổ, nhiều app cùng lúc. Cuộn hai ngón chuyển từng video trên TikTok, Reels, Shorts; chụm để thu phóng; *Tắt hẳn app* trong menu cửa sổ.
-- **Tệp**: thư mục, tìm kiếm, zip, thùng rác, xem nhanh, trình soạn văn bản.
-- **Desktop**: widget, ghi chú dán, hình nền, lịch sử clipboard (`⌘ + Shift + V`), chụp và ghi màn hình.
+- **Tệp**: thư mục, tìm kiếm, zip, thùng rác, xem nhanh, trình soạn văn bản, trình quản lý tệp từ xa **SFTP** (`idesk://sftp`) truyền tệp qua SSH với máy tính/server, cùng kéo thả tải lên/tải về qua Laptop Mode.
+- **Terminal**: Alpine Linux tích hợp hoặc SSH client có lưu danh sách SSH host hay dùng.
+- **Desktop**: widget, ghi chú dán, hình nền, lịch sử clipboard (`⌘ + Shift + V`), đồng bộ clipboard hai chiều với laptop, chụp và ghi màn hình.
 - **Nhập liệu**: cử chỉ trackpad, chụm để phóng to, gõ mọi ngôn ngữ (Telex, VNI...), bàn phím Bluetooth, chuột, tay cầm.
 - **Cập nhật trong app**: *Cài đặt > Trợ giúp > Cập nhật* vẫn giữ các app iOS.
 - **Gửi báo cáo** khi lỗi sẽ mở sẵn một issue trên GitHub.
@@ -31,7 +32,7 @@
 | --- | --- |
 | Cáp | Cáp USB-C sang HDMI, hoặc bộ chuyển Lightning sang HDMI của Apple |
 | AirPlay | Apple TV, TV có AirPlay hoặc máy Mac |
-| Laptop | Bấm **Laptop** rồi mở địa chỉ trong trình duyệt của laptop (cùng Wi-Fi) |
+| Laptop | Bấm **Laptop**, quét mã QR hoặc mở địa chỉ trong trình duyệt (cùng Wi-Fi / Bonjour `iDesk._http._tcp`) với truyền hình ảnh H.264 60 fps phần cứng (WebCodecs / fMP4 MSE + dự phòng JPEG), kéo thả tệp và đồng bộ clipboard |
 
 Ở chế độ laptop, xoay ngang iPhone thì iPhone thành màn hình luôn.
 

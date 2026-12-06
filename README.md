@@ -16,11 +16,12 @@
 
 ## Features
 
-- **Windows**: move, resize, snap layouts (halves, thirds, quarters), workspaces, Spotlight (`⌘ + Space`), `⌥ + Tab`.
+- **Windows**: move, resize, snap layouts (halves, thirds, quarters), workspaces, saved workspace layouts, Spotlight (`⌘ + Space`), `⌥ + Tab`.
 - **Browser**: tabs, desktop sites, bookmarks bar, ad blocking with your own lists, reader view, translate, dark pages.
 - **iOS apps from IPA files** in windows, several at once. Two-finger scroll flicks TikTok, Reels and Shorts one video at a time; pinch zooms; *Quit app completely* in the window menu.
-- **Files**: folders, search, zip, Trash, Quick Look, a text editor.
-- **Desktop**: widgets, sticky notes, wallpapers, clipboard history (`⌘ + Shift + V`), screenshots and screen recording.
+- **Files**: folders, search, zip, Trash, Quick Look, a text editor, **SFTP** remote file manager (`idesk://sftp`) for transferring files with computers/servers over SSH, plus drag-and-drop web upload/download in Laptop Mode.
+- **Terminal**: embedded Alpine Linux or SSH client with saved SSH host presets.
+- **Desktop**: widgets, sticky notes, wallpapers, clipboard history (`⌘ + Shift + V`), two-way laptop clipboard sync, screenshots and screen recording.
 - **Input**: trackpad gestures, pinch to zoom, any keyboard language (Telex, VNI, etc.), Bluetooth keyboard, mouse, game controller.
 - **Updates in the app**: *Settings > Help > Update* keeps your installed iOS apps intact.
 - **Send report** after a crash opens a pre-filled GitHub issue.
@@ -31,7 +32,7 @@
 | --- | --- |
 | Cable | USB-C to HDMI cable, or Apple's Lightning to HDMI adapter |
 | AirPlay | Apple TV, an AirPlay TV or a Mac |
-| Laptop | Tap **Laptop** and open the address in its browser (same Wi-Fi) |
+| Laptop | Tap **Laptop**, scan the QR code or open the address in a browser (same Wi-Fi / Bonjour `iDesk._http._tcp`) with hardware H.264 60 fps streaming (WebCodecs / fMP4 MSE + JPEG fallback), file drop & clipboard sync |
 
 In laptop mode, turn the iPhone sideways and it becomes the screen itself.
 

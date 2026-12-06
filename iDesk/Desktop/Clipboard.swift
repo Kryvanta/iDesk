@@ -18,6 +18,7 @@ final class ClipboardHistory: ObservableObject {
     }
 
     @Published private(set) var items: [Item] = []
+    var onLocalCopy: ((String) -> Void)?
     private static let pinnedKey = "iDesk.clipboardPinned"
     private static let limit = 40
 
@@ -53,7 +54,15 @@ final class ClipboardHistory: ObservableObject {
         }
     }
 
-    func add(text: String) {
+    /// Applies text pushed from a remote viewer (Laptop Mode) without echoing it back out.
+    func setFromRemote(_ text: String) {
+        let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !t.isEmpty, text.count < 100_000 else { return }
+        UIPasteboard.general.string = text
+        add(text: text, fromRemote: true)
+    }
+
+    func add(text: String, fromRemote: Bool = false) {
         let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !t.isEmpty, t.count < 100_000 else { return }
         if let i = items.firstIndex(where: { $0.text == text }) {
@@ -64,6 +73,7 @@ final class ClipboardHistory: ObservableObject {
             items.insert(Item(text: text), at: 0)
         }
         trim()
+        if !fromRemote { onLocalCopy?(text) }
     }
 
     func add(image: UIImage) {
