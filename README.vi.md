@@ -7,6 +7,10 @@ tác vụ, trang web bản máy tính và app iOS chạy trong cửa sổ. iPhon
 
 > **Thử nghiệm.** iDesk dùng API riêng của UIKit, cài bằng cách sideload, và bản iOS sau có thể làm hỏng vài phần.
 
+| Trình duyệt trên desktop | Cài đặt desktop |
+| --- | --- |
+| ![Giao diện desktop iDesk với cửa sổ trình duyệt và widget](docs/screenshots/desktop-browser.jpg) | ![Cửa sổ Cài đặt trên desktop iDesk](docs/screenshots/desktop-settings.jpg) |
+
 ## Tính năng
 
 - **Cửa sổ**: kéo, đổi cỡ, ghép bố cục (nửa, một phần ba, một phần tư), màn hình ảo, Spotlight (⌘ + Space), ⌥ + Tab.
@@ -58,16 +62,19 @@ scripts/build-ipa.sh      # xuất ra build/iDesk.ipa
 
 ## App iOS từ file IPA
 
-1. Bấm **App** trên iPhone và thêm file `.ipa` đã giải mã.
-2. Bấm **Cài app mới vào iDesk** rồi chọn ESign: ESign ký lại iDesk kèm các app bên trong.
-3. Mở lại iDesk: các app nằm trong menu ứng dụng.
+1. **Thêm file IPA**: bấm **App** trên iPhone và chọn file `.ipa` đã giải mã.
+2. **Xuất và ký lại**: bấm **Cài app mới vào iDesk** rồi ký file IPA xuất ra bằng ESign, Feather hoặc Scarlet.
+3. **Cài đè và mở lại**: cài đè gói đã ký lên iDesk rồi mở lại iDesk; các app sẽ hiện trong menu ứng dụng.
 
 Màn **App** trên iPhone và desktop cho biết bước hiện tại và trạng thái sẵn sàng hoặc đang chờ của từng app.
 
-iOS chỉ chạy code nằm trong app đã cài, nên phải cài lại. App từ App Store không hiện được. Thông báo đẩy, iCloud và
-chạy nền không có. Các app chạy trong tiến trình iDesk dùng chung bộ nhớ của nó.
+iOS chỉ chạy code nằm trong app đã cài, nên phải cài lại. App từ App Store không hiện được. Thông báo đẩy, iCloud và chạy nền không có. Các app chạy trong tiến trình iDesk dùng chung bộ nhớ của nó.
 
-Nếu app đã thêm báo đang chờ, bấm **Cài app mới vào iDesk**, ký IPA đã xuất bằng app ký của bạn, cài đè lên iDesk rồi mở lại. Nếu ký trực tiếp báo Team ID khác, hãy nhập chứng chỉ đã dùng để cài iDesk. Nếu thêm IPA thất bại, kiểm tra file đã giải mã và có `Payload/*.app`; bản đã nhập trước đó vẫn còn sau một lần thay thế thất bại.
+| Tình huống | Cách xử lý |
+| --- | --- |
+| App báo **Đang chờ** | Bấm **Cài app mới vào iDesk**, ký gói IPA xuất ra, cài đè lên iDesk rồi mở lại. |
+| Báo **khác Team ID** | Nhập đúng chứng chỉ đã dùng để cài iDesk vào công cụ ký rồi ký lại. |
+| Thêm IPA thất bại | Kiểm tra file `.ipa` đã giải mã và có `Payload/*.app`. Bản đã cài trước đó vẫn được giữ nguyên nếu thay thế lỗi. |
 
 **Lỗi đã biết:** YouTube có thể báo "Không có luồng"; Facebook có thể đòi captcha; vài IPA mod làm iOS đóng iDesk.
 Trên iOS 18 trở lên, app iOS thứ hai chạy trong tiến trình riêng để các app không ảnh hưởng lẫn nhau;

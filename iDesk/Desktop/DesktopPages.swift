@@ -51,7 +51,7 @@ enum DesktopPage: String {
     var windowSize: CGSize {
         switch self {
         case .files: return CGSize(width: 820, height: 640)
-        case .settings: return CGSize(width: 640, height: 760)
+        case .settings: return CGSize(width: 820, height: 620)
         case .apps: return CGSize(width: 700, height: 680)
         case .history: return CGSize(width: 780, height: 720)
         case .editor: return CGSize(width: 820, height: 680)
@@ -683,7 +683,21 @@ enum DesktopPages {
             "clearCaches": String(localized: "Clear when iDesk reopens"), "cancelClear": String(localized: "Don't clear"),
         ] : [
             "title": String(localized: "Settings"),
-            "display": String(localized: "Display"), "brightness": String(localized: "Brightness"),
+            "search": String(localized: "Search"),
+            "general": String(localized: "General"),
+            "desktopDock": String(localized: "Desktop & Dock"),
+            "desktopMode": String(localized: "Desktop Mode"),
+            "subGeneral": String(localized: "Manage updates, welcome guide, and information about iDesk."),
+            "subDisplay": String(localized: "Adjust external display resolution, brightness, page zoom, and TV mode."),
+            "subDesktop": String(localized: "Configure the taskbar, desktop icons, widgets, and hot corners."),
+            "subWallpaper": String(localized: "Choose a wallpaper background, custom photo, and Night filter schedule."),
+            "subWindows": String(localized: "Set open window limits and automatic app reopening behavior."),
+            "subBrowser": String(localized: "Configure the bookmarks bar, content blocker, and dark pages."),
+            "subLock": String(localized: "Protect the desktop with auto-lock, screen saver timer, and quick lock."),
+            "subTyping": String(localized: "Manage text replacement shortcuts for faster typing."),
+            "subTrackpad": String(localized: "Adjust pointer speed, scrolling speed, and scroll direction."),
+            "subAccess": String(localized: "Customize assistive mouse mode controls on the phone screen."),
+            "display": String(localized: "Displays"), "brightness": String(localized: "Brightness"),
             "resolution": String(localized: "Resolution"), "auto": String(localized: "Automatic"),
             "overscan": String(localized: "Fit the picture inside a TV's edges (overscan)"),
             "wallpaper": String(localized: "Wallpaper"), "photo": String(localized: "Choose a photo on the iPhone…"),
@@ -721,7 +735,7 @@ enum DesktopPages {
             "short": String(localized: "Type"), "phrase": String(localized: "To get"), "add": String(localized: "Add"),
             "direction": String(localized: "Scroll direction"), "natural": String(localized: "Natural (Mac)"),
             "traditional": String(localized: "Traditional"),
-            "trackpad": String(localized: "Trackpad on the iPhone"), "pointer": String(localized: "Pointer speed"),
+            "trackpad": String(localized: "Trackpad"), "pointer": String(localized: "Pointer speed"),
             "scroll": String(localized: "Scrolling speed"), "reset": String(localized: "Reset to defaults"),
             "accessibility": String(localized: "Accessibility"),
             "mouseModeButton": String(localized: "Always show the mouse mode button"),
@@ -734,43 +748,79 @@ enum DesktopPages {
         <style>
         :root { color-scheme: dark; }
         * { box-sizing: border-box; }
-        body { margin: 0; padding: 0; background: #161618; color: #eee; font: 15px -apple-system, sans-serif;
+        body { margin: 0; padding: 0; background: #1e1e20; color: #f5f5f7; font: 13px -apple-system, BlinkMacSystemFont, sans-serif;
                user-select: none; -webkit-user-select: none; }
-        h1 { font-size: 24px; margin: 0 0 4px; }
-        .split { display: flex; min-height: 100vh; }
-        .side { flex: none; width: 190px; padding: 22px 10px; background: #1c1c1f; border-right: 1px solid #2a2a2e; }
-        .side h1 { font-size: 20px; padding: 0 10px 14px; }
-        .nav { display: flex; align-items: center; gap: 10px; width: 100%; background: transparent; text-align: left;
-               padding: 8px 10px; margin-bottom: 2px; border-radius: 8px; }
-        .nav:hover { background: #2a2a2e; } .nav.on { background: #0a84ff; color: #fff; }
-        .nav .ic { width: 22px; text-align: center; }
-        .pane { flex: 1; min-width: 0; padding: 26px 30px 40px; }
-        .pane > .card:first-of-type { margin-top: 14px; }
-        h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: #8e8e93; margin: 26px 0 8px; }
-        .sub, .note { color: #999; font-size: 13px; }
-        .card { background: #232326; border-radius: 12px; padding: 4px 16px; }
-        .row { display: flex; align-items: center; gap: 12px; min-height: 52px; border-top: 1px solid #2f2f33; }
+        h1 { font-size: 18px; font-weight: 700; letter-spacing: -.015em; margin: 0 0 10px; }
+        .split { display: flex; height: 100vh; overflow: hidden; }
+        .side { flex: none; width: 222px; padding: 12px 10px 16px; background: #252527; border-right: 1px solid rgba(255,255,255,.08);
+                overflow-y: auto; display: flex; flex-direction: column; }
+        .searchwrap { position: relative; margin-bottom: 12px; }
+        .searchwrap svg { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); width: 13px; height: 13px;
+                          stroke: rgba(255,255,255,.5); fill: none; stroke-width: 2; pointer-events: none; }
+        .searchwrap input { width: 100%; height: 28px; padding: 0 10px 0 28px; background: #333336; color: #f5f5f7;
+                            border: 1px solid rgba(255,255,255,.08); border-radius: 7px; font-size: 13px; outline: none; }
+        .searchwrap input::placeholder { color: rgba(255,255,255,.45); }
+        .identity { display: flex; align-items: center; gap: 10px; padding: 4px 6px 12px; margin-bottom: 4px; }
+        .identity .avatar { width: 34px; height: 34px; border-radius: 17px; flex: none; display: inline-flex; align-items: center;
+                            justify-content: center; background: linear-gradient(180deg, #3a3a3f, #141416);
+                            border: 1px solid rgba(255,255,255,.14); color: #fff; font-weight: 700; font-size: 13px; }
+        .identity .meta { min-width: 0; }
+        .identity .idname { font-size: 13px; font-weight: 600; color: #f5f5f7; line-height: 1.2; }
+        .identity .idsub { font-size: 11px; color: rgba(255,255,255,.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .navsep { height: 1px; background: rgba(255,255,255,.08); margin: 7px 8px; }
+        .nav { display: flex; align-items: center; gap: 9px; width: 100%; height: 30px; background: transparent; color: #e5e5ea; text-align: left;
+               padding: 0 8px; margin-bottom: 1px; border-radius: 6px; font-size: 13px; font-weight: 450; border: 0; cursor: pointer; }
+        .nav:hover { background: rgba(255,255,255,.06); }
+        .nav.on { background: #0063e1; color: #fff; font-weight: 500; }
+        .nav .ic { width: 20px; height: 20px; flex: none; display: inline-flex; align-items: center; justify-content: center;
+                   border-radius: 5px; color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }
+        .nav .ic.darkic { border: 1px solid rgba(255,255,255,.16); }
+        .nav .ic svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+        .nav .lbl { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .paneWrap { flex: 1; min-width: 0; display: flex; flex-direction: column; background: #1e1e20; }
+        .topbar { height: 44px; flex: none; display: flex; align-items: center; gap: 6px; padding: 0 22px; }
+        .navbtn { width: 26px; height: 26px; padding: 0; border-radius: 6px; background: transparent; color: rgba(255,255,255,.78);
+                  display: inline-flex; align-items: center; justify-content: center; border: 0; }
+        .navbtn:hover:not(:disabled) { background: rgba(255,255,255,.08); }
+        .navbtn:disabled { opacity: .28; cursor: default; }
+        .navbtn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .pane { flex: 1; min-width: 0; overflow-y: auto; padding: 4px 26px 32px; }
+        .hero { background: #262629; border: 1px solid rgba(255,255,255,.07); border-radius: 10px; padding: 20px 24px;
+                margin-bottom: 14px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+        .hero .hic { width: 52px; height: 52px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center;
+                     color: #fff; margin-bottom: 10px; box-shadow: 0 4px 12px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.22); }
+        .hero .hic svg { width: 28px; height: 28px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+        .hero h1 { font-size: 18px; font-weight: 700; margin: 0 0 5px; }
+        .hero p { margin: 0; font-size: 12.5px; color: #9a9aa0; max-width: 440px; line-height: 1.38; }
+        h2 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .035em; color: rgba(255,255,255,.5); margin: 16px 0 6px 4px; }
+        .sub, .note { color: rgba(255,255,255,.55); font-size: 12.5px; }
+        .card { background: #262629; border: 1px solid rgba(255,255,255,.07); border-radius: 10px; padding: 0 14px; margin-bottom: 12px; }
+        .row { display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 7px 0; border-top: 1px solid rgba(255,255,255,.06); }
         .row:first-child { border-top: 0; }
-        .row .label { flex: 1; }
-        button { background: #34343a; color: #eee; border: 0; border-radius: 8px; padding: 8px 13px; font: inherit;
-                 font-size: 14px; cursor: pointer; }
-        button:hover { background: #45454c; }
+        .row.clickable { cursor: pointer; }
+        .row .label { flex: 1; font-size: 13px; color: #f5f5f7; }
+        .row .chev { color: rgba(255,255,255,.36); font-size: 15px; line-height: 1; margin-left: 2px; }
+        button { background: rgba(255,255,255,.1); color: #f5f5f7; border: 0; border-radius: 7px; padding: 6px 12px; font: inherit;
+                 font-size: 13px; cursor: pointer; }
+        button:hover { background: rgba(255,255,255,.16); }
         button.primary { background: #0a84ff; color: #fff; }
         button.primary:hover { background: #3797ff; }
         button.danger { color: #ff8a80; }
         button:disabled { opacity: .45; }
-        .round { width: 34px; height: 34px; padding: 0; border-radius: 17px; font-size: 18px; }
-        .value { min-width: 56px; text-align: center; font-variant-numeric: tabular-nums; color: #ccc; }
-        .switch { width: 46px; height: 28px; border-radius: 14px; background: #48484e; position: relative; flex: none; }
-        .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 11px;
-                         background: #fff; transition: left .15s; }
-        .switch.on { background: #30d158; } .switch.on::after { left: 21px; }
-        .seg { display: flex; gap: 6px; flex-wrap: wrap; }
+        .round { width: 28px; height: 28px; padding: 0; border-radius: 14px; font-size: 16px; }
+        .value { min-width: 48px; text-align: center; font-variant-numeric: tabular-nums; color: #ddd; font-size: 13px; }
+        .switch { width: 38px; height: 22px; border-radius: 11px; background: rgba(255,255,255,.18); position: relative; flex: none; cursor: pointer; }
+        .switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 9px;
+                         background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.35); transition: left .15s; }
+        .switch.on { background: #30d158; } .switch.on::after { left: 18px; }
+        .seg { display: inline-flex; gap: 2px; flex-wrap: wrap; background: rgba(255,255,255,.07); padding: 2px; border-radius: 7px; }
+        .seg button { background: transparent; color: rgba(255,255,255,.78); border-radius: 5px; padding: 4px 10px; font-size: 12.5px; }
+        .seg button:hover { background: rgba(255,255,255,.08); }
         .seg button.on { background: #0a84ff; color: #fff; }
-        .walls { display: flex; gap: 10px; flex-wrap: wrap; padding: 12px 0; }
-        .wall { display: flex; align-items: flex-end; justify-content: flex-end; padding: 4px; font-size: 14px; width: 110px; height: 62px; border-radius: 9px; border: 2px solid transparent; background-size: cover;
+        .walls { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 10px; padding: 12px 0; }
+        .wall { display: flex; align-items: flex-end; justify-content: flex-end; padding: 4px; font-size: 13px; height: 58px; border-radius: 8px; border: 2px solid transparent; background-size: cover;
                 background-position: center; cursor: pointer; }
-        .wall.on { border-color: #0a84ff; } .wall:hover { border-color: #666; } .wall.on:hover { border-color: #0a84ff; }
+        .wall.on { border-color: #0a84ff; } .wall:hover { border-color: rgba(255,255,255,.35); } .wall.on:hover { border-color: #0a84ff; }
         .app { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid #2f2f33; }
         .app:first-child { border-top: 0; }
         .app img, .app .noicon { width: 46px; height: 46px; border-radius: 11px; flex: none; background: #2a8; }
@@ -842,11 +892,32 @@ enum DesktopPages {
         + `</div>`
         + `<div class="card">` + toggle('darkPages', s.darkPages, T.darkPages) + `</div>`;
     }
+    window.__hist = window.__hist || [];
+    window.__histIdx = window.__histIdx === undefined ? -1 : window.__histIdx;
+    window.__query = window.__query || '';
     function render(s) {
       window.__state = s;
-      const key = JSON.stringify(s); if (key === window.__shown) return; window.__shown = key;
+      const key = JSON.stringify(s); if (key === window.__shown && document.getElementById('settings-search')) return; window.__shown = key;
       if (PAGE === 'browser') { document.getElementById('root').innerHTML = browserPage(s); return; }
-      let h = '@@display@@';
+      let h = '@@general@@' + `<div class="card"><div class="row"><div class="label">${esc(T.guideNote)}</div>`
+        + `<button onclick="send('guide')">${esc(T.guide)}</button><span class="chev">›</span></div></div>`;
+      h += `<div class="card">` + toggle('autoUpdate', s.autoUpdate, T.autoUpdateLabel)
+        + `<div class="row"><div class="label">${esc(s.updateResult)}</div>`
+        + (s.update ? `<button class="primary" onclick="send('downloadUpdate')">${esc(T.downloadUpdate)} ${esc(s.update)}</button>`
+                    : `<button onclick="send('checkUpdate')">${esc(T.checkNow)}</button>`)
+        + `</div></div>`;
+      h += `<div class="card"><div class="row"><div class="label">${esc(T.about)}</div><span class="sub">iDesk ${esc(s.version)}</span></div></div>`;
+
+      h += '@@access@@' + `<div class="card">` + toggle('mouseModeButton', s.mouseModeButton, T.mouseModeButton) + `</div>`;
+
+      h += '@@desktop@@' + `<div class="card">` + toggle('autoHide', s.autoHide, T.autoHide)
+        + toggle('widgets', s.widgets, T.widgets) + toggle('dnd', s.dnd, T.dnd)
+        + `<div class="row"><div class="label">${esc(T.iconSize)}</div><div class="seg">`
+        + [[0, T.small], [1, T.medium], [2, T.large]].map(([n, l]) =>
+            `<button class="${s.iconSize === n ? 'on' : ''}" onclick="send('iconSize', ${n})">${esc(l)}</button>`).join('')
+        + `</div></div>` + toggle('workspaces', s.workspaces, T.workspaces) + toggle('hotCorners', s.hotCorners, T.hotCorners) + `</div>`;
+
+      h += '@@display@@';
       if (s.connected) {
         h += `<div class="card">${stepper('brightness', T.brightness, s.brightness + '%', 0.1)}`;
         if (s.resolutions.length > 1) {
@@ -859,75 +930,129 @@ enum DesktopPages {
         }
         h += toggle('overscan', s.overscan, T.overscan) + `</div>`;
       }
-      h += `<div class="card" style="margin-top:${s.connected ? 12 : 26}px"><div class="row"><div class="label">${esc(T.zoom)}</div><div class="seg">`
+      h += `<div class="card"><div class="row"><div class="label">${esc(T.zoom)}</div><div class="seg">`
         + s.zooms.map(z => `<button class="${s.zoom === z ? 'on' : ''}" onclick="send('zoom', ${z})">${z}%</button>`).join('')
         + `</div></div></div>`
-        + `<div class="card"><div class="row"><div class="label">${esc(T.tvMode)}</div><button onclick="send('tvMode')">${esc(T.apply)}</button></div></div>`;
+        + `<div class="card"><div class="row"><div class="label">${esc(T.tvMode)}</div><button onclick="send('tvMode')">${esc(T.apply)}</button><span class="chev">›</span></div></div>`;
+
       h += '@@wallpaper@@' + `<div class="card"><div class="walls">`;
       s.wallpapers.forEach((c, i) => {
         h += `<div class="wall ${s.wallpaper === i ? 'on' : ''}" style="background-image:linear-gradient(135deg, ${c.join(',')})" onclick="send('wallpaper', ${i})"></div>`;
       });
-      h += `<div class="wall ${s.wallpaper === -2 ? 'on' : ''}" style="background-image:linear-gradient(135deg, ${s.dynamic.join(',')})" onclick="send('wallpaper', -2)">🕒</div>`;
+      h += `<div class="wall ${s.wallpaper === -2 ? 'on' : ''}" style="background-image:linear-gradient(135deg, ${s.dynamic.join(',')})" onclick="send('wallpaper', -2)"></div>`;
       if (s.custom) h += `<div class="wall ${s.wallpaper === -1 ? 'on' : ''}" style="background-image:url(${s.custom})" onclick="send('wallpaper', -1)"></div>`;
-      h += `</div><div class="row"><div class="label"></div><button onclick="send('photo')">${esc(T.photo)}</button></div></div>`;
-      h += `<div class="card"><div class="row"><div class="label">${esc(T.nightFilter)}</div><div class="seg">`
+      h += `</div><div class="row"><div class="label">${esc(T.nightFilter)}</div><div class="seg">`
         + [[0, T.off], [1, T.schedule], [2, T.always]].map(([n, l]) =>
             `<button class="${s.night === n ? 'on' : ''}" onclick="send('night', ${n})">${esc(l)}</button>`).join('')
-        + `</div></div></div>`;
-      h += '@@desktop@@' + `<div class="card">` + toggle('autoHide', s.autoHide, T.autoHide)
-        + toggle('widgets', s.widgets, T.widgets) + toggle('dnd', s.dnd, T.dnd)
-        + `<div class="row"><div class="label">${esc(T.iconSize)}</div><div class="seg">`
-        + [[0, T.small], [1, T.medium], [2, T.large]].map(([n, l]) =>
-            `<button class="${s.iconSize === n ? 'on' : ''}" onclick="send('iconSize', ${n})">${esc(l)}</button>`).join('')
-        + `</div></div>` + toggle('workspaces', s.workspaces, T.workspaces) + `</div>`
-        + `<div class="card">` + toggle('hotCorners', s.hotCorners, T.hotCorners) + `</div>`;
-      h += '@@lock@@' + `<div class="card">` + toggle('lock', s.lock, T.lockToggle)
-        + `<div class="row"><div class="label">${esc(T.saverLabel)}</div><div class="seg">`
-        + [0, 5, 10, 15, 30].map(n => `<button class="${s.saver === n ? 'on' : ''}" onclick="send('saver', ${n})">${n ? n + ' ' + esc(T.min) : esc(T.never)}</button>`).join('')
-        + `</div></div><div class="row"><div class="label"></div><button onclick="send('lockNow')">🔒 ${esc(T.lockNow)}</button></div></div>`;
-      h += '@@typing@@' + `<div class="card">` + s.replacements.map(([a, b]) =>
-          `<div class="row"><div class="label"><b>${esc(a)}</b> → ${esc(b)}</div><button onclick="send('removeReplacement', '${esc(a).replace(/'/g, "\\'")}')">×</button></div>`).join('')
-        + `<div class="row"><input id="rs" placeholder="${esc(T.short)}" style="width:90px"> <input id="rp" placeholder="${esc(T.phrase)}" style="flex:1;margin:0 8px">`
-        + `<button onclick="const a = document.getElementById('rs').value, b = document.getElementById('rp').value; if (a && b) send('addReplacement', a + '\\u0001' + b)">${esc(T.add)}</button></div></div>`;
-      h += '@@browser@@' + `<div class="card"><div class="row"><div class="label">${esc(T.browserLink)}</div>`
-        + `<button onclick="send('browserSettings')">${esc(T.openBrowser)}</button></div></div>`;
+        + `</div></div><div class="row"><div class="label">${esc(T.wallpaper)}</div><button onclick="send('photo')">${esc(T.photo)}</button><span class="chev">›</span></div></div>`;
+
       h += '@@windows@@' + `<div class="card"><div class="row"><div class="label">${esc(T.maxWindows)}</div><div class="seg">`;
       [-1, 2, 3, 4, 6, 8, 0].forEach(n => {
         const label = n < 0 ? T.auto : n ? n : T.noLimit;
         h += `<button class="${s.maxWindows === n ? 'on' : ''}" onclick="send('maxWindows', ${n})">${esc(label)}</button>`;
       });
       h += `</div></div>` + toggle('reopenApps', s.reopenApps, T.reopenApps) + `</div>`;
+
+      h += '@@browser@@' + `<div class="card"><div class="row"><div class="label">${esc(T.browserLink)}</div>`
+        + `<button onclick="send('browserSettings')">${esc(T.openBrowser)}</button><span class="chev">›</span></div></div>`;
+
+      h += '@@lock@@' + `<div class="card">` + toggle('lock', s.lock, T.lockToggle)
+        + `<div class="row"><div class="label">${esc(T.saverLabel)}</div><div class="seg">`
+        + [0, 5, 10, 15, 30].map(n => `<button class="${s.saver === n ? 'on' : ''}" onclick="send('saver', ${n})">${n ? n + ' ' + esc(T.min) : esc(T.never)}</button>`).join('')
+        + `</div></div><div class="row"><div class="label">${esc(T.security)}</div><button onclick="send('lockNow')">${esc(T.lockNow)}</button></div></div>`;
+
+      h += '@@typing@@' + `<div class="card">` + s.replacements.map(([a, b]) =>
+          `<div class="row"><div class="label"><b>${esc(a)}</b> → ${esc(b)}</div><button onclick="send('removeReplacement', '${esc(a).replace(/'/g, "\\'")}')">×</button></div>`).join('')
+        + `<div class="row"><input id="rs" placeholder="${esc(T.short)}" style="width:90px"> <input id="rp" placeholder="${esc(T.phrase)}" style="flex:1;margin:0 8px">`
+        + `<button onclick="const a = document.getElementById('rs').value, b = document.getElementById('rp').value; if (a && b) send('addReplacement', a + '\\u0001' + b)">${esc(T.add)}</button></div></div>`;
+
       h += '@@trackpad@@' + `<div class="card">` + stepper('pointer', T.pointer, s.pointer, 0.2)
         + stepper('scroll', T.scroll, s.scroll, 0.4)
         + `<div class="row"><div class="label">${esc(T.direction)}</div><div class="seg">`
         + `<button class="${s.natural ? 'on' : ''}" onclick="send('natural', 1)">${esc(T.natural)}</button>`
         + `<button class="${s.natural ? '' : 'on'}" onclick="send('natural', 0)">${esc(T.traditional)}</button></div></div>`
         + `<div class="row"><div class="label"></div><button onclick="send('resetSpeeds')">${esc(T.reset)}</button></div></div>`;
-      h += '@@access@@' + `<div class="card">` + toggle('mouseModeButton', s.mouseModeButton, T.mouseModeButton)
-        + `</div>`;
-      h += '@@help@@' + `<div class="card"><div class="row"><div class="label">${esc(T.guideNote)}</div>`
-        + `<button onclick="send('guide')">${esc(T.guide)}</button></div></div>`;
-      h += `<div class="card">` + toggle('autoUpdate', s.autoUpdate, T.autoUpdateLabel)
-        + `<div class="row"><div class="label">${esc(s.updateResult)}</div>`
-        + (s.update ? `<button class="primary" onclick="send('downloadUpdate')">${esc(T.downloadUpdate)} ${esc(s.update)}</button>`
-                    : `<button onclick="send('checkUpdate')">${esc(T.checkNow)}</button>`)
-        + `</div></div>`;
-      h += `<p class="note">iDesk ${esc(T.about)} ${esc(s.version)}</p>`;
+
       const parts = h.split('@@');
       const secs = [];
       for (let i = 1; i < parts.length; i += 2) secs.push({ id: parts[i], html: parts[i + 1] });
-      const icons = { display: '🖥️', wallpaper: '🖼️', desktop: '🗂️', lock: '🔒', typing: '⌨️', browser: '🌐',
-                      windows: '🪟', trackpad: '👆', access: '♿', help: 'ℹ️' };
-      const names = { display: T.display, wallpaper: T.wallpaper, desktop: T.desktop, lock: T.security, typing: T.typing,
-                      browser: T.browser, windows: T.windows, trackpad: T.trackpad, access: T.accessibility, help: T.help };
-      if (!secs.some(x => x.id === window.__pane)) window.__pane = secs[0].id;
+      const badges = {
+        general:   ['#7d7d82', '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 0 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/>', false],
+        access:    ['#0a84ff', '<circle cx="12" cy="6" r="1.8"/><path d="M6 10h12M12 10v5l-3 5M12 15l3 5"/>', false],
+        desktop:   ['#2c2c2e', '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 16h18"/>', true],
+        display:   ['#0a84ff', '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>', false],
+        wallpaper: ['#30b0c7', '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/>', false],
+        windows:   ['#af52de', '<rect x="3" y="5" width="14" height="11" rx="2"/><path d="M7 19h12a2 2 0 0 0 2-2V9"/>', false],
+        browser:   ['#007aff', '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/>', false],
+        lock:      ['#5e5ce6', '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', false],
+        typing:    ['#ff9f0a', '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h2M11 10h2M16 10h2M7 14h10"/>', false],
+        trackpad:  ['#30d158', '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 15h16M12 15v5"/>', false],
+      };
+      const names = { general: T.general, access: T.accessibility, desktop: T.desktopDock, display: T.display, wallpaper: T.wallpaper,
+                      windows: T.windows, browser: T.browser, lock: T.security, typing: T.typing, trackpad: T.trackpad };
+      const descs = { general: T.subGeneral, access: T.subAccess, desktop: T.subDesktop, display: T.subDisplay, wallpaper: T.subWallpaper,
+                      windows: T.subWindows, browser: T.subBrowser, lock: T.subLock, typing: T.subTyping, trackpad: T.subTrackpad };
+      if (!secs.some(x => x.id === window.__pane)) {
+        window.__pane = secs[0].id;
+        window.__hist = [window.__pane];
+        window.__histIdx = 0;
+      } else if (window.__hist.length === 0) {
+        window.__hist = [window.__pane];
+        window.__histIdx = 0;
+      }
       const cur = secs.find(x => x.id === window.__pane);
-      const side = secs.map(x => `<button class="nav ${x.id === cur.id ? 'on' : ''}" onclick="pane('${x.id}')">`
-        + `<span class="ic">${icons[x.id]}</span>${esc(names[x.id])}</button>`).join('');
-      document.getElementById('root').innerHTML = `<div class="split"><nav class="side"><h1>${esc(T.title)}</h1>${side}</nav>`
-        + `<main class="pane"><h1>${esc(names[cur.id])}</h1>${cur.html}</main></div>`;
+      const q = (window.__query || '').trim().toLowerCase();
+      const visibleSecs = q ? secs.filter(x => names[x.id].toLowerCase().includes(q)) : secs;
+      const group1 = new Set(['general', 'access', 'desktop', 'display', 'wallpaper']);
+      let addedSep = false;
+      const side = visibleSecs.map(x => {
+        let sep = '';
+        if (!addedSep && !group1.has(x.id)) {
+          addedSep = true;
+          if (visibleSecs.some(v => group1.has(v.id))) sep = '<div class="navsep"></div>';
+        }
+        const b = badges[x.id] || ['#636366', '', false];
+        return sep + `<button class="nav ${x.id === cur.id ? 'on' : ''}" onclick="pane('${x.id}')">`
+          + `<span class="ic${b[2] ? ' darkic' : ''}" style="background:${b[0]}"><svg viewBox="0 0 24 24">${b[1]}</svg></span>`
+          + `<span class="lbl">${esc(names[x.id])}</span></button>`;
+      }).join('');
+      const cb = badges[cur.id] || ['#7d7d82', '', false];
+      const canBack = window.__histIdx > 0;
+      const canFwd = window.__histIdx < window.__hist.length - 1;
+      const hadFocus = document.activeElement && document.activeElement.id === 'settings-search';
+      const selStart = hadFocus ? document.activeElement.selectionStart : null;
+      document.getElementById('root').innerHTML = `<div class="split"><nav class="side">`
+        + `<div class="searchwrap"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>`
+        + `<input id="settings-search" placeholder="${esc(T.search)}" value="${esc(window.__query)}" oninput="onSearch(this.value)"></div>`
+        + `<div class="identity"><div class="avatar">iD</div><div class="meta"><div class="idname">iDesk</div><div class="idsub">${esc(T.desktopMode)} · ${esc(s.version)}</div></div></div>`
+        + `${side}</nav>`
+        + `<div class="paneWrap"><div class="topbar">`
+        + `<button class="navbtn" ${canBack ? '' : 'disabled'} onclick="goHist(-1)"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>`
+        + `<button class="navbtn" ${canFwd ? '' : 'disabled'} onclick="goHist(1)"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>`
+        + `</div><main class="pane">`
+        + `<div class="hero"><span class="hic" style="background:linear-gradient(180deg, ${cb[0]}, #3a3a3f)"><svg viewBox="0 0 24 24">${cb[1]}</svg></span>`
+        + `<h1>${esc(names[cur.id])}</h1><p>${esc(descs[cur.id] || '')}</p></div>`
+        + `${cur.html}</main></div></div>`;
+      if (hadFocus) {
+        const inp = document.getElementById('settings-search');
+        if (inp) { inp.focus(); if (selStart !== null) inp.setSelectionRange(selStart, selStart); }
+      }
     }
-    function pane(id) { window.__pane = id; window.__shown = null; render(window.__state); }
+    function pane(id, record = true) {
+      if (id !== window.__pane && record) {
+        window.__hist = window.__hist.slice(0, window.__histIdx + 1);
+        window.__hist.push(id);
+        window.__histIdx = window.__hist.length - 1;
+      }
+      window.__pane = id; window.__shown = null; render(window.__state);
+    }
+    function goHist(delta) {
+      const next = window.__histIdx + delta;
+      if (next < 0 || next >= window.__hist.length) return;
+      window.__histIdx = next;
+      pane(window.__hist[next], false);
+    }
+    function onSearch(val) { window.__query = val; window.__shown = null; render(window.__state); }
     """#
 
     private static let historyScript = #"""

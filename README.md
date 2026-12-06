@@ -7,6 +7,10 @@ a taskbar, desktop websites and iOS apps in windows. The iPhone becomes the trac
 
 > **Experimental.** iDesk uses private UIKit APIs, is meant to be sideloaded, and a future iOS may break parts of it.
 
+| Desktop browser | Desktop settings |
+| --- | --- |
+| ![iDesk desktop with browser window and widgets](docs/screenshots/desktop-browser.jpg) | ![iDesk desktop settings window](docs/screenshots/desktop-settings.jpg) |
+
 ## Features
 
 - **Windows**: move, resize, snap layouts (halves, thirds, quarters), workspaces, Spotlight (⌘ + Space), ⌥ + Tab.
@@ -57,16 +61,19 @@ scripts/build-ipa.sh      # writes build/iDesk.ipa
 
 ## iOS apps from IPA files
 
-1. Tap **Apps** on the iPhone and add decrypted `.ipa` files.
-2. Tap **Install new apps into iDesk** and pick ESign: it signs iDesk again with the apps inside.
-3. Open iDesk again: the apps are in the app menu.
+1. **Import**: tap **Apps** on the iPhone and add decrypted `.ipa` files.
+2. **Export and sign**: tap **Install new apps into iDesk** and sign the exported IPA with ESign, Feather, or Scarlet.
+3. **Reinstall and reopen**: install the signed IPA over iDesk and reopen iDesk; the apps appear in the app menu.
 
 The **Apps** screens on the iPhone and desktop show the current step and each app's ready or waiting status.
 
-iOS only runs code inside an installed app, hence the reinstall. App Store apps can't be shown. Push notifications,
-iCloud and background tasks don't work. Apps running inside iDesk's process share its memory.
+iOS only runs code inside an installed app, hence the reinstall. App Store apps can't be shown. Push notifications, iCloud and background tasks don't work. Apps running inside iDesk's process share its memory.
 
-If an imported app says it is waiting, tap **Install new apps into iDesk**, sign the exported IPA with your signing app, install it over iDesk, then reopen iDesk. If on-device signing reports a different Team ID, import the certificate used to install iDesk. If IPA import fails, check that it is decrypted and contains `Payload/*.app`; the previous imported copy remains available after a failed replacement.
+| Symptom | What to do |
+| --- | --- |
+| App stays **Waiting** | Tap **Install new apps into iDesk**, sign the exported IPA, install over iDesk, then reopen. |
+| **Different Team ID** warning | Import the same signing certificate used to install iDesk into your signer, then re-sign. |
+| Import fails | Verify the `.ipa` is decrypted and contains `Payload/*.app`. A failed replacement keeps the previous copy intact. |
 
 **Known issues:** YouTube may say "No stream"; Facebook may ask for a captcha; some modded IPAs make iOS close iDesk.
 On iOS 18+, opening a second iOS app uses a separate process to keep guest apps from interfering with each other;

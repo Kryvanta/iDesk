@@ -40,7 +40,7 @@ final class TerminalSession: ObservableObject {
 
     init() {
         let font = UIFont.monospacedSystemFont(ofSize: 11, weight: .regular)
-        terminalView = TerminalView(frame: .zero, font: font)
+        terminalView = TerminalView(frame: CGRect(x: 0, y: 0, width: 720, height: 480), font: font)
         terminalView.isUserInteractionEnabled = false   // iDesk's shield owns all touches
         terminalView.nativeBackgroundColor = UIColor(white: 0.08, alpha: 1)
         terminalView.nativeForegroundColor = UIColor(white: 0.92, alpha: 1)
@@ -674,8 +674,13 @@ struct TerminalHost: UIViewRepresentable {
     }
 
     private func embed(_ v: TerminalView, in container: UIView) {
-        v.frame = container.bounds
+        if container.bounds.width > 0 && container.bounds.height > 0 {
+            v.frame = container.bounds
+        }
         v.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         container.addSubview(v)
+        if container.bounds.width > 0 && container.bounds.height > 0 {
+            v.layoutIfNeeded()
+        }
     }
 }
