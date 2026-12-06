@@ -54,7 +54,7 @@ jobs:
           2. Open it in a signing app (ESign, Feather, Scarlet, etc.), sign it and install it.
           3. Connect your iPhone to a monitor with a USB-C to HDMI/DisplayPort cable.
 
-          To run iOS apps inside iDesk, see [Running iOS apps from IPA files](https://github.com/${{ github.repository }}#running-ios-apps-from-ipa-files).
+          To run iOS apps inside iDesk, see [iOS apps from IPA files](https://github.com/${{ github.repository }}#ios-apps-from-ipa-files).
 
           ## Cài đặt
 
@@ -62,7 +62,7 @@ jobs:
           2. Mở bằng app ký (ESign, Feather, Scarlet...), ký rồi cài.
           3. Cắm iPhone vào màn hình bằng cáp USB-C sang HDMI/DisplayPort.
 
-          Chạy app iOS bên trong iDesk: xem [Chạy app iOS từ file IPA](https://github.com/${{ github.repository }}/blob/main/README.vi.md#chạy-app-ios-từ-file-ipa).
+          Chạy app iOS bên trong iDesk: xem [App iOS từ file IPA](https://github.com/${{ github.repository }}/blob/main/README.vi.md#app-ios-từ-file-ipa).
           EOF
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "build/iDesk-$VERSION.ipa" --clobber
