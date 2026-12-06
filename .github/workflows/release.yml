@@ -19,6 +19,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Work out the version
         id: version
@@ -47,12 +49,31 @@ jobs:
           TAG: ${{ steps.version.outputs.tag }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          cat > notes.md <<EOF
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            END_REF="$TAG"
+          else
+            END_REF="HEAD"
+          fi
+          PREV_TAG=$(git tag --merged "$END_REF" --sort=-v:refname | grep -E '^v[0-9]' | grep -Fxv "$TAG" | head -n 1 || true)
+          if [ -n "$PREV_TAG" ]; then
+            RANGE="$PREV_TAG..$END_REF"
+            COMPARE_URL="https://github.com/${{ github.repository }}/compare/$PREV_TAG...$TAG"
+          else
+            RANGE="$END_REF"
+            COMPARE_URL="https://github.com/${{ github.repository }}/commits/$TAG"
+          fi
+          CHANGES=$(git log --no-merges --reverse --format='- %s' "$RANGE" | grep -Ev '^- (build: bump |iDesk [0-9]+\.[0-9]+\.[0-9]+$)' || true)
+          if [ -z "$CHANGES" ]; then
+            CHANGES=$(git log --no-merges --reverse --format='- %s' "$RANGE")
+          fi
+          {
+            printf '%s\n' "## What's Changed" "" "$CHANGES" ""
+            cat <<EOF
           ## Install
 
           1. Download **iDesk-$VERSION.ipa** below. It is unsigned.
           2. Open it in a signing app (ESign, Feather, Scarlet, etc.), sign it and install it.
-          3. Connect your iPhone to a monitor with a USB-C to HDMI/DisplayPort cable.
+          3. Connect your iPhone to a monitor with a USB-C to HDMI/DisplayPort cable, or tap **Laptop** to open it in a browser over Wi-Fi.
 
           To run iOS apps inside iDesk, see [iOS apps from IPA files](https://github.com/${{ github.repository }}#ios-apps-from-ipa-files).
 
@@ -60,13 +81,16 @@ jobs:
 
           1. Tải **iDesk-$VERSION.ipa** bên dưới (chưa ký).
           2. Mở bằng app ký (ESign, Feather, Scarlet...), ký rồi cài.
-          3. Cắm iPhone vào màn hình bằng cáp USB-C sang HDMI/DisplayPort.
+          3. Cắm iPhone vào màn hình bằng cáp USB-C sang HDMI/DisplayPort, hoặc bấm **Laptop** để mở trong trình duyệt qua Wi-Fi.
 
           Chạy app iOS bên trong iDesk: xem [App iOS từ file IPA](https://github.com/${{ github.repository }}/blob/main/README.vi.md#app-ios-từ-file-ipa).
+
+          **Full Changelog**: $COMPARE_URL
           EOF
+          } > notes.md
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "build/iDesk-$VERSION.ipa" --clobber
           else
             gh release create "$TAG" "build/iDesk-$VERSION.ipa" --title "iDesk $VERSION" \
-              --notes-file notes.md --generate-notes --target "$GITHUB_SHA"
+              --notes-file notes.md --target "$GITHUB_SHA"
           fi
