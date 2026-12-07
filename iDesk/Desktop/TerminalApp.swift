@@ -202,18 +202,26 @@ final class TerminalSession: ObservableObject {
         }
     }
 
+    static func splitHostPort(_ raw: String, defaultPort: Int) -> (host: String, port: Int) {
+        var host = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        var port = defaultPort
+        if let colon = host.lastIndex(of: ":"), colon != host.startIndex,
+           let p = Int(host[host.index(after: colon)...]), (1...65535).contains(p) {
+            port = p
+            host = String(host[..<colon])
+        }
+        return (host, port)
+    }
+
     func keyEnter() {
         switch stage {
         case .pickMode:
             break
         case .askHost:
             if !draft.isEmpty { host = draft }
-            // "host:port" also names the port.
-            if let colon = host.lastIndex(of: ":"), colon != host.startIndex,
-               let p = Int(host[host.index(after: colon)...]) {
-                port = p
-                host = String(host[host.startIndex..<colon])
-            }
+            let parsed = Self.splitHostPort(host, defaultPort: port)
+            host = parsed.host
+            port = parsed.port
             UserDefaults.standard.set(host, forKey: Keys.host)
             feedText("\r\n")
             askUser()
@@ -451,6 +459,7 @@ final class TerminalSession: ObservableObject {
         stage = .connecting
         feedText("Connecting to \(user)@\(host):\(port)…\r\n")
         let host = self.host, user = self.user, pass = self.pass, port = self.port
+        self.pass = ""
         Task { [weak self] in
             guard let self else { return }
             do {

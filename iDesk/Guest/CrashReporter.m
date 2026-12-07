@@ -459,53 +459,56 @@ static void WriteHeartbeat(void) {
 @implementation CrashReporter
 
 + (void)install {
-    NSString *dir = NSSearchPathForDirectoriesInDomains(NSLibraryDirectory, NSUserDomainMask, YES).firstObject;
-    strlcpy(gReportPath, [dir stringByAppendingPathComponent:@"iDeskLastCrash.txt"].fileSystemRepresentation, sizeof gReportPath);
-    strlcpy(gHeartbeatPath, [dir stringByAppendingPathComponent:@"iDeskRunning.txt"].fileSystemRepresentation, sizeof gHeartbeatPath);
-    ReadBuildID();
-    _dyld_register_func_for_add_image(RecordImage);   // every loaded image now, then each new one
-    pthread_t main = pthread_self();                   // install runs on the main thread (didFinishLaunching)
-    gMainThread = pthread_mach_thread_np(main);
-    gMainStackTop = (uintptr_t)pthread_get_stackaddr_np(main);
-    gMainStackBottom = gMainStackTop - pthread_get_stacksize_np(main);
-    atomic_store(&gMainLastSeen, mach_absolute_time());
-    CaptureOutput();
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        NSString *dir = NSSearchPathForDirectoriesInDomains(NSLibraryDirectory, NSUserDomainMask, YES).firstObject;
+        strlcpy(gReportPath, [dir stringByAppendingPathComponent:@"iDeskLastCrash.txt"].fileSystemRepresentation, sizeof gReportPath);
+        strlcpy(gHeartbeatPath, [dir stringByAppendingPathComponent:@"iDeskRunning.txt"].fileSystemRepresentation, sizeof gHeartbeatPath);
+        ReadBuildID();
+        _dyld_register_func_for_add_image(RecordImage);   // every loaded image now, then each new one
+        pthread_t main = pthread_self();                   // install runs on the main thread (didFinishLaunching)
+        gMainThread = pthread_mach_thread_np(main);
+        gMainStackTop = (uintptr_t)pthread_get_stackaddr_np(main);
+        gMainStackBottom = gMainStackTop - pthread_get_stacksize_np(main);
+        atomic_store(&gMainLastSeen, mach_absolute_time());
+        CaptureOutput();
 
-    // Separate stack: stack-overflow crashes can still be recorded.
-    static char altStack[64 * 1024];
-    stack_t ss = { .ss_sp = altStack, .ss_size = sizeof altStack, .ss_flags = 0 };
-    sigaltstack(&ss, NULL);
-    Reassert();
-    InstallMachHandler();
-
-    // Every second re-claim the handlers (a guest may override them at launch), every 2 seconds write the heartbeat.
-    static dispatch_source_t timer;
-    timer = dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER, 0, 0, dispatch_get_global_queue(QOS_CLASS_UTILITY, 0));
-    dispatch_source_set_timer(timer, dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC), NSEC_PER_SEC, NSEC_PER_SEC / 4);
-    static int tick = 0;
-    dispatch_source_set_event_handler(timer, ^{
+        // Separate stack: stack-overflow crashes can still be recorded.
+        static char altStack[64 * 1024];
+        stack_t ss = { .ss_sp = altStack, .ss_size = sizeof altStack, .ss_flags = 0 };
+        sigaltstack(&ss, NULL);
         Reassert();
-        ClaimExceptionPort();
-        PingMainThread();
-        if (++tick % 2 == 0) WriteHeartbeat();
-    });
-    dispatch_resume(timer);
+        InstallMachHandler();
 
-    NSNotificationCenter *nc = NSNotificationCenter.defaultCenter;
-    [nc addObserverForName:UIApplicationDidEnterBackgroundNotification object:nil queue:nil usingBlock:^(NSNotification *n) {
-        gInForeground = 0; WriteHeartbeat();
-    }];
-    [nc addObserverForName:UIApplicationWillEnterForegroundNotification object:nil queue:nil usingBlock:^(NSNotification *n) {
-        gInForeground = 1; WriteHeartbeat();
-    }];
-    [nc addObserverForName:UIApplicationDidReceiveMemoryWarningNotification object:nil queue:nil usingBlock:^(NSNotification *n) {
-        // iDesk's own warning to a closed app (GuestRuntime) is not iOS running out of memory.
-        if (n.userInfo[@"iDeskReleaseMemory"]) return;
-        gMemoryWarnings++; WriteHeartbeat();
-    }];
-    [nc addObserverForName:UIApplicationWillTerminateNotification object:nil queue:nil usingBlock:^(NSNotification *n) {
-        unlink(gHeartbeatPath);
-    }];
+        // Every second re-claim the handlers (a guest may override them at launch), every 2 seconds write the heartbeat.
+        static dispatch_source_t timer;
+        timer = dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER, 0, 0, dispatch_get_global_queue(QOS_CLASS_UTILITY, 0));
+        dispatch_source_set_timer(timer, dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC), NSEC_PER_SEC, NSEC_PER_SEC / 4);
+        __block int tick = 0;
+        dispatch_source_set_event_handler(timer, ^{
+            Reassert();
+            ClaimExceptionPort();
+            PingMainThread();
+            if (++tick % 2 == 0) WriteHeartbeat();
+        });
+        dispatch_resume(timer);
+
+        NSNotificationCenter *nc = NSNotificationCenter.defaultCenter;
+        [nc addObserverForName:UIApplicationDidEnterBackgroundNotification object:nil queue:nil usingBlock:^(NSNotification *n) {
+            gInForeground = 0; WriteHeartbeat();
+        }];
+        [nc addObserverForName:UIApplicationWillEnterForegroundNotification object:nil queue:nil usingBlock:^(NSNotification *n) {
+            gInForeground = 1; WriteHeartbeat();
+        }];
+        [nc addObserverForName:UIApplicationDidReceiveMemoryWarningNotification object:nil queue:nil usingBlock:^(NSNotification *n) {
+            // iDesk's own warning to a closed app (GuestRuntime) is not iOS running out of memory.
+            if (n.userInfo[@"iDeskReleaseMemory"]) return;
+            gMemoryWarnings++; WriteHeartbeat();
+        }];
+        [nc addObserverForName:UIApplicationWillTerminateNotification object:nil queue:nil usingBlock:^(NSNotification *n) {
+            unlink(gHeartbeatPath);
+        }];
+    });
 }
 
 + (void)setGuestName:(NSString *)name {

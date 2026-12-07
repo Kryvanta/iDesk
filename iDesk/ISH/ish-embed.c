@@ -12,6 +12,7 @@ int idesk_shell_rows = 24;
 
 #include <errno.h>
 #include <pthread.h>
+#include <stdatomic.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -31,15 +32,15 @@ int idesk_shell_rows = 24;
 
 // MARK: - Console driver: guest output goes to the app's callback
 
-static idesk_shell_output_cb output_cb;
-static struct tty *console_tty;
+static _Atomic(idesk_shell_output_cb) output_cb;
+static _Atomic(struct tty *) console_tty;
 
 void idesk_shell_set_output_callback(idesk_shell_output_cb cb) {
-    output_cb = cb;
+    atomic_store(&output_cb, cb);
 }
 
 static int idesk_tty_open(struct tty *tty) {
-    console_tty = tty;
+    atomic_store(&console_tty, tty);
     lock(&tty->lock);
     tty->winsize.col = idesk_shell_cols;
     tty->winsize.row = idesk_shell_rows;
@@ -50,8 +51,9 @@ static int idesk_tty_open(struct tty *tty) {
 static int idesk_tty_write(struct tty *tty, const void *buf, size_t len, bool blocking) {
     (void) tty;
     (void) blocking;
-    if (output_cb != NULL && len > 0)
-        output_cb(buf, (int) len);
+    idesk_shell_output_cb cb = atomic_load(&output_cb);
+    if (cb != NULL && len > 0)
+        cb(buf, (int) len);
     return (int) len;
 }
 
@@ -64,7 +66,7 @@ DEFINE_TTY_DRIVER(idesk_tty_driver, &idesk_tty_ops, TTY_CONSOLE_MAJOR, 64);
 // MARK: - App -> guest
 
 void idesk_shell_input(const char *bytes, int len) {
-    struct tty *tty = console_tty;
+    struct tty *tty = atomic_load(&console_tty);
     if (tty == NULL || len <= 0)
         return;
     tty_input(tty, bytes, len, false);
@@ -73,7 +75,7 @@ void idesk_shell_input(const char *bytes, int len) {
 void idesk_shell_resize(int cols, int rows) {
     idesk_shell_cols = cols;
     idesk_shell_rows = rows;
-    struct tty *tty = console_tty;
+    struct tty *tty = atomic_load(&console_tty);
     if (tty == NULL)
         return;
     lock(&tty->lock);

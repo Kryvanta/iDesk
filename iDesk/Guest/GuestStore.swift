@@ -185,10 +185,17 @@ final class GuestStore: ObservableObject {
     /// at once and could end it, leaving the work half done).
     private static func whileRunning<T>(_ name: String, _ work: () throws -> T) rethrows -> T {
         var task = UIBackgroundTaskIdentifier.invalid
-        DispatchQueue.main.sync {
-            task = UIApplication.shared.beginBackgroundTask(withName: name) { UIApplication.shared.endBackgroundTask(task) }
+        let endTask: () -> Void = {
+            guard task != .invalid else { return }
+            let id = task
+            task = .invalid
+            UIApplication.shared.endBackgroundTask(id)
         }
-        defer { DispatchQueue.main.async { UIApplication.shared.endBackgroundTask(task) } }
+        let beginTask: () -> Void = {
+            task = UIApplication.shared.beginBackgroundTask(withName: name, expirationHandler: endTask)
+        }
+        if Thread.isMainThread { beginTask() } else { DispatchQueue.main.sync(execute: beginTask) }
+        defer { DispatchQueue.main.async(execute: endTask) }
         return try work()
     }
 

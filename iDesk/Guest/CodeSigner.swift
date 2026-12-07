@@ -160,6 +160,14 @@ enum CodeSigner {
 
     // MARK: CMS (PKCS#7 SignedData, detached content)
 
+    private static let signingTimeFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "yyMMddHHmmss'Z'"
+        f.timeZone = TimeZone(identifier: "UTC")
+        f.locale = Locale(identifier: "en_US_POSIX")
+        return f
+    }()
+
     private static func makeCMS(directory: Data, identity: Identity) throws -> Data {
         let digest = Data(SHA256.hash(data: directory))
         let sha256 = DER.sequence(DER.oid([2, 16, 840, 1, 101, 3, 4, 2, 1]) + DER.null)
@@ -168,15 +176,11 @@ enum CodeSigner {
         // Apple-specific attributes: the cdhash list (plist and ASN.1 forms).
         let plist = try PropertyListSerialization.data(fromPropertyList: ["cdhashes": [digest.prefix(20)]],
                                                        format: .xml, options: 0)
-        let time = DateFormatter()
-        time.dateFormat = "yyMMddHHmmss'Z'"
-        time.timeZone = TimeZone(identifier: "UTC")
-        time.locale = Locale(identifier: "en_US_POSIX")
 
         func attribute(_ oid: [UInt], _ value: Data) -> Data { DER.sequence(DER.oid(oid) + DER.set(value)) }
         let attributes = [
             attribute([1, 2, 840, 113549, 1, 9, 3], DER.oid([1, 2, 840, 113549, 1, 7, 1])),
-            attribute([1, 2, 840, 113549, 1, 9, 5], DER.tlv(0x17, Data(time.string(from: Date()).utf8))),
+            attribute([1, 2, 840, 113549, 1, 9, 5], DER.tlv(0x17, Data(signingTimeFormatter.string(from: Date()).utf8))),
             attribute([1, 2, 840, 113549, 1, 9, 4], DER.octets(digest)),
             attribute([1, 2, 840, 113635, 100, 9, 1], DER.octets(plist)),
             attribute([1, 2, 840, 113635, 100, 9, 2],

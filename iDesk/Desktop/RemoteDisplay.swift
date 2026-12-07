@@ -96,7 +96,8 @@ final class RemoteDisplay: ObservableObject {
         ClipboardHistory.shared.onLocalCopy = { [weak self] text in
             self?.broadcast(["t": "clip", "text": text])
         }
-        let link = CADisplayLink(target: Tick(self), selector: #selector(Tick.fire))
+        let link = CADisplayLink(target: DisplayLinkProxy { [weak self] _ in self?.frame() },
+                               selector: #selector(DisplayLinkProxy.fire(_:)))
         link.preferredFrameRateRange = CAFrameRateRange(minimum: 15, maximum: 60, preferred: 30)
         link.add(to: .main, forMode: .common)
         self.link = link
@@ -511,12 +512,6 @@ final class RemoteDisplay: ObservableObject {
     }
 
     // MARK: Frames
-
-    private final class Tick: NSObject {
-        weak var owner: RemoteDisplay?
-        init(_ owner: RemoteDisplay) { self.owner = owner }
-        @objc func fire() { owner?.frame() }
-    }
 
     private var encoding = false
 
@@ -1291,7 +1286,9 @@ final class RemoteDisplay: ObservableObject {
       };
       ws.onmessage = e => {
         if (typeof e.data === 'string') {
-          const m = JSON.parse(e.data);
+          let m;
+          try { m = JSON.parse(e.data); } catch (_) { return; }
+          if (!m) return;
           if (m.t === 'cursor') { c.style.cursor = m.s; v.style.cursor = m.s; }
           if (m.t === 'clip' && typeof m.text === 'string') {
             clipText.value = m.text;

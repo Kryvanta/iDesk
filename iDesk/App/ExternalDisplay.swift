@@ -32,14 +32,18 @@ enum ExternalDisplay {
     static var resolution: CGSize? {
         get {
             guard let s = UserDefaults.standard.string(forKey: modeKey) else { return nil }
-            let parts = s.split(separator: "x").compactMap { Double($0) }
-            return parts.count == 2 ? CGSize(width: parts[0], height: parts[1]) : nil
+            return parseResolution(s)
         }
         set {
             if let newValue { UserDefaults.standard.set(name(of: newValue), forKey: modeKey) }
             else { UserDefaults.standard.removeObject(forKey: modeKey) }
             apply()
         }
+    }
+
+    static func parseResolution(_ raw: String) -> CGSize? {
+        let parts = raw.split(separator: "x").compactMap { Double($0) }
+        return parts.count == 2 ? CGSize(width: parts[0], height: parts[1]) : nil
     }
 
     /// Off unless chosen: scaling the picture in for a TV's hidden edges blurs every text on a monitor (which shows
@@ -69,5 +73,18 @@ enum ExternalDisplay {
         let wanted = resolution.flatMap { size in screen.availableModes.first { $0.size == size } } ?? automaticMode(of: screen)
         if let wanted, screen.currentMode != wanted { screen.currentMode = wanted }
         screen.overscanCompensation = fitsOverscan ? .scale : .none
+    }
+}
+
+/// Breaks the CADisplayLink -> target retain cycle via an intermediate closure target.
+final class DisplayLinkProxy: NSObject {
+    private let handler: (CADisplayLink) -> Void
+
+    init(_ handler: @escaping (CADisplayLink) -> Void) {
+        self.handler = handler
+    }
+
+    @objc func fire(_ link: CADisplayLink) {
+        handler(link)
     }
 }

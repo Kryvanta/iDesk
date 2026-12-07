@@ -81,7 +81,9 @@ final class ZipWriter {
             defer { try? reader.close() }
             var c = crc32(0, nil, 0)
             FileManager.default.createFile(atPath: scratch.path, contents: nil)
-            let encoder = try DeflateStream(output: try FileHandle(forWritingTo: scratch), chunk: chunk)
+            let outHandle = try FileHandle(forWritingTo: scratch)
+            defer { try? outHandle.close() }
+            let encoder = try DeflateStream(output: outHandle, chunk: chunk)
             while let data = try reader.read(upToCount: chunk), !data.isEmpty {
                 c = data.withUnsafeBytes { crc32(c, $0.bindMemory(to: Bytef.self).baseAddress, uInt($0.count)) }
                 size += UInt64(data.count)
@@ -226,7 +228,6 @@ private final class DeflateStream {
     func finish() throws -> UInt64 {
         stream.pointee.src_size = 0
         try pump(finalize: true)
-        try output.close()
         return written
     }
 

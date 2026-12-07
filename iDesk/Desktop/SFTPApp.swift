@@ -14,11 +14,11 @@ final class SFTPManager: @unchecked Sendable {
         let path: String
         let size: UInt64
         let isDir: Bool
-        let modified: String
     }
 
     private var ssh: SSHClient?
     private var sftp: SFTPClient?
+    private var connectTask: Task<Void, Never>?
     private(set) var connectedLabel: String?
     private(set) var currentPath: String = "."
     private(set) var entries: [Entry] = []
@@ -40,16 +40,13 @@ final class SFTPManager: @unchecked Sendable {
         case "connect":
             guard let data = value.data(using: .utf8),
                   let obj = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return }
-            let rawHost = (obj["host"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            let rawHost = (obj["host"] as? String ?? "")
             let user = (obj["user"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             let password = obj["password"] as? String ?? ""
-            var port = Int((obj["port"] as? String ?? "").trimmingCharacters(in: .whitespaces)) ?? (obj["port"] as? Int ?? 22)
-            var host = rawHost
-            if let colon = host.lastIndex(of: ":"), colon != host.startIndex,
-               let parsedPort = Int(host[host.index(after: colon)...]), (1...65535).contains(parsedPort) {
-                port = parsedPort
-                host = String(host[..<colon])
-            }
+            let fallbackPort = Int((obj["port"] as? String ?? "").trimmingCharacters(in: .whitespaces)) ?? (obj["port"] as? Int ?? 22)
+            let parsed = TerminalSession.splitHostPort(rawHost, defaultPort: fallbackPort)
+            let host = parsed.host
+            let port = parsed.port
             guard !host.isEmpty, !user.isEmpty else {
                 errorMessage = String(localized: "Enter host and username.")
                 DesktopPages.refresh()
@@ -109,7 +106,7 @@ final class SFTPManager: @unchecked Sendable {
         busyMessage = String(localized: "Connecting to \(user)@\(host)...")
         DesktopPages.refresh()
 
-        Task { [weak self] in
+        connectTask = Task { [weak self] in
             guard let self else { return }
             do {
                 let settings = SSHClientSettings(
@@ -148,6 +145,8 @@ final class SFTPManager: @unchecked Sendable {
     }
 
     func disconnect(silent: Bool = false) {
+        connectTask?.cancel()
+        connectTask = nil
         let oldSFTP = sftp
         let oldSSH = ssh
         sftp = nil
@@ -170,7 +169,7 @@ final class SFTPManager: @unchecked Sendable {
         busyMessage = String(localized: "Loading folder...")
         DesktopPages.refresh()
 
-        Task { [weak self] in
+        connectTask = Task { [weak self] in
             guard let self else { return }
             do {
                 let resolved = try await sftp.getRealPath(atPath: path)
@@ -199,7 +198,7 @@ final class SFTPManager: @unchecked Sendable {
         busyMessage = String(localized: "Downloading \(clean)...")
         DesktopPages.refresh()
 
-        Task { [weak self] in
+        connectTask = Task { [weak self] in
             guard let self else { return }
             do {
                 let fm = FileManager.default
@@ -251,7 +250,7 @@ final class SFTPManager: @unchecked Sendable {
         DesktopPages.refresh()
 
         let pathNow = currentPath
-        Task { [weak self] in
+        connectTask = Task { [weak self] in
             guard let self else { return }
             do {
                 try await sftp.withFile(filePath: remoteDest, flags: [.write, .create, .truncate]) { file in
@@ -289,7 +288,7 @@ final class SFTPManager: @unchecked Sendable {
         busyMessage = String(localized: "Creating folder...")
         DesktopPages.refresh()
 
-        Task { [weak self] in
+        connectTask = Task { [weak self] in
             guard let self else { return }
             do {
                 try await sftp.createDirectory(atPath: remoteDest)
@@ -316,7 +315,7 @@ final class SFTPManager: @unchecked Sendable {
         busyMessage = String(localized: "Removing item...")
         DesktopPages.refresh()
 
-        Task { [weak self] in
+        connectTask = Task { [weak self] in
             guard let self else { return }
             do {
                 if isDir {
@@ -344,9 +343,6 @@ final class SFTPManager: @unchecked Sendable {
 
     private nonisolated static func fetchDirectory(_ sftp: SFTPClient, at path: String) async throws -> [Entry] {
         let names = try await sftp.listDirectory(atPath: path)
-        let fmt = DateFormatter()
-        fmt.dateStyle = .short
-        fmt.timeStyle = .short
         var items: [Entry] = []
         for batch in names {
             for comp in batch.components {
@@ -354,13 +350,11 @@ final class SFTPManager: @unchecked Sendable {
                 if name == "." || name == ".." { continue }
                 let mode = comp.attributes.permissions ?? 0
                 let isDir = ((mode & 0o170000) == 0o040000) || comp.longname.hasPrefix("d")
-                let mod = comp.attributes.accessModificationTime.map { fmt.string(from: $0.modificationTime) } ?? ""
                 items.append(Entry(
                     name: name,
                     path: joinPath(path, child: name),
                     size: comp.attributes.size ?? 0,
-                    isDir: isDir,
-                    modified: mod
+                    isDir: isDir
                 ))
             }
         }
@@ -389,7 +383,7 @@ final class SFTPManager: @unchecked Sendable {
             ["host": $0.host, "port": $0.port, "user": $0.user, "label": $0.label]
         }
         let remoteList: [[String: Any]] = entries.map {
-            ["name": $0.name, "path": $0.path, "size": $0.size, "isDir": $0.isDir, "modified": $0.modified]
+            ["name": $0.name, "path": $0.path, "size": $0.size, "isDir": $0.isDir]
         }
         let localList: [[String: Any]] = FileStore.items(in: "")
             .filter { !$0.isFolder }

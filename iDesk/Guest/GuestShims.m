@@ -45,7 +45,7 @@
 // C functions are redirected by rewriting the guest images' symbol pointers (the technique of fishhook) as each
 // image is added, before its initializers run. iDesk's own calls and the system libraries are not touched.
 
-NSString *const GuestShimsMainReached = @"iDeskGuestMainReached";
+static NSString *const GuestShimsMainReached = @"iDeskGuestMainReached";
 
 // MARK: - Apps and their images
 
@@ -68,8 +68,8 @@ NSString *const GuestShimsMainReached = @"iDeskGuestMainReached";
 
 static NSMutableArray<GuestShimsApp *> *gApps;     // index = app id; only ever appended to
 static _Atomic int gAppCount;
-static int gLoadingApp = -1;
-static int gActiveApp = -1;
+static _Atomic int gLoadingApp = -1;
+static _Atomic int gActiveApp = -1;
 static NSBundle *gHostBundle;                      // iDesk's real main bundle
 
 typedef struct {
@@ -82,7 +82,10 @@ static GuestImage gImages[2048];
 static _Atomic uint32_t gImageCount;
 
 static GuestShimsApp *AppAt(int app) {
-    return (app >= 0 && app < atomic_load(&gAppCount)) ? gApps[app] : nil;
+    if (app < 0 || app >= atomic_load(&gAppCount)) return nil;
+    @synchronized (gApps) {
+        return app < (int)gApps.count ? gApps[app] : nil;
+    }
 }
 
 /// Called for every stack frame of every class lookup, NSBundle.mainBundle call, etc., so it must be quick: one range
@@ -104,7 +107,10 @@ static const GuestImage *ImageOf(uintptr_t address) {
     return NULL;
 }
 
-static int CurrentApp(void) { return gLoadingApp >= 0 ? gLoadingApp : gActiveApp; }
+static int CurrentApp(void) {
+    int loading = atomic_load(&gLoadingApp);
+    return loading >= 0 ? loading : atomic_load(&gActiveApp);
+}
 
 /// Walks the frame-pointer chain of the current thread; `first` is the immediate caller's return address.
 static int AppFromStack(uintptr_t first) {
@@ -580,8 +586,9 @@ static DlopenFrom gDlopenFrom;     // dyld's dlopen on behalf of a caller (its @
 
 static void *ShimDlopen(const char *path, int mode) {
     void *returnAddress = __builtin_return_address(0);
-    int app = gLoadingApp >= 0 ? gLoadingApp : AppFromStack((uintptr_t)returnAddress);
-    if (app < 0) app = gActiveApp;
+    int app = atomic_load(&gLoadingApp);
+    if (app < 0) app = AppFromStack((uintptr_t)returnAddress);
+    if (app < 0) app = atomic_load(&gActiveApp);
     NSString *moved = path && path[0] == '/' ? MovedFrameworkPath([NSString stringWithUTF8String:path] ?: @"") : nil;
     if (moved) path = moved.fileSystemRepresentation;
     NSString *other = OtherAppsLibrary(path, app);
@@ -775,9 +782,9 @@ static void ImageAdded(const struct mach_header *header, intptr_t slide) {
     if (!dladdr(header, &info) || !info.dli_fname) return;
     if (strstr(info.dli_fname, "/iDesk.debug.dylib")) return;
     // A library opened later (not while an app loads) belongs to the app whose code opened it.
-    int owner = gLoadingApp;
+    int owner = atomic_load(&gLoadingApp);
     if (owner < 0) owner = AppFromStack(0);
-    if (owner < 0) owner = gActiveApp;
+    if (owner < 0) owner = atomic_load(&gActiveApp);
     GuestShimsApp *app = AppAt(owner);
     uint32_t index = atomic_load(&gImageCount);
     if (app && index < sizeof(gImages) / sizeof(gImages[0])) {
@@ -848,7 +855,10 @@ NSBundle *GuestShimsHostBundle(void) {
 
 static BOOL IsGuestBundle(NSBundle *bundle) {
     int count = atomic_load(&gAppCount);
-    for (int i = 0; i < count; i++) if (gApps[i].bundle == bundle) return YES;
+    @synchronized (gApps) {
+        int safeCount = MIN(count, (int)gApps.count);
+        for (int i = 0; i < safeCount; i++) if (gApps[i].bundle == bundle) return YES;
+    }
     return NO;
 }
 
@@ -1013,8 +1023,8 @@ static BOOL ShimSubmitTask(id self, SEL _cmd, id request, NSError **error) {
 
 void GuestShimsSetWindow(int app, UIWindow *window) { AppAt(app).window = window; }
 void GuestShimsSetAppDelegate(int app, id delegate) { AppAt(app).delegate = delegate; }
-void GuestShimsSetActiveApp(int app) { if (AppAt(app)) gActiveApp = app; }
-void GuestShimsEndLoading(void) { gLoadingApp = -1; }
+void GuestShimsSetActiveApp(int app) { if (AppAt(app)) atomic_store(&gActiveApp, app); }
+void GuestShimsEndLoading(void) { atomic_store(&gLoadingApp, -1); }
 
 int GuestShimsBeginApp(NSBundle *bundle) {
     static dispatch_once_t once;
@@ -1072,11 +1082,14 @@ int GuestShimsBeginApp(NSBundle *bundle) {
                         bundle.executablePath.lastPathComponent];
     app.executableSuffix = strdup(suffix.fileSystemRepresentation);
     app.ownLibraries = OwnLibraries(bundle);
-    [gApps addObject:app];
-    int index = (int)gApps.count - 1;
-    atomic_store(&gAppCount, index + 1);
-    gLoadingApp = index;
-    gActiveApp = index;
+    int index;
+    @synchronized (gApps) {
+        [gApps addObject:app];
+        index = (int)gApps.count - 1;
+        atomic_store(&gAppCount, index + 1);
+    }
+    atomic_store(&gLoadingApp, index);
+    atomic_store(&gActiveApp, index);
     return index;
 }
 

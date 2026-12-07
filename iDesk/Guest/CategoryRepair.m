@@ -4,6 +4,7 @@
 #import <mach-o/dyld.h>
 #import <mach-o/getsect.h>
 #import <dlfcn.h>
+#import <pthread.h>
 
 // `@dynamic` properties declared in a category on CALayer (or CAAnimation) have no code: Core Animation generates their
 // accessors from the class's property list. But it reads that list only once, when the class is first used -
@@ -24,6 +25,7 @@ static uint32_t gFirstImage;
 static BOOL gWatching;
 static unsigned gAdded, gUnsupported;
 static NSMutableString *gDetails;
+static pthread_mutex_t gRepairLock = PTHREAD_MUTEX_INITIALIZER;
 
 static void Detail(NSString *line) {
     if (!gDetails) gDetails = [NSMutableString new];
@@ -152,25 +154,32 @@ static void WriteLog(void) {
 
 /// Guest libraries loaded later (dlopen at runtime) need the repair too.
 static void ImageAdded(const struct mach_header *header, intptr_t slide) {
-    if (!gWatching || !header || header->magic != MH_MAGIC_64) return;
-    unsigned before = gAdded + gUnsupported;
-    RepairImage((const struct mach_header_64 *)header);
-    if (gAdded + gUnsupported != before) WriteLog();
+    if (!header || header->magic != MH_MAGIC_64) return;
+    pthread_mutex_lock(&gRepairLock);
+    if (gWatching) {
+        unsigned before = gAdded + gUnsupported;
+        RepairImage((const struct mach_header_64 *)header);
+        if (gAdded + gUnsupported != before) WriteLog();
+    }
+    pthread_mutex_unlock(&gRepairLock);
 }
 
 unsigned GuestRepairCategories(uint32_t firstImage) {
+    pthread_mutex_lock(&gRepairLock);
     gFirstImage = firstImage;
     for (uint32_t i = firstImage; i < _dyld_image_count(); i++) {
         const struct mach_header *header = _dyld_get_image_header(i);
         if (header && header->magic == MH_MAGIC_64) RepairImage((const struct mach_header_64 *)header);
     }
     WriteLog();
+    gWatching = YES;
+    unsigned added = gAdded;
+    pthread_mutex_unlock(&gRepairLock);
 
     static dispatch_once_t once;
     dispatch_once(&once, ^{
-        // The callback runs right away for every loaded image: gWatching is still NO, so they are skipped.
+        // The callback runs right away for every loaded image until the initial scan sets gWatching = YES.
         _dyld_register_func_for_add_image(ImageAdded);
     });
-    gWatching = YES;
-    return gAdded;
+    return added;
 }

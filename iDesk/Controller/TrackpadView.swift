@@ -174,7 +174,10 @@ final class TrackpadView: UIView {
             portal.autoresizingMask = [.flexibleWidth, .flexibleHeight]
             container.addSubview(portal)
         } else {
-            let link = CADisplayLink(target: MirrorTick(self), selector: #selector(MirrorTick.tick))
+            let link = CADisplayLink(target: DisplayLinkProxy { [weak self] link in
+                guard let self else { link.invalidate(); return }
+                self.updateSnapshot()
+            }, selector: #selector(DisplayLinkProxy.fire(_:)))
             link.preferredFrameRateRange = CAFrameRateRange(minimum: 8, maximum: 15, preferred: 12)
             link.add(to: .main, forMode: .common)
             snapshotLink = link
@@ -395,7 +398,10 @@ final class TrackpadView: UIView {
         guard speed > 180, CACurrentMediaTime() - lastScrollTime < 0.08 else { scrollVelocity = .zero; return }
         stopMomentum()
         momentumLast = CACurrentMediaTime()
-        let link = CADisplayLink(target: MomentumTick(self), selector: #selector(MomentumTick.tick(_:)))
+        let link = CADisplayLink(target: DisplayLinkProxy { [weak self] link in
+            guard let self else { link.invalidate(); return }
+            self.momentumTick(link)
+        }, selector: #selector(DisplayLinkProxy.fire(_:)))
         link.add(to: .main, forMode: .common)
         momentum = link
     }
@@ -594,23 +600,4 @@ struct TrackpadSurface: UIViewRepresentable {
     var mirrorMode = false
     func makeUIView(context: Context) -> TrackpadView { TrackpadView() }
     func updateUIView(_ uiView: TrackpadView, context: Context) { uiView.mirrorMode = mirrorMode }
-}
-
-/// Calls the trackpad on each display frame without the display link keeping it alive.
-private final class MirrorTick: NSObject {
-    weak var view: TrackpadView?
-    init(_ view: TrackpadView) { self.view = view }
-    @objc func tick(_ link: CADisplayLink) {
-        guard let view else { link.invalidate(); return }
-        view.updateSnapshot()
-    }
-}
-
-private final class MomentumTick: NSObject {
-    weak var view: TrackpadView?
-    init(_ view: TrackpadView) { self.view = view }
-    @objc func tick(_ link: CADisplayLink) {
-        guard let view else { link.invalidate(); return }
-        view.momentumTick(link)
-    }
 }

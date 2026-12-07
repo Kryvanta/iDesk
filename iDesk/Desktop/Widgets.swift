@@ -200,7 +200,7 @@ final class WidgetStore: NSObject, ObservableObject, CLLocationManagerDelegate {
             switch EKEventStore.authorizationStatus(for: .event) {
             case .notDetermined:
                 store.requestFullAccessToEvents { [weak self] _, _ in DispatchQueue.main.async { self?.loadCalendar() } }
-            case .fullAccess, .authorized:
+            case .fullAccess:
                 let now = Date(), end = Calendar.current.date(byAdding: .day, value: 7, to: now)!
                 let found = store.events(matching: store.predicateForEvents(withStart: now, end: end, calendars: nil))
                     .sorted { $0.startDate < $1.startDate }.prefix(4)
@@ -214,7 +214,7 @@ final class WidgetStore: NSObject, ObservableObject, CLLocationManagerDelegate {
             switch EKEventStore.authorizationStatus(for: .reminder) {
             case .notDetermined:
                 store.requestFullAccessToReminders { [weak self] _, _ in DispatchQueue.main.async { self?.loadCalendar() } }
-            case .fullAccess, .authorized:
+            case .fullAccess:
                 store.fetchReminders(matching: store.predicateForIncompleteReminders(withDueDateStarting: nil, ending: nil, calendars: nil)) { list in
                     let titles = (list ?? []).sorted { ($0.dueDateComponents?.date ?? .distantFuture) < ($1.dueDateComponents?.date ?? .distantFuture) }
                         .prefix(5).compactMap(\.title)

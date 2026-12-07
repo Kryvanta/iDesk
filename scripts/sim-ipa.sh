@@ -9,7 +9,10 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 cd "$WORK"
 unzip -q "$IPA"
-APP=$(ls -d Payload/*.app)
+shopt -s nullglob
+APPS=(Payload/*.app)
+[ "${#APPS[@]}" -gt 0 ] || { echo "No .app found in $IPA" >&2; exit 1; }
+APP="${APPS[0]}"
 rm -rf "$APP/PlugIns" "$APP/Extensions" "$APP/Watch" "$APP/AppClips" "$APP/_CodeSignature"
 find "$APP" -type f | while IFS= read -r f; do
   if file "$f" | grep -q "Mach-O"; then

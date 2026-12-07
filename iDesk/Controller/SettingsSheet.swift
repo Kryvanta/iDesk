@@ -100,8 +100,7 @@ struct SettingsSheet: View {
                 }
                 .onChange(of: displayMode) { _, tag in
                     guard tag != "auto" else { ExternalDisplay.resolution = nil; return }
-                    let parts = tag.split(separator: "x").compactMap { Double($0) }
-                    if parts.count == 2 { ExternalDisplay.resolution = CGSize(width: parts[0], height: parts[1]) }
+                    if let size = ExternalDisplay.parseResolution(tag) { ExternalDisplay.resolution = size }
                 }
                 .onChange(of: fitsOverscan) { _, v in ExternalDisplay.fitsOverscan = v }
 

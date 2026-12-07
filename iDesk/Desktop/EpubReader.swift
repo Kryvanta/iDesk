@@ -5,20 +5,10 @@ import Foundation
 /// to that folder), a chapter list and font-size buttons.
 enum EpubReader {
 
-    static func url(for path: String) -> URL {
-        var c = URLComponents()
-        c.scheme = "idesk"
-        c.host = DesktopPage.reader.rawValue
-        c.path = "/" + path
-        return c.url ?? DesktopPage.reader.url
-    }
+    static func url(for path: String) -> URL { DesktopPage.reader.url(forFile: path) }
 
     /// The path in Files of the book a reader window shows.
-    static func path(of url: URL) -> String? {
-        guard url.scheme == "idesk", url.host == DesktopPage.reader.rawValue else { return nil }
-        let p = String(url.path.dropFirst())
-        return p.isEmpty ? nil : p
-    }
+    static func path(of url: URL) -> String? { DesktopPage.reader.filePath(of: url) }
 
     static func isBook(_ file: URL) -> Bool {
         file.pathExtension.lowercased() == "epub"

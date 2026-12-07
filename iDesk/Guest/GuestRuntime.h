@@ -62,7 +62,6 @@ extern NSNotificationName const GuestRuntimeNotificationNotification;
 + (void)moveTo:(CGPoint)point;
 + (void)end;
 + (void)cancel;
-@property (class, nonatomic, readonly) BOOL isActive;
 
 /// Scrolls the scroll view under `point`. Returns NO if there is nothing to scroll.
 + (BOOL)scrollAt:(CGPoint)point inWindow:(UIWindow *)window dx:(CGFloat)dx dy:(CGFloat)dy;

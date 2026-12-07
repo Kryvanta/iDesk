@@ -209,7 +209,7 @@ final class CursorModel: ObservableObject {
         get { point.value }
         set {
             point.value = newValue
-            typingHidden = false          // a deliberate pointer move shows it again (0.9.16)
+            if typingHidden { typingHidden = false }   // a deliberate pointer move shows it again (0.9.16)
             publishHover()
         }
     }
@@ -238,13 +238,14 @@ final class CursorModel: ObservableObject {
         let q = CGPoint(x: (p.x / 4).rounded() * 4, y: (p.y / 4).rounded() * 4)
         guard q != hover else { return }
         let now = CFAbsoluteTimeGetCurrent()
-        if now - lastHoverPublish >= 1.0 / 30 {
+        let elapsed = now - lastHoverPublish
+        if elapsed >= 1.0 / 30 {
             lastHoverPublish = now
             hover = q
         } else {
             let work = DispatchWorkItem { [weak self] in self?.publishHover() }
             hoverWork = work
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0 / 30, execute: work)
+            DispatchQueue.main.asyncAfter(deadline: .now() + max(0.001, 1.0 / 30 - elapsed), execute: work)
         }
     }
 }
@@ -1437,8 +1438,6 @@ final class DesktopModel: ObservableObject {
         withAnimation(.spring(response: 0.32, dampingFraction: 0.85)) {
             w.isMinimized = true
         }
-        minimizeStack.removeAll { $0 == w.id }
-        minimizeStack.append(w.id)
         if focusedID == w.id { focusedID = windows.last(where: { $0.isShown })?.id }
         scheduleSave()
     }
@@ -1458,7 +1457,8 @@ final class DesktopModel: ObservableObject {
             return
         }
         let now = CFAbsoluteTimeGetCurrent()
-        if now - lastFramePublish >= 1.0 / 30 {
+        let elapsed = now - lastFramePublish
+        if elapsed >= 1.0 / 30 {
             lastFramePublish = now
             pendingFrame = nil
             w.frame = f
@@ -1466,7 +1466,7 @@ final class DesktopModel: ObservableObject {
             pendingFrame = (w, f)
             let work = DispatchWorkItem { [weak self] in self?.flushPendingFrame() }
             frameFlushWork = work
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0 / 30, execute: work)
+            DispatchQueue.main.asyncAfter(deadline: .now() + max(0.001, 1.0 / 30 - elapsed), execute: work)
         }
     }
 
@@ -1478,8 +1478,6 @@ final class DesktopModel: ObservableObject {
         w.frame = f
     }
 
-    /// Most-recently-minimized first, so restore picks the window used last.
-    private var minimizeStack: [UUID] = []
     /// The window covers the whole external display (taskbar included) when the page requests fullscreen.
     func setFullscreen(_ w: DeskWindow, _ on: Bool) {
         guard on != w.isFullscreen else { return }
@@ -2850,7 +2848,6 @@ final class DesktopModel: ObservableObject {
         saveNow()
         let others = (UserDefaults.standard.stringArray(forKey: Keys.openApps) ?? []).filter { $0 != app.id }
         UserDefaults.standard.set(others, forKey: Keys.openApps)
-        UserDefaults.standard.synchronize()
         CrashReporter.quitCleanly()
         exit(0)
     }
@@ -3099,7 +3096,7 @@ final class DesktopModel: ObservableObject {
     // MARK: Keyboard & navigation (act on the focused window)
 
     func typeText(_ s: String) {
-        cursor.typingHidden = true   // the pointer hides while typing, as on a computer (0.9.16)
+        if !cursor.typingHidden { cursor.typingHidden = true }   // the pointer hides while typing, as on a computer (0.9.16)
         if isLocked || showScreenSaver { noteInput(); return }
         noteInput()
         if quickLook != nil { if s == " " { quickLook = nil }; return }
@@ -3154,7 +3151,7 @@ final class DesktopModel: ObservableObject {
         if let term = focused?.terminal { TerminalMods.send(s, to: term) }
     }
     func backspace() {
-        cursor.typingHidden = true
+        if !cursor.typingHidden { cursor.typingHidden = true }
         if isLocked || showScreenSaver { noteInput(); return }
         if let r = recents {
             if r.ids.indices.contains(r.index), let w = window(r.ids[r.index]) { closeFromRecents(w) }
@@ -3392,9 +3389,13 @@ final class DesktopModel: ObservableObject {
     }
 
     static func saveToPhotos(_ image: UIImage, completion: @escaping (Bool) -> Void) {
+        saveToPhotosLibrary({ PHAssetChangeRequest.creationRequestForAsset(from: image) }, completion: completion)
+    }
+
+    static func saveToPhotosLibrary(_ changes: @escaping () -> Void, completion: @escaping (Bool) -> Void) {
         PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
             guard status == .authorized || status == .limited else { DispatchQueue.main.async { completion(false) }; return }
-            PHPhotoLibrary.shared().performChanges({ PHAssetChangeRequest.creationRequestForAsset(from: image) }) { ok, _ in
+            PHPhotoLibrary.shared().performChanges(changes) { ok, _ in
                 DispatchQueue.main.async { completion(ok) }
             }
         }

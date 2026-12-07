@@ -38,10 +38,10 @@ enum FileStore {
     /// The directory a web window may read when showing this file: the root that contains it
     /// (Files' Downloads, or the Linux tree), nil for anywhere else.
     static func readAccessRoot(for url: URL) -> URL? {
-        let path = url.standardizedFileURL.path
-        let dl = downloads.standardizedFileURL.path
+        let path = url.standardizedFileURL.resolvingSymlinksInPath().path
+        let dl = downloads.standardizedFileURL.resolvingSymlinksInPath().path
         if path == dl || path.hasPrefix(dl + "/") { return downloads }
-        if let linux = linuxRoot?.standardizedFileURL, path == linux.path || path.hasPrefix(linux.path + "/") {
+        if let linux = linuxRoot?.standardizedFileURL.resolvingSymlinksInPath(), path == linux.path || path.hasPrefix(linux.path + "/") {
             return linux
         }
         return nil
@@ -82,23 +82,23 @@ enum FileStore {
         let parts = relative.split(separator: "/").map(String.init)
         guard !parts.contains(where: { $0 == ".." || $0 == "." }) else { return nil }
         if parts.first == linuxName {
-            guard let root = linuxRoot?.standardizedFileURL else { return nil }
-            let url = parts.dropFirst().reduce(root) { $0.appendingPathComponent($1) }.standardizedFileURL
+            guard let root = linuxRoot?.standardizedFileURL.resolvingSymlinksInPath() else { return nil }
+            let url = parts.dropFirst().reduce(root) { $0.appendingPathComponent($1) }.standardizedFileURL.resolvingSymlinksInPath()
             return url.path == root.path || url.path.hasPrefix(root.path + "/") ? url : nil
         }
-        let url = parts.reduce(downloads) { $0.appendingPathComponent($1) }.standardizedFileURL
-        let root = downloads.standardizedFileURL.path
+        let root = downloads.standardizedFileURL.resolvingSymlinksInPath().path
+        let url = parts.reduce(downloads) { $0.appendingPathComponent($1) }.standardizedFileURL.resolvingSymlinksInPath()
         return url.path == root || url.path.hasPrefix(root + "/") ? url : nil
     }
 
     /// The path of a file inside Files ("Photos/trip.jpg", "Linux/etc/apk"), or nil when it is not in Files.
     static func relativePath(of url: URL) -> String? {
-        let path = url.standardizedFileURL.path
-        if let linux = linuxRoot?.standardizedFileURL.path, path == linux || path.hasPrefix(linux + "/") {
+        let path = url.standardizedFileURL.resolvingSymlinksInPath().path
+        if let linux = linuxRoot?.standardizedFileURL.resolvingSymlinksInPath().path, path == linux || path.hasPrefix(linux + "/") {
             let rel = String(path.dropFirst(linux.count))
             return rel.isEmpty ? linuxName : linuxName + rel
         }
-        let root = downloads.standardizedFileURL.path
+        let root = downloads.standardizedFileURL.resolvingSymlinksInPath().path
         guard path.hasPrefix(root + "/") else { return nil }
         return String(path.dropFirst(root.count + 1))
     }
@@ -214,8 +214,6 @@ enum FileStore {
         return String(decoding: data, as: UTF8.self)
     }
 
-    private static func escape(_ s: String) -> String { s.htmlEscaped }
-
     /// The SF Symbol of a file's desktop shortcut.
     static func iconSymbol(for ext: String) -> String {
         switch QuickLook.kind(of: URL(fileURLWithPath: "f." + ext)) {
@@ -267,7 +265,7 @@ enum FileStore {
         let t = String(decoding: (try? JSONSerialization.data(withJSONObject: strings)) ?? Data("{}".utf8), as: UTF8.self)
         return """
         <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-        <title>\(escape(strings["title"] ?? ""))</title>
+        <title>\((strings["title"] ?? "").htmlEscaped)</title>
         <style>\(css)</style>
         <script>const T = \(t); const BRIDGE = '\(FilesBridge.messageName)';</script>
         <script>\(script)</script>

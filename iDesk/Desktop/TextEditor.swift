@@ -7,20 +7,10 @@ enum TextEditor {
     /// Bigger files open as a page instead (a text area this big is slow to type in).
     static let maxSize = 1_000_000
 
-    static func url(for path: String) -> URL {
-        var c = URLComponents()
-        c.scheme = "idesk"
-        c.host = DesktopPage.editor.rawValue
-        c.path = "/" + path
-        return c.url ?? DesktopPage.editor.url
-    }
+    static func url(for path: String) -> URL { DesktopPage.editor.url(forFile: path) }
 
     /// The path in Files of the file an editor window shows.
-    static func path(of url: URL) -> String? {
-        guard url.scheme == "idesk", url.host == DesktopPage.editor.rawValue else { return nil }
-        let p = String(url.path.dropFirst())
-        return p.isEmpty ? nil : p
-    }
+    static func path(of url: URL) -> String? { DesktopPage.editor.filePath(of: url) }
 
     /// A text file small enough to edit.
     static func canEdit(_ file: URL) -> Bool {

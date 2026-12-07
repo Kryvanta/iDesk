@@ -13,6 +13,7 @@
 #import <objc/runtime.h>
 #import <sys/socket.h>
 #import <netinet/in.h>
+#import <netinet/tcp.h>
 #import <arpa/inet.h>
 #import "DyldHook.h"
 #import "GuestRuntime.h"
@@ -96,11 +97,12 @@ static void StartInputServer(int port) {
         for (;;) {
             int client = accept(server, NULL, NULL);
             if (client < 0) continue;
-            setsockopt(client, IPPROTO_TCP, 1 /* TCP_NODELAY */, &yes, sizeof yes);
+            setsockopt(client, IPPROTO_TCP, TCP_NODELAY, &yes, sizeof yes);
             NSMutableData *pending = [NSMutableData data];
             char buffer[4096];
             ssize_t n;
             while ((n = read(client, buffer, sizeof buffer)) > 0) {
+                if (pending.length + (NSUInteger)n > 64 * 1024) break;
                 [pending appendBytes:buffer length:n];
                 const char *bytes = pending.bytes;
                 NSUInteger start = 0;
@@ -126,6 +128,7 @@ static int (*FindMain(NSString *executable))(int, char **, char **, char **) {
         const char *name = _dyld_get_image_name(i);
         if (!name || strcmp(name, executable.fileSystemRepresentation) != 0) continue;
         const struct mach_header_64 *header = (const void *)_dyld_get_image_header(i);
+        if (!header || header->magic != MH_MAGIC_64) continue;
         const struct load_command *cmd = (const void *)(header + 1);
         for (uint32_t c = 0; c < header->ncmds; c++) {
             if (cmd->cmd == LC_MAIN) return (void *)((const uint8_t *)header + ((const struct entry_point_command *)cmd)->entryoff);

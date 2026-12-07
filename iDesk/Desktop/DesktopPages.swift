@@ -11,6 +11,20 @@ enum DesktopPage: String {
 
     var url: URL { URL(string: "idesk://\(rawValue)")! }
 
+    func url(forFile path: String) -> URL {
+        var c = URLComponents()
+        c.scheme = "idesk"
+        c.host = rawValue
+        c.path = "/" + path
+        return c.url ?? url
+    }
+
+    func filePath(of url: URL) -> String? {
+        guard url.scheme == "idesk", url.host == rawValue else { return nil }
+        let p = String(url.path.dropFirst())
+        return p.isEmpty ? nil : p
+    }
+
     /// The app's name in its window's title bar and on the taskbar.
     var title: String {
         switch self {
@@ -68,6 +82,7 @@ enum DesktopPage: String {
     /// Loads the page into a tab. Settings and Apps are drawn from a state iDesk sends (see DesktopPages.state).
     /// `address`: the page's full address (the editor's names the file).
     func load(in webView: WKWebView, address: URL? = nil) {
+        DesktopPages.clearCachedState(for: webView)
         switch self {
         case .files: webView.loadFileURL(FileStore.writeFilesPage(), allowingReadAccessTo: FileStore.downloads)
         case .settings, .apps, .history, .browser: webView.loadHTMLString(DesktopPages.html(self), baseURL: url)
@@ -439,13 +454,28 @@ enum DesktopPages {
 
     // MARK: Updating open pages
 
+    private static var lastSentByTab: [ObjectIdentifier: String] = [:]
+
+    static func clearCachedState(for webView: WKWebView) {
+        lastSentByTab.removeValue(forKey: ObjectIdentifier(webView))
+    }
+
     /// Sends the current state to every tab showing Settings or Apps.
     static func refresh() {
+        var activeKeys = Set<ObjectIdentifier>()
         for w in DesktopModel.shared.windows {
             for tab in w.tabs {
                 guard let page = DesktopPage(tab.url), page != .files, page != .editor, page != .reader, page != .office, !tab.isLoading else { continue }
-                tab.evaluateJavaScript("window.render && render(\(json(state(page))))")
+                let key = ObjectIdentifier(tab)
+                activeKeys.insert(key)
+                let payload = json(state(page))
+                if lastSentByTab[key] == payload { continue }
+                lastSentByTab[key] = payload
+                tab.evaluateJavaScript("window.render && render(\(payload))")
             }
+        }
+        if lastSentByTab.count > activeKeys.count {
+            lastSentByTab = lastSentByTab.filter { activeKeys.contains($0.key) }
         }
     }
 
@@ -464,8 +494,7 @@ enum DesktopPages {
         case (.settings, "brightness"):
             m.externalBrightness = min(1, max(0.2, m.externalBrightness + (Double(value) ?? 0)))
         case (.settings, "resolution"):
-            let parts = value.split(separator: "x").compactMap { Double($0) }
-            ExternalDisplay.resolution = parts.count == 2 ? CGSize(width: parts[0], height: parts[1]) : nil
+            ExternalDisplay.resolution = ExternalDisplay.parseResolution(value)
         case (.settings, "tvMode"):
             // Seen from the sofa: a lower resolution (everything bigger), larger page text and icons.
             if let r = ExternalDisplay.resolutions.filter({ $0.height <= 720 && $0.height >= 600 && $0.width / $0.height > 1.6 })

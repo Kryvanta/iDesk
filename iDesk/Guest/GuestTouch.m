@@ -138,8 +138,6 @@ static void Deliver(UITouch *touch, UIWindow *window, CGPoint point) {
 
 @implementation GuestTouch
 
-+ (BOOL)isActive { return gTouch != nil; }
-
 + (void)beginAt:(CGPoint)point inWindow:(UIWindow *)window {
     if (gTouch) [self end];       // rapid clicks: finish the previous touch before starting a new one
     UIView *view = GuestTouchHitTest(window, point);

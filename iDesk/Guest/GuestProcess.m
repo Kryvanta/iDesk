@@ -82,7 +82,7 @@ static int FreePort(void) {
 @property (nonatomic) dispatch_queue_t inputQueue;
 @property (nonatomic) NSMutableArray<NSString *> *unsent;
 @property (nonatomic) NSTimer *watch;
-@property (nonatomic) BOOL ended;
+@property BOOL ended;
 @end
 
 @implementation GuestProcess
@@ -195,8 +195,6 @@ static int FreePort(void) {
     self.view.frame = CGRectMake(0, 0, size.width, size.height);
 }
 
-- (BOOL)isRunning { return !self.ended && self.pid > 0 && kill(self.pid, 0) == 0; }
-
 - (void)startWatching {
     __weak GuestProcess *weak = self;
     self.watch = [NSTimer scheduledTimerWithTimeInterval:1 repeats:YES block:^(NSTimer *timer) {
@@ -214,9 +212,13 @@ static int FreePort(void) {
     [self.hosting invalidate];
     self.hosting = nil;
     self.presenter = nil;
-    int fd = self.socket;
-    self.socket = -1;
-    dispatch_async(self.inputQueue, ^{ if (fd >= 0) close(fd); });
+    dispatch_async(self.inputQueue, ^{
+        if (self.socket >= 0) {
+            close(self.socket);
+            self.socket = -1;
+        }
+        [self.unsent removeAllObjects];
+    });
     if (self.onExit) self.onExit();
 }
 
@@ -238,6 +240,7 @@ static int FreePort(void) {
     if (self.ended) return;
     NSData *data = [[line stringByAppendingString:@"\n"] dataUsingEncoding:NSUTF8StringEncoding];
     dispatch_async(self.inputQueue, ^{
+        if (self.ended) return;
         if (self.socket < 0 && ![self connect]) {
             [self.unsent addObject:line];
             if (self.unsent.count > 50) [self.unsent removeObjectAtIndex:0];

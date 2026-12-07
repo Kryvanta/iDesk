@@ -18,7 +18,7 @@ enum ImportWeakener {
     /// asks for it (`library`): dyld looks it up there, not anywhere. The Simulator's MetricKit lacks a function
     /// another of its libraries has (Facebook's _MXSignpostMetricsSnapshot), so looking everywhere said "there".
     /// Found in another library counts as missing too: marking weak a function that is found changes nothing.
-    static func missingOnThisDevice(_ symbol: String, in library: String? = nil) -> Bool {
+    private static func missingOnThisDevice(_ symbol: String, in library: String?) -> Bool {
         guard symbol.hasPrefix("_") else { return false }
         let name = String(symbol.dropFirst())
         guard let library, let handle = libraryHandle(library) else {
@@ -74,9 +74,7 @@ enum ImportWeakener {
 
     /// Patches the file (single-architecture 64-bit Mach-O). Returns the names marked weak.
     @discardableResult
-    static func weakenMissingSystemImports(at url: URL,
-                                           onlySystemLibraries: Bool = true,
-                                           isMissing: (String, String?) -> Bool = { missingOnThisDevice($0, in: $1) }) throws -> [String] {
+    static func weakenMissingSystemImports(at url: URL) throws -> [String] {
         var data = try Data(contentsOf: url)
         guard data.le32(0) == 0xfeed_facf else { return [] }
 
@@ -102,7 +100,6 @@ enum ImportWeakener {
         }
 
         func isSystem(_ ordinal: Int) -> Bool {
-            if !onlySystemLibraries { return ordinal != 0 && ordinal != -1 }
             if ordinal == -2 { return true }                       // flat lookup
             guard ordinal >= 1, ordinal <= libraries.count else { return false }
             let path = libraries[ordinal - 1]
@@ -113,7 +110,7 @@ enum ImportWeakener {
         let handle: (Int, String) -> Bool = { ord, name in
             guard isSystem(ord) else { return false }
             let library = ord >= 1 && ord <= libraries.count ? libraries[ord - 1] : nil
-            return providedByHost.contains(name) || isMissing(name, library)
+            return providedByHost.contains(name) || missingOnThisDevice(name, in: library)
         }
         var weakened: [String] = []
         for range in opcodeRanges {

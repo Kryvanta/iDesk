@@ -6,20 +6,10 @@ import Foundation
 /// Older formats (.doc, .xls, .ppt) are binary and cannot be shown.
 enum OfficeViewer {
 
-    static func url(for path: String) -> URL {
-        var c = URLComponents()
-        c.scheme = "idesk"
-        c.host = DesktopPage.office.rawValue
-        c.path = "/" + path
-        return c.url ?? DesktopPage.office.url
-    }
+    static func url(for path: String) -> URL { DesktopPage.office.url(forFile: path) }
 
     /// The path in Files of the document a viewer window shows.
-    static func path(of url: URL) -> String? {
-        guard url.scheme == "idesk", url.host == DesktopPage.office.rawValue else { return nil }
-        let p = String(url.path.dropFirst())
-        return p.isEmpty ? nil : p
-    }
+    static func path(of url: URL) -> String? { DesktopPage.office.filePath(of: url) }
 
     static func canShow(_ file: URL) -> Bool {
         ["docx", "xlsx", "pptx"].contains(file.pathExtension.lowercased())
@@ -66,7 +56,7 @@ enum OfficeViewer {
         let bullet = p.contains("<w:numPr>")
         var text = ""
         for r in allMatches(#"(?s)<w:r\b[^>]*>.*?</w:r>"#, in: p) {
-            var run = allMatches(#"(?s)<w:t[^>]*>(.*?)</w:t>"#, in: r).map(esc).joined()
+            var run = allMatches(#"(?s)<w:t[^>]*>(.*?)</w:t>"#, in: r).map(\.htmlEscaped).joined()
             if r.contains("<w:br") { run += "<br>" }
             if run.isEmpty { continue }
             if r.contains("<w:b/>") || r.contains("<w:b ") { run = "<b>\(run)</b>" }
@@ -90,7 +80,7 @@ enum OfficeViewer {
         var shared: [String] = []
         if let text = try? String(contentsOf: folder.appendingPathComponent("xl/sharedStrings.xml"), encoding: .utf8) {
             for si in allMatches(#"(?s)<si>(.*?)</si>"#, in: text) {
-                shared.append(allMatches(#"(?s)<t[^>]*>(.*?)</t>"#, in: si).map(esc).joined())
+                shared.append(allMatches(#"(?s)<t[^>]*>(.*?)</t>"#, in: si).map(\.htmlEscaped).joined())
             }
         }
         // Sheet names and their files.
@@ -113,7 +103,7 @@ enum OfficeViewer {
             let sheetURL = folder.appendingPathComponent(target).standardizedFileURL
             guard sheetURL.path.hasPrefix(folderPrefix),
                   let xml = try? String(contentsOf: sheetURL, encoding: .utf8) else { continue }
-            sheets.append(Sheet(name: esc(name), table: xlsxTable(xml, shared: shared)))
+            sheets.append(Sheet(name: name.htmlEscaped, table: xlsxTable(xml, shared: shared)))
         }
         return sheets
     }
@@ -131,14 +121,14 @@ enum OfficeViewer {
                 switch type {
                 case "s": value = Int(value).flatMap { $0 < shared.count ? shared[$0] : nil } ?? ""
                 case "b": value = value == "1" ? "TRUE" : "FALSE"
-                case "inlineStr": value = allMatches(#"(?s)<t[^>]*>(.*?)</t>"#, in: body).map(esc).joined()
-                default: value = esc(value)
+                case "inlineStr": value = allMatches(#"(?s)<t[^>]*>(.*?)</t>"#, in: body).map(\.htmlEscaped).joined()
+                default: value = value.htmlEscaped
                 }
                 cells.append((col, value))
             }
             let placed = cells.filter { $0.0 >= 0 }
             guard !placed.isEmpty else { continue }
-            let width = (placed.map { $0.0 }.max() ?? 0) + 1
+            let width = min((placed.map(\.0).max() ?? 0) + 1, 256)
             var tds = [String](repeating: "<td></td>", count: width)
             for (col, value) in placed where col < width { tds[col] = "<td>\(value)</td>" }
             rows += "<tr>\(tds.joined())</tr>\n"
@@ -160,7 +150,7 @@ enum OfficeViewer {
         var out = ""
         for (i, name) in slides.enumerated() {
             guard let xml = try? String(contentsOf: slidesDir.appendingPathComponent(name), encoding: .utf8) else { continue }
-            let text = allMatches(#"(?s)<a:t[^>]*>(.*?)</a:t>"#, in: xml).map(esc).joined(separator: "<br>")
+            let text = allMatches(#"(?s)<a:t[^>]*>(.*?)</a:t>"#, in: xml).map(\.htmlEscaped).joined(separator: "<br>")
             guard !text.isEmpty else { continue }
             out += "<div class=\"slide\"><h3>\(String(localized: "Slide")) \(i + 1)</h3><p>\(text)</p></div>\n"
         }
@@ -189,7 +179,7 @@ enum OfficeViewer {
             "tables": sheets.map { $0.table },
         ]
         let data = (try? JSONSerialization.data(withJSONObject: strings)) ?? Data("{}".utf8)
-        let title = esc(name)
+        let title = name.htmlEscaped
         return """
         <!doctype html><html><head><meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
@@ -210,13 +200,11 @@ enum OfficeViewer {
             : String(localized: "This document is no longer in Files.")
         return """
         <!doctype html><html><head><meta charset="utf-8"><style>\(css)</style></head>
-        <body><div class="page"><p class="dim" style="margin-top:60px;text-align:center">\(esc(text))</p></div></body></html>
+        <body><div class="page"><p class="dim" style="margin-top:60px;text-align:center">\(text.htmlEscaped)</p></div></body></html>
         """
     }
 
     // MARK: Markup helpers
-
-    private static func esc(_ text: String) -> String { text.htmlEscaped }
 
     private static func firstMatch(_ pattern: String, in text: String) -> String? {
         guard let re = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]),

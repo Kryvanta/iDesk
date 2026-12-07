@@ -53,7 +53,10 @@ final class ScreenRecorder: ObservableObject {
         frames = 0
         started = Date()
         isRecording = true
-        let link = CADisplayLink(target: Tick(self), selector: #selector(Tick.fire))
+        let link = CADisplayLink(target: DisplayLinkProxy { [weak self] link in
+            guard let self else { link.invalidate(); return }
+            self.capture()
+        }, selector: #selector(DisplayLinkProxy.fire(_:)))
         link.preferredFrameRateRange = CAFrameRateRange(minimum: Float(Self.fps), maximum: Float(Self.fps), preferred: Float(Self.fps))
         link.add(to: .main, forMode: .common)
         self.link = link
@@ -105,27 +108,13 @@ final class ScreenRecorder: ObservableObject {
                     model.showToast(String(localized: "The recording could not be saved.")); return
                 }
                 model.refreshFilesPages()
-                Self.saveToPhotos(url) { savedToPhotos in
+                DesktopModel.saveToPhotosLibrary({ PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: url) }) { savedToPhotos in
                     if savedToPhotos {
                         model.showToast(String(localized: "Screen recording saved to Photos and Files"))
                     } else {
                         model.showToast(String(localized: "Screen recording saved to Files"))
                     }
                 }
-            }
-        }
-    }
-
-    private static func saveToPhotos(_ url: URL, completion: @escaping (Bool) -> Void) {
-        PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
-            guard status == .authorized || status == .limited else {
-                DispatchQueue.main.async { completion(false) }
-                return
-            }
-            PHPhotoLibrary.shared().performChanges({
-                PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: url)
-            }) { ok, _ in
-                DispatchQueue.main.async { completion(ok) }
             }
         }
     }
@@ -138,15 +127,6 @@ final class ScreenRecorder: ObservableObject {
 
     private static func stamp() -> String {
         stampFormatter.string(from: Date())
-    }
-
-    private final class Tick: NSObject {
-        weak var recorder: ScreenRecorder?
-        init(_ r: ScreenRecorder) { recorder = r }
-        @objc func fire(_ link: CADisplayLink) {
-            guard let recorder else { link.invalidate(); return }
-            recorder.capture()
-        }
     }
 }
 

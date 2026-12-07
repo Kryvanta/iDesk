@@ -10,7 +10,7 @@ packages:
     exactVersion: "1.11.2"
   Citadel:
     url: https://github.com/orlandos-nl/Citadel.git
-    from: "0.10.0"
+    exactVersion: "0.12.1"
 targets:
   iDesk:
     type: application
@@ -30,6 +30,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.kryvanta.idesk
+        ENABLE_TESTABILITY: NO
         TARGETED_DEVICE_FAMILY: "1,2"          # iPhone and iPad (a real iPad app, not the enlarged iPhone one)
         SWIFT_VERSION: "5.0"
         SWIFT_OBJC_BRIDGING_HEADER: iDesk/iDesk-Bridging-Header.h
@@ -125,6 +126,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.kryvanta.idesk.process
+        ENABLE_TESTABILITY: NO
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Automatic
         MARKETING_VERSION: "0.7.1"
@@ -152,9 +154,28 @@ targets:
         NSPhotoLibraryUsageDescription: An app running in iDesk needs this permission.
         NSPhotoLibraryAddUsageDescription: An app running in iDesk needs this permission.
         NSLocationWhenInUseUsageDescription: An app running in iDesk needs this permission.
+        NSLocationAlwaysAndWhenInUseUsageDescription: An app running in iDesk needs this permission.
+        NSLocationAlwaysUsageDescription: An app running in iDesk needs this permission.
         NSContactsUsageDescription: An app running in iDesk needs this permission.
+        NSCalendarsUsageDescription: An app running in iDesk needs this permission.
+        NSCalendarsFullAccessUsageDescription: An app running in iDesk needs this permission.
+        NSCalendarsWriteOnlyAccessUsageDescription: An app running in iDesk needs this permission.
+        NSRemindersUsageDescription: An app running in iDesk needs this permission.
+        NSRemindersFullAccessUsageDescription: An app running in iDesk needs this permission.
         NSBluetoothAlwaysUsageDescription: An app running in iDesk needs this permission.
+        NSBluetoothPeripheralUsageDescription: An app running in iDesk needs this permission.
         NSLocalNetworkUsageDescription: An app running in iDesk needs this permission.
+        NSMotionUsageDescription: An app running in iDesk needs this permission.
+        NSSpeechRecognitionUsageDescription: An app running in iDesk needs this permission.
         NSFaceIDUsageDescription: An app running in iDesk needs this permission.
+        NSAppleMusicUsageDescription: An app running in iDesk needs this permission.
         NSUserTrackingUsageDescription: An app running in iDesk needs this permission.
+        NSHealthShareUsageDescription: An app running in iDesk needs this permission.
+        NSHealthUpdateUsageDescription: An app running in iDesk needs this permission.
+        NSHomeKitUsageDescription: An app running in iDesk needs this permission.
+        NSNearbyInteractionUsageDescription: An app running in iDesk needs this permission.
+        NSSensorKitUsageDescription: An app running in iDesk needs this permission.
+        NFCReaderUsageDescription: An app running in iDesk needs this permission.
+        NSFocusStatusUsageDescription: An app running in iDesk needs this permission.
+        NSIdentityUsageDescription: An app running in iDesk needs this permission.
         UIBackgroundModes: [audio]

@@ -40,9 +40,6 @@ BOOL GuestShimsIsGuestCode(const void *address);
 /// iDesk's own bundle (safe to call even when Bundle.main is swapped for a guest app).
 NSBundle *GuestShimsHostBundle(void);
 
-/// Name of the exception thrown when the guest's main() reaches UIApplicationMain.
-extern NSString *const GuestShimsMainReached;
-
 /// What the most recent guest main() passed to UIApplicationMain. Reset before running a main().
 void GuestShimsResetMainCall(void);
 BOOL GuestShimsMainCalled(void);

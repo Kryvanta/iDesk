@@ -20,8 +20,6 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// The app's screen; put it in a view and keep it at the app's size with `resize:`.
 @property (nonatomic, readonly) UIView *view;
-@property (nonatomic, readonly) pid_t pid;
-@property (nonatomic, readonly) BOOL isRunning;
 /// Runs on the main queue when the app's process ends (quit, crash, killed by iOS).
 @property (nonatomic, copy, nullable) void (^onExit)(void);
 

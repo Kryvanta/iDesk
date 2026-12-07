@@ -1,6 +1,5 @@
 import Foundation
 import EventKit
-import UIKit
 
 /// The Calendar app's data: the months and days the calendar page shows, from the iPhone's calendars
 /// (the same access the widgets use), and adding and deleting its events.
@@ -78,16 +77,22 @@ enum CalendarApp {
                              day: cal.component(.day, from: e.startDate)) }
     }
 
+    private static let eventFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "yyyy-MM-dd HH:mm"
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = .current
+        return f
+    }()
+
     /// Adds an event to the default calendar. `day` is "yyyy-MM-dd", `start`/`end` "HH:mm" ("" = all day).
     static func add(title: String, day: String, start: String, end: String) -> String? {
         let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !title.isEmpty else { return String(localized: "Give the event a name.") }
         guard EKEventStore.authorizationStatus(for: .event) == .fullAccess
         else { return String(localized: "Allow Calendars for iDesk in the iPhone's Settings.") }
-        let df = DateFormatter()
-        df.dateFormat = "yyyy-MM-dd HH:mm"
-        df.timeZone = .current
-        guard let dayDate = df.date(from: day + " 00:00") else { return String(localized: "That date did not work.") }
+        eventFormatter.timeZone = .current
+        guard let dayDate = eventFormatter.date(from: day + " 00:00") else { return String(localized: "That date did not work.") }
         let e = EKEvent(eventStore: store)
         e.title = title
         e.calendar = store.defaultCalendarForNewEvents
@@ -96,8 +101,8 @@ enum CalendarApp {
             e.startDate = dayDate
             e.endDate = dayDate
         } else {
-            guard let s = df.date(from: day + " " + start) else { return String(localized: "That start time did not work.") }
-            let en = df.date(from: day + " " + end) ?? s.addingTimeInterval(3600)
+            guard let s = eventFormatter.date(from: day + " " + start) else { return String(localized: "That start time did not work.") }
+            let en = eventFormatter.date(from: day + " " + end) ?? s.addingTimeInterval(3600)
             e.startDate = s
             e.endDate = en > s ? en : s.addingTimeInterval(3600)
         }
@@ -115,7 +120,11 @@ enum CalendarApp {
     }
 
     private static func rgb(_ color: CGColor?) -> String {
-        guard let color, let c = color.components, c.count >= 3 else { return "rgb(120,160,255)" }
-        return "rgb(\(Int(c[0] * 255)),\(Int(c[1] * 255)),\(Int(c[2] * 255)))"
+        guard let color, let c = color.components, c.count >= 2 else { return "#78a0ff" }
+        let r = c.count >= 3 ? c[0] : c[0]
+        let g = c.count >= 3 ? c[1] : c[0]
+        let b = c.count >= 3 ? c[2] : c[0]
+        let clamp: (CGFloat) -> Int = { max(0, min(255, Int($0 * 255))) }
+        return String(format: "#%02x%02x%02x", clamp(r), clamp(g), clamp(b))
     }
 }
