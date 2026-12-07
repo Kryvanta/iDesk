@@ -8,6 +8,12 @@
             "state": "translated",
             "value": "Một app chạy trong iDesk cần quyền này."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 iDesk 中运行的应用需要此权限。"
+          }
         }
       }
     },
@@ -17,6 +23,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Một app chạy trong iDesk cần quyền này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 iDesk 中运行的应用需要此权限。"
           }
         }
       }
@@ -28,6 +40,12 @@
             "state": "translated",
             "value": "Một app chạy trong iDesk cần quyền này."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 iDesk 中运行的应用需要此权限。"
+          }
         }
       }
     },
@@ -37,6 +55,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Một app chạy trong iDesk cần quyền này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 iDesk 中运行的应用需要此权限。"
           }
         }
       }
@@ -48,6 +72,12 @@
             "state": "translated",
             "value": "Hiện các sự kiện sắp tới trong widget trên desktop, và cho các app chạy trong iDesk dùng lịch của bạn."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在桌面小组件中显示您即将到来的日程，并允许在 iDesk 中运行的应用使用您的日历。"
+          }
         }
       }
     },
@@ -57,6 +87,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Một app chạy trong iDesk cần quyền này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 iDesk 中运行的应用需要此权限。"
           }
         }
       }
@@ -68,6 +104,12 @@
             "state": "translated",
             "value": "Một app chạy trong iDesk cần quyền này."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 iDesk 中运行的应用需要此权限。"
+          }
         }
       }
     },
@@ -77,6 +119,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Một app chạy trong iDesk cần quyền này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 iDesk 中运行的应用需要此权限。"
           }
         }
       }
@@ -88,6 +136,12 @@
             "state": "translated",
             "value": "Một app chạy trong iDesk cần quyền này."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 iDesk 中运行的应用需要此权限。"
+          }
         }
       }
     },
@@ -97,6 +151,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Một app chạy trong iDesk cần quyền này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 iDesk 中运行的应用需要此权限。"
           }
         }
       }
@@ -108,6 +168,12 @@
             "state": "translated",
             "value": "Một app chạy trong iDesk cần quyền này."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 iDesk 中运行的应用需要此权限。"
+          }
         }
       }
     },
@@ -117,6 +183,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Một app chạy trong iDesk cần quyền này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 iDesk 中运行的应用需要此权限。"
           }
         }
       }
@@ -128,6 +200,12 @@
             "state": "translated",
             "value": "Một app chạy trong iDesk cần quyền này."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 iDesk 中运行的应用需要此权限。"
+          }
         }
       }
     },
@@ -137,6 +215,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Một app chạy trong iDesk cần quyền này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 iDesk 中运行的应用需要此权限。"
           }
         }
       }
@@ -148,6 +232,12 @@
             "state": "translated",
             "value": "Một app chạy trong iDesk cần quyền này."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 iDesk 中运行的应用需要此权限。"
+          }
         }
       }
     },
@@ -157,6 +247,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hiện desktop trong trình duyệt của laptop cùng mạng Wi-Fi (Dùng laptop làm màn hình), và cho các app trong iDesk kết nối thiết bị trong mạng."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在您 Wi-Fi 网络上的笔记本电脑浏览器中显示桌面（使用笔记本电脑作为显示器），并允许 iDesk 中的应用访问您网络中的设备。"
           }
         }
       }
@@ -168,6 +264,12 @@
             "state": "translated",
             "value": "Một app chạy trong iDesk cần quyền này."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 iDesk 中运行的应用需要此权限。"
+          }
         }
       }
     },
@@ -177,6 +279,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Một app chạy trong iDesk cần quyền này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 iDesk 中运行的应用需要此权限。"
           }
         }
       }
@@ -188,6 +296,12 @@
             "state": "translated",
             "value": "Hiện thời tiết nơi bạn ở trong widget trên desktop, và cho các app chạy trong iDesk dùng vị trí của bạn."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在桌面小组件中显示您所在位置的天气，并允许在 iDesk 中运行的应用使用您的位置。"
+          }
         }
       }
     },
@@ -197,6 +311,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gõ bằng giọng nói trên desktop, và cho các app chạy trong iDesk dùng micro."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用于在桌面上进行语音输入，并允许在 iDesk 中运行的应用使用麦克风。"
           }
         }
       }
@@ -208,6 +328,12 @@
             "state": "translated",
             "value": "Một app chạy trong iDesk cần quyền này."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 iDesk 中运行的应用需要此权限。"
+          }
         }
       }
     },
@@ -217,6 +343,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Một app chạy trong iDesk cần quyền này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 iDesk 中运行的应用需要此权限。"
           }
         }
       }
@@ -228,6 +360,12 @@
             "state": "translated",
             "value": "Lưu ảnh chụp màn hình desktop, và ảnh từ các app chạy trong iDesk."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存桌面截图以及来自在 iDesk 中运行的应用的照片。"
+          }
         }
       }
     },
@@ -237,6 +375,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Một app chạy trong iDesk cần quyền này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 iDesk 中运行的应用需要此权限。"
           }
         }
       }
@@ -248,6 +392,12 @@
             "state": "translated",
             "value": "Hiện lời nhắc trong widget trên desktop, và cho các app chạy trong iDesk dùng lời nhắc của bạn."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在桌面小组件中显示您的提醒事项，并允许在 iDesk 中运行的应用使用您的提醒事项。"
+          }
         }
       }
     },
@@ -257,6 +407,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Một app chạy trong iDesk cần quyền này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 iDesk 中运行的应用需要此权限。"
           }
         }
       }
@@ -268,6 +424,12 @@
             "state": "translated",
             "value": "Một app chạy trong iDesk cần quyền này."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 iDesk 中运行的应用需要此权限。"
+          }
         }
       }
     },
@@ -278,6 +440,12 @@
             "state": "translated",
             "value": "Chuyển lời nói thành chữ để gõ bằng giọng nói trên desktop."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将语音转换为文字，以便在桌面上进行语音输入。"
+          }
         }
       }
     },
@@ -287,6 +455,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Một app chạy trong iDesk cần quyền này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 iDesk 中运行的应用需要此权限。"
           }
         }
       }

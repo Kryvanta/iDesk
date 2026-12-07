@@ -12,7 +12,17 @@ final class Compatibility: ObservableObject {
         let status: String          // works · partial · broken
         let vi: String
         let en: String
-        var note: String { Locale.preferredLanguages.first?.hasPrefix("vi") == true ? vi : en }
+        let zhHans: String?
+        enum CodingKeys: String, CodingKey {
+            case id, name, status, vi, en
+            case zhHans = "zh-Hans"
+        }
+        var note: String {
+            let lang = Locale.preferredLanguages.first ?? ""
+            if lang.hasPrefix("vi") { return vi }
+            if lang.hasPrefix("zh") { return zhHans ?? en }
+            return en
+        }
     }
     private struct List: Codable { let apps: [Entry] }
 
@@ -60,12 +70,15 @@ final class Compatibility: ObservableObject {
     private static let builtIn: [Entry] = [
         Entry(id: "com.google.ios.youtube", name: "YouTube", status: "partial",
               vi: "Bản gốc có thể không phát được video.",
-              en: "The original app may not play video."),
+              en: "The original app may not play video.",
+              zhHans: "原版应用可能无法播放视频。"),
         Entry(id: "com.facebook.Facebook", name: "Facebook", status: "partial",
               vi: "Có thể bị hỏi captcha khi đăng nhập.",
-              en: "May ask for a captcha at sign-in."),
+              en: "May ask for a captcha at sign-in.",
+              zhHans: "登录时可能会要求人机验证。"),
         Entry(id: "com.zhiliaoapp.musically", name: "TikTok", status: "works",
               vi: "Chạy tốt.",
-              en: "Works."),
+              en: "Works.",
+              zhHans: "运行正常。"),
     ]
 }

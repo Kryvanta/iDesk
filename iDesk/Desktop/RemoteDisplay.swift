@@ -944,6 +944,18 @@ final class RemoteDisplay: ObservableObject {
         dropHint: 'Thả tệp vào bất kỳ đâu để gửi vào iDesk Files', uploading: 'Đang tải lên',
         uploaded: 'Đã tải lên', uploadErr: 'Tải lên thất bại',
         codecTip: 'Đổi chuẩn truyền hình ảnh (H.264 / JPEG)'
+      },
+      zh: {
+        connecting: '正在连接到 iPhone 上的 iDesk...',
+        lost: '连接已断开。请在 iPhone 上打开 iDesk，正在重连...',
+        clip: '剪贴板', files: '文件', search: '聚焦搜索', full: '全屏', exitFull: '退出全屏',
+        clipTitle: '共享剪贴板', clipPh: '输入或粘贴要发送到 iPhone 的文本...',
+        sendClip: '发送到 iPhone', copy: '复制', copied: '已复制', sentClip: '已发送到 iPhone 剪贴板',
+        receivedClip: '已从 iPhone 更新剪贴板', filesTitle: 'iDesk 文件', upload: '上传',
+        refresh: '刷新', download: '保存', emptyFiles: '下载文件夹中暂无文件。将文件拖放到此处即可上传。',
+        dropHint: '将文件拖放到任意位置即可上传到 iDesk 文件', uploading: '正在上传',
+        uploaded: '已上传', uploadErr: '上传失败',
+        codecTip: '切换画面传输模式（H.264 / JPEG）'
       }
     };
     const MsePlayer = (() => {
@@ -1119,7 +1131,8 @@ final class RemoteDisplay: ObservableObject {
       }
       return MsePlayer;
     })();
-    let lang = (navigator.language || '').toLowerCase().startsWith('vi') ? 'vi' : 'en';
+    const navLang = (navigator.language || '').toLowerCase();
+    let lang = navLang.startsWith('vi') ? 'vi' : navLang.startsWith('zh') ? 'zh' : 'en';
     const tr = k => I18N[lang][k] || I18N.en[k] || k;
     const c = document.getElementById('c'), v = document.getElementById('v'), g = c.getContext('2d'), msg = document.getElementById('msg'),
           kb = document.getElementById('kb'), dot = document.getElementById('dot'), bCodec = document.getElementById('bCodec'),
@@ -1222,7 +1235,7 @@ final class RemoteDisplay: ObservableObject {
       document.getElementById('bFiles').textContent = tr('files');
       document.getElementById('bSearch').textContent = tr('search');
       document.getElementById('bFull').textContent = document.fullscreenElement ? tr('exitFull') : tr('full');
-      document.getElementById('bLang').textContent = lang.toUpperCase();
+      document.getElementById('bLang').textContent = lang === 'zh' ? '中文' : lang.toUpperCase();
       document.getElementById('clipTitle').textContent = tr('clipTitle');
       clipText.placeholder = tr('clipPh');
       document.getElementById('clipSend').textContent = tr('sendClip');
@@ -1390,8 +1403,9 @@ final class RemoteDisplay: ObservableObject {
       else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
     });
     document.addEventListener('fullscreenchange', applyLang);
+    const LANGS = ['en', 'vi', 'zh'];
     document.getElementById('bLang').addEventListener('click', () => {
-      lang = lang === 'en' ? 'vi' : 'en';
+      lang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length];
       applyLang();
       if (filesDrawer.classList.contains('open')) refreshFiles();
     });

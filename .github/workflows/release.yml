@@ -85,6 +85,14 @@ jobs:
 
           Chạy app iOS bên trong iDesk: xem [App iOS từ file IPA](https://github.com/${{ github.repository }}/blob/main/README.vi.md#app-ios-từ-file-ipa).
 
+          ## 安装
+
+          1. 下载下方的 **iDesk-$VERSION.ipa**（未签名）。
+          2. 在签名应用（ESign、Feather、Scarlet 等）中打开、签名并安装。
+          3. 使用 USB-C 转 HDMI/DisplayPort 线缆将 iPhone 连接到显示器，或轻点**笔记本**通过 Wi-Fi 在浏览器中打开。
+
+          如需在 iDesk 中运行 iOS 应用，请参阅 [通过 IPA 文件运行 iOS 应用](https://github.com/${{ github.repository }}/blob/main/README.zh-CN.md#通过-ipa-文件运行-ios-应用)。
+
           **Full Changelog**: $COMPARE_URL
           EOF
           } > notes.md

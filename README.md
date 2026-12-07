@@ -6,7 +6,7 @@
 
 **Desktop mode for iPhone and iPad.** Connect a monitor, a TV or a laptop: the big screen gets a desktop with movable windows, a taskbar, desktop websites and iOS apps in windows. The iPhone becomes the trackpad and keyboard.
 
-[Tiếng Việt](README.vi.md) - Developed by [Kryvanta](https://github.com/Kryvanta) - See also: [Olyvexis](https://github.com/Kryvanta/Olyvexis), [Mirrovex](https://github.com/Kryvanta/Mirrovex), [Trilith](https://github.com/Kryvanta/Trilith)
+[Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) - Developed by [Kryvanta](https://github.com/Kryvanta) - See also: [Olyvexis](https://github.com/Kryvanta/Olyvexis), [Mirrovex](https://github.com/Kryvanta/Mirrovex), [Trilith](https://github.com/Kryvanta/Trilith)
 
 > **Experimental.** iDesk uses private UIKit APIs, is meant to be sideloaded, and a future iOS release may break parts of it.
 

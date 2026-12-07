@@ -202,10 +202,17 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate, @unchecked Sendabl
 // MARK: - Translation
 
 enum Translate {
-    /// The page through Google Translate, into the iPhone's language (Vietnamese on a Vietnamese iPhone).
+    /// The page through Google Translate, into the iPhone's language.
     static func url(for page: URL) -> URL? {
         guard Browsing.isWebPage(page) else { return nil }
-        let target = Locale.preferredLanguages.first.map { String($0.prefix(2)) } ?? "vi"
+        let target: String = {
+            guard let first = Locale.preferredLanguages.first else { return "en" }
+            if first.hasPrefix("zh-Hant") || first.hasPrefix("zh-TW") || first.hasPrefix("zh-HK") || first.hasPrefix("zh-MO") {
+                return "zh-TW"
+            }
+            if first.hasPrefix("zh") { return "zh-CN" }
+            return String(first.prefix(2))
+        }()
         var c = URLComponents(string: "https://translate.google.com/translate")!
         c.queryItems = [URLQueryItem(name: "sl", value: "auto"), URLQueryItem(name: "tl", value: target),
                         URLQueryItem(name: "u", value: page.absoluteString)]

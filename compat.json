@@ -6,21 +6,24 @@
       "name": "YouTube",
       "status": "partial",
       "vi": "Bản gốc có thể không phát được video.",
-      "en": "The original app may not play video."
+      "en": "The original app may not play video.",
+      "zh-Hans": "原版应用可能无法播放视频。"
     },
     {
       "id": "com.facebook.Facebook",
       "name": "Facebook",
       "status": "partial",
       "vi": "Có thể bị hỏi captcha khi đăng nhập.",
-      "en": "May ask for a captcha at sign-in."
+      "en": "May ask for a captcha at sign-in.",
+      "zh-Hans": "登录时可能会要求人机验证。"
     },
     {
       "id": "com.zhiliaoapp.musically",
       "name": "TikTok",
       "status": "works",
       "vi": "Chạy tốt.",
-      "en": "Works."
+      "en": "Works.",
+      "zh-Hans": "运行正常。"
     }
   ]
 }

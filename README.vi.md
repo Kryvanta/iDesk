@@ -6,7 +6,7 @@
 
 **Chế độ máy tính cho iPhone và iPad.** Nối với màn hình, TV hoặc laptop: màn hình lớn có desktop với cửa sổ, thanh tác vụ, trang web bản máy tính và app iOS chạy trong cửa sổ. iPhone thành trackpad và bàn phím.
 
-[English](README.md) - Phát triển bởi [Kryvanta](https://github.com/Kryvanta) - Xem thêm: [Olyvexis](https://github.com/Kryvanta/Olyvexis), [Mirrovex](https://github.com/Kryvanta/Mirrovex), [Trilith](https://github.com/Kryvanta/Trilith)
+[English](README.md) · [简体中文](README.zh-CN.md) - Phát triển bởi [Kryvanta](https://github.com/Kryvanta) - Xem thêm: [Olyvexis](https://github.com/Kryvanta/Olyvexis), [Mirrovex](https://github.com/Kryvanta/Mirrovex), [Trilith](https://github.com/Kryvanta/Trilith)
 
 > **Thử nghiệm.** iDesk dùng API riêng của UIKit, cài bằng cách sideload, và bản iOS sau có thể làm hỏng vài phần.
 
