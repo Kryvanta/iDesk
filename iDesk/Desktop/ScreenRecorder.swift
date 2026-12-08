@@ -134,9 +134,8 @@ extension DesktopModel {
     /// The red stop button on the taskbar while recording (left of the downloads button and the tray).
     var recordButtonRect: CGRect? {
         guard ScreenRecorder.shared.isRecording else { return nil }
-        let right = downloadsButtonRect?.minX ?? trayRect.minX
-        return CGRect(x: right - 94, y: trayRect.minY + (Layout.dockHeight - Layout.buttonHeight + 4) / 2,
-                      width: 86, height: Layout.buttonHeight - 4)
+        let right = downloadsButtonRect?.minX ?? navButtonRect(.search).minX
+        return CGRect(x: right - 94, y: 2, width: 86, height: Layout.menuBar - 4)
     }
 }
 
@@ -151,7 +150,7 @@ struct RecordButton: View {
                 Text(String(format: "%d:%02d", s / 60, s % 60)).font(.system(size: 12, weight: .semibold).monospacedDigit())
                 Image(systemName: "stop.fill").font(.system(size: 9))
             }
-            .frame(width: 86, height: Layout.buttonHeight - 4)
+            .frame(width: 86, height: Layout.menuBar - 4)
             .background(Capsule().fill(Color.red.opacity(hovered ? 0.45 : 0.28)))
         }
     }

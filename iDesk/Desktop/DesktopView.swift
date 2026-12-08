@@ -71,11 +71,15 @@ struct DesktopView: View {
 
                 if model.showDownloads {
                     DownloadsPanelView(model: model, cursor: model.cursor)
-                        .panelAppear(.bottom)
+                        .panelAppear(.topTrailing)
                 }
 
                 if model.showEmoji {
                     EmojiPanelView(model: model, cursor: model.cursor)
+                }
+
+                if model.menuBarVisible {
+                    MenuBarView(model: model, cursor: model.cursor)
                 }
 
                 if model.taskbarVisible {
@@ -103,7 +107,7 @@ struct DesktopView: View {
 
                 if model.showQuickPanel {
                     QuickPanelView(model: model, cursor: model.cursor)
-                        .panelAppear(.bottomTrailing)
+                        .panelAppear(.topTrailing)
                 }
 
                 if let banner = model.banner {
@@ -143,7 +147,7 @@ struct DesktopView: View {
                         .background(.regularMaterial, in: Capsule())
                         .shadow(color: .black.opacity(0.4), radius: 12, y: 4)
                         .frame(maxWidth: min(560, geo.size.width - 32))
-                        .padding(.top, 24)
+                        .padding(.top, Layout.menuBar + 12)
                         .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
                         .allowsHitTesting(false)
                 }
@@ -198,7 +202,7 @@ struct DesktopView: View {
 struct WallpaperView: View {
     let index: Int
     var image: UIImage?
-    var watermark = true
+    var watermark = false
 
     var body: some View {
         if index == DynamicWallpaper.index {
@@ -364,7 +368,7 @@ private struct WindowView: View {
         .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .stroke(focused ? Color.accentColor.opacity(0.7) : Color.white.opacity(0.12),
+                .stroke(Color.white.opacity(focused ? 0.22 : 0.12),
                         lineWidth: window.isFullscreen ? 0 : 1)
         )
         .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous)
@@ -631,16 +635,16 @@ private struct TitleButtons: View {
     var body: some View {
         let hovered = Layout.titleButtons(in: frame).contains(cursor.hover)
         let active = focused || hovered
-        HStack(spacing: 6) {
-            dot(.red, "xmark", 8, active, hovered)
-            dot(.yellow, "minus", 8, active, hovered)
-            dot(.green, "arrow.up.left.and.arrow.down.right", 7, active, hovered)
+        HStack(spacing: 8) {
+            dot(Color(red: 1, green: 0.37, blue: 0.34), "xmark", 7, active, hovered)
+            dot(Color(red: 1, green: 0.74, blue: 0.18), "minus", 7, active, hovered)
+            dot(Color(red: 0.16, green: 0.78, blue: 0.25), "arrow.up.left.and.arrow.down.right", 6, active, hovered)
         }
     }
 
     private func dot(_ c: Color, _ symbol: String, _ size: CGFloat, _ active: Bool, _ hovered: Bool) -> some View {
         Circle().fill(active ? c : Color(white: 0.35))
-            .frame(width: 16, height: 16)
+            .frame(width: 12, height: 12)
             .overlay(Image(systemName: symbol)
                 .font(.system(size: size, weight: .bold))
                 .foregroundStyle(.black.opacity(0.6))
@@ -839,23 +843,64 @@ final class GuestContainerView: UIView {
     }
 }
 
-// MARK: - Taskbar
+// MARK: - Menu bar
 
-/// A single bottom bar for app controls, running windows, and system status.
-private struct TaskbarView: View {
+/// The bar across the top, as on a Mac: system menu, the window in front, then status items. Positions come from
+/// DesktopModel, which clicks use too.
+private struct MenuBarView: View {
     @ObservedObject var model: DesktopModel
     @ObservedObject var cursor: CursorModel
 
     var body: some View {
         let p = cursor.hover
+        let system = model.systemMenuRect, app = model.appMenuRect, search = model.navButtonRect(.search)
         ZStack(alignment: .topLeading) {
             Rectangle()
-                .fill(.regularMaterial)
-                .overlay(alignment: .top) {
-                    Rectangle().fill(Color.white.opacity(0.14)).frame(height: 1)
-                }
-                .frame(width: model.screenSize.width, height: Layout.taskbar)
-                .offset(y: model.taskbarTop)
+                .fill(.ultraThinMaterial)
+                .frame(width: model.screenSize.width, height: Layout.menuBar)
+            item(system, p) { Image(systemName: "square.grid.2x2.fill") }
+            item(app, p) { Text(verbatim: model.appMenuTitle).font(.system(size: 13, weight: .bold)).lineLimit(1) }
+            if let r = model.recordButtonRect {
+                RecordButton(hovered: r.contains(p))
+                    .offset(x: r.minX, y: r.minY)
+            }
+            if let r = model.downloadsButtonRect {
+                DownloadsButton(hovered: r.contains(p), open: model.showDownloads)
+                    .offset(x: r.minX, y: r.minY)
+            }
+            item(search, p) { Image(systemName: "magnifyingglass") }
+            TrayView(compact: Layout.trayWidth(for: model.screenSize.width) < 290)
+                .frame(width: model.trayRect.width, height: model.trayRect.height)
+                .offset(x: model.trayRect.minX, y: model.trayRect.minY)
+        }
+    }
+
+    private func item<Content: View>(_ r: CGRect, _ p: CGPoint, @ViewBuilder _ content: () -> Content) -> some View {
+        content()
+            .font(.system(size: 13, weight: .medium))
+            .padding(.horizontal, 6)
+            .frame(width: r.width, height: r.height)
+            .background(RoundedRectangle(cornerRadius: 5).fill(r.contains(p) ? Color.white.opacity(0.16) : .clear))
+            .offset(x: r.minX, y: r.minY)
+    }
+}
+
+// MARK: - Dock
+
+/// A floating Dock: the app menu, apps with a dot under the running ones, Recent apps and Trash.
+private struct TaskbarView: View {
+    @ObservedObject var model: DesktopModel
+    @ObservedObject var cursor: CursorModel
+
+    var body: some View {
+        let p = cursor.hover, dock = model.dockRect
+        ZStack(alignment: .topLeading) {
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(.ultraThinMaterial)
+                .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Color.white.opacity(0.18), lineWidth: 1))
+                .shadow(color: .black.opacity(0.35), radius: 16, y: 6)
+                .frame(width: dock.width, height: dock.height)
+                .offset(x: dock.minX, y: dock.minY)
             ForEach(Array(model.dockSlots.enumerated()), id: \.offset) { _, slot in
                 slotView(slot, p)
                     .offset(x: slot.rect.minX, y: slot.rect.minY)
@@ -865,61 +910,48 @@ private struct TaskbarView: View {
                     .frame(width: r.width, height: r.height)
                     .offset(x: r.minX, y: r.minY)
             }
-            if let r = model.recordButtonRect {
-                RecordButton(hovered: r.contains(p))
-                    .offset(x: r.minX, y: r.minY)
-            }
-            if let r = model.downloadsButtonRect {
-                DownloadsButton(hovered: r.contains(p), open: model.showDownloads)
-                    .offset(x: r.minX, y: r.minY)
-            }
-            TrayView(compact: Layout.trayWidth(for: model.screenSize.width) < 290)
-                .frame(width: model.trayRect.width, height: model.trayRect.height)
-                .offset(x: model.trayRect.minX, y: model.trayRect.minY)
-
-            // Right corner: show desktop
-            Rectangle()
-                .fill(model.showDesktopRect.contains(p) ? Color.white.opacity(0.2) : Color.clear)
-                .frame(width: model.showDesktopRect.width, height: model.showDesktopRect.height)
-                .offset(x: model.showDesktopRect.minX, y: model.showDesktopRect.minY)
         }
     }
 
     @ViewBuilder private func slotView(_ slot: DesktopModel.DockSlot, _ p: CGPoint) -> some View {
+        let size = slot.rect.width - 4
         switch slot.kind {
-        case .launcher: systemSlot("circle.grid.3x3.fill", slot, active: model.showLauncher, p)
-        case .search: systemSlot("magnifyingglass", slot, active: model.showSpotlight, p)
+        case .launcher: systemSlot("square.grid.3x3.fill", slot, active: model.showLauncher, p)
         case .recents: systemSlot("square.stack.3d.up", slot, active: model.recents != nil, p)
-        case .home: systemSlot("house", slot, active: false, p)
-        case .back: systemSlot("chevron.backward", slot, active: false, p)
+        case .trash: systemSlot("trash.fill", slot, active: false, p)
         case .workspace(let n): workspaceSlot(n, slot, p)
         case nil:
             if let w = slot.entry?.window {
-                WindowSlot(window: w, focused: w.id == model.focusedID, hovered: slot.rect.contains(p))
+                WindowSlot(window: w, focused: w.id == model.focusedID, hovered: slot.rect.contains(p), size: size)
                     .frame(width: slot.rect.width, height: slot.rect.height)
             } else if case let .pinned(shortcut, _)? = slot.entry {
-                AppIcon(shortcut: shortcut, size: min(30, slot.rect.height - 10))
-                    .frame(width: slot.rect.width, height: slot.rect.height)
-                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(slot.rect.contains(p) ? Color.white.opacity(0.14) : .clear))
+                VStack(spacing: 2) {
+                    AppIcon(shortcut: shortcut, size: size)
+                    Color.clear.frame(width: 4, height: 4)
+                }
+                .frame(width: slot.rect.width, height: slot.rect.height)
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(slot.rect.contains(p) ? Color.white.opacity(0.14) : .clear))
             }
         }
     }
 
-    // System buttons as iOS-style squircle icons (0.9.19).
+    // System buttons as squircle icons, the same size as the apps.
     private func systemSlot(_ name: String, _ slot: DesktopModel.DockSlot, active: Bool, _ p: CGPoint) -> some View {
-        let s = min(30, slot.rect.height - 10)
-        return Image(systemName: name)
-            .font(.system(size: s * 0.46, weight: .semibold))
-            .foregroundStyle(.white)
-            .frame(width: s, height: s)
-            .background(RoundedRectangle(cornerRadius: s * 0.26, style: .continuous)
-                .fill(active ? Color.accentColor
-                      : Color(white: 0.26).opacity(0.9))
-                .shadow(color: .black.opacity(0.3), radius: 2, y: 1))
-            .frame(width: slot.rect.width, height: slot.rect.height)
-            .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(slot.rect.contains(p) ? Color.white.opacity(0.14) : .clear))
+        let s = slot.rect.width - 4
+        return VStack(spacing: 2) {
+            Image(systemName: name)
+                .font(.system(size: s * 0.46, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: s, height: s)
+                .background(RoundedRectangle(cornerRadius: s * 0.24, style: .continuous)
+                    .fill(active ? Color.accentColor : Color(white: 0.3).opacity(0.9))
+                    .shadow(color: .black.opacity(0.3), radius: 2, y: 1))
+            Color.clear.frame(width: 4, height: 4)
+        }
+        .frame(width: slot.rect.width, height: slot.rect.height)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+            .fill(slot.rect.contains(p) ? Color.white.opacity(0.14) : .clear))
     }
 
     // Workspaces (when turned on): the one shown is highlighted, a dot marks those with windows.
@@ -940,12 +972,13 @@ private struct TaskbarView: View {
     }
 }
 
-/// A running window in the dock: its app icon, a dot under it (accent when focused, grey
-/// otherwise), dimmed while minimized so it reads as parked (0.9.18).
+/// A running window in the dock: its app icon, a dot under it (brighter when focused), dimmed while
+/// minimized so it reads as parked (0.9.18).
 private struct WindowSlot: View {
     @ObservedObject var window: DeskWindow
     let focused: Bool
     let hovered: Bool
+    let size: CGFloat
 
     var body: some View {
         let active = focused && !window.isMinimized
@@ -954,22 +987,21 @@ private struct WindowSlot: View {
                 if let icon = window.icon {
                     Image(uiImage: icon).resizable()
                 } else {
-                    Image(systemName: window.symbol).font(.system(size: 14, weight: .semibold))
+                    Image(systemName: window.symbol).font(.system(size: size * 0.46, weight: .semibold))
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(RoundedRectangle(cornerRadius: 7, style: .continuous)
-                            .fill(Color(white: 0.28)))
+                        .background(Color(white: 0.28))
                 }
             }
-            .frame(width: 28, height: 28)
-            .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+            .frame(width: size, height: size)
+            .clipShape(RoundedRectangle(cornerRadius: size * 0.24, style: .continuous))
             .shadow(color: .black.opacity(0.3), radius: 2, y: 1)
             .opacity(window.isMinimized ? 0.55 : 1)
             Circle()
-                .fill(active ? Color.accentColor : Color.white.opacity(0.55))
+                .fill(Color.white.opacity(active ? 1 : 0.55))
                 .frame(width: 4, height: 4)
         }
-        .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
             .fill(hovered ? Color.white.opacity(0.14) : .clear))
     }
 }
@@ -1015,17 +1047,17 @@ private struct TrayView: View {
                     }
                     .foregroundStyle(level <= 0.2 && UIDevice.current.batteryState == .unplugged ? Color.orange : Color.primary)
                 }
-                VStack(alignment: .trailing, spacing: 1) {
-                    Text(ctx.date.formatted(date: .omitted, time: .shortened))
-                        .font(.system(size: 13, weight: .medium).monospacedDigit())
+                Image(systemName: "switch.2")
+                HStack(spacing: 6) {
                     if !compact {
-                        Text(ctx.date.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year()))
-                            .font(.system(size: 11).monospacedDigit())
-                            .foregroundStyle(.secondary)
+                        Text(ctx.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
                     }
+                    Text(ctx.date.formatted(date: .omitted, time: .shortened)).monospacedDigit()
                 }
+                .font(.system(size: 13, weight: .medium))
+                .lineLimit(1)
             }
-            .padding(.trailing, 12)
+            .padding(.trailing, 6)
             .frame(maxWidth: .infinity, alignment: .trailing)
         }
     }
@@ -1637,8 +1669,8 @@ private struct CursorView: View {
 private struct ArrowCursor: View {
     var body: some View {
         ArrowShape()
-            .fill(.white)
-            .overlay(ArrowShape().stroke(.black, lineWidth: 1))
+            .fill(.black)
+            .overlay(ArrowShape().stroke(.white, lineWidth: 1.2))
             .shadow(color: .black.opacity(0.45), radius: 2, y: 1)
     }
 }

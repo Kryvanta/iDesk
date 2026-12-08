@@ -282,15 +282,15 @@ extension DesktopModel {
         let store = WidgetStore.shared
         let size = CGSize(width: WidgetKind.width, height: k.height)
         if let p = store.positions[k] {
-            let x = min(max(0, p.x), screenSize.width - size.width), y = min(max(0, p.y), desktopArea.maxY - size.height)
+            let x = min(max(0, p.x), screenSize.width - size.width), y = min(max(desktopArea.minY, p.y), desktopArea.maxY - size.height)
             return CGRect(origin: CGPoint(x: x, y: y), size: size)
         }
-        var y: CGFloat = 24
+        var y = Layout.menuBar + 16
         for other in store.enabled where store.positions[other] == nil {
             if other == k { break }
             y += other.height + 12
         }
-        return CGRect(x: screenSize.width - size.width - 24, y: y, width: size.width, height: size.height)
+        return CGRect(x: 24, y: y, width: size.width, height: size.height)      // the icons have the right side
     }
 
     /// The shown widget under the pointer (widgets lie on the desktop, under the windows).

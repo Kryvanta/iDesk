@@ -46,6 +46,7 @@ struct SettingsSheet: View {
     @AppStorage(InputSettings.alwaysShowMouseModeKey) private var alwaysShowMouseMode = false
     @State private var displayMode = ExternalDisplay.resolution.map { ExternalDisplay.name(of: $0) } ?? "auto"
     @State private var fitsOverscan = ExternalDisplay.fitsOverscan
+    @State private var uiScale = ExternalDisplay.uiScale
     @State private var ownProcess = DesktopModel.appsInOwnProcess
 
     /// What the connected display offers, plus the usual TV/monitor modes for choosing ahead of time.
@@ -90,6 +91,11 @@ struct SettingsSheet: View {
                     } label: {
                         Label("Display resolution", systemImage: "rectangle.expand.vertical")
                     }
+                    Picker(selection: $uiScale) {
+                        ForEach(ExternalDisplay.scales, id: \.self) { Text(verbatim: "\(Int($0 * 100)) %").tag($0) }
+                    } label: {
+                        Label("Scaling", systemImage: "plus.magnifyingglass")
+                    }
                     Toggle(isOn: $fitsOverscan) {
                         Label("Fit a TV's visible area (overscan)", systemImage: "tv")
                     }
@@ -103,6 +109,7 @@ struct SettingsSheet: View {
                     if let size = ExternalDisplay.parseResolution(tag) { ExternalDisplay.resolution = size }
                 }
                 .onChange(of: fitsOverscan) { _, v in ExternalDisplay.fitsOverscan = v }
+                .onChange(of: uiScale) { _, v in ExternalDisplay.uiScale = v }
 
                 Section {
                     Toggle(isOn: $alwaysShowMouseMode) {

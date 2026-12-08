@@ -341,6 +341,8 @@ enum DesktopPages {
             "resolution": ExternalDisplay.resolution.map(ExternalDisplay.name) ?? "",
             "current": ExternalDisplay.currentResolution.map { "\(Int($0.width)) × \(Int($0.height))" } ?? "",
             "overscan": ExternalDisplay.fitsOverscan,
+            "scale": Int(ExternalDisplay.uiScale * 100),
+            "scales": ExternalDisplay.scales.map { Int($0 * 100) },
             "wallpaper": m.wallpaper,
             "dynamic": DynamicWallpaper.cssColors(at: Date()),
             "night": NightFilter.mode.rawValue,
@@ -504,6 +506,10 @@ enum DesktopPages {
             PageZoom.set(1.3)
             m.iconSize = 2
             m.showToast(String(localized: "TV mode: 720p, larger text and icons. Pick Automatic under Resolution to go back."))
+        case (.settings, "scale"):
+            if let percent = Int(value), ExternalDisplay.scales.contains(Double(percent) / 100) {
+                ExternalDisplay.uiScale = Double(percent) / 100
+            }
         case (.settings, "overscan"):
             ExternalDisplay.fitsOverscan.toggle()
         case (.settings, "wallpaper"):
@@ -744,6 +750,7 @@ enum DesktopPages {
             "display": String(localized: "Displays"), "brightness": String(localized: "Brightness"),
             "resolution": String(localized: "Resolution"), "auto": String(localized: "Automatic"),
             "overscan": String(localized: "Fit the picture inside a TV's edges (overscan)"),
+            "scale": String(localized: "Scaling"),
             "wallpaper": String(localized: "Wallpaper"), "photo": String(localized: "Choose a photo on the iPhone…"),
             "nightFilter": String(localized: "Night filter"), "off": String(localized: "Off"),
             "schedule": String(localized: "21:00-7:00"), "always": String(localized: "Always"),
@@ -987,6 +994,9 @@ enum DesktopPages {
           });
           h += `</div></div>`;
         }
+        if (s.current) h += `<div class="row"><div class="label">${esc(T.scale)}</div><div class="seg">`
+          + s.scales.map(n => `<button class="${s.scale === n ? 'on' : ''}" onclick="send('scale', ${n})">${n}%</button>`).join('')
+          + `</div></div>`;
         h += toggle('overscan', s.overscan, T.overscan) + `</div>`;
       }
       h += `<div class="card"><div class="row"><div class="label">${esc(T.zoom)}</div><div class="seg">`

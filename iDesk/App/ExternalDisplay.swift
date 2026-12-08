@@ -10,6 +10,26 @@ enum ExternalDisplay {
     private static let modeKey = "iDesk.displayMode"        // "1920x1080", or absent for the display's own choice
     private static let overscanKey = "iDesk.overscan"       // true: shrink the picture to fit a TV's visible area
 
+    private static let scaleKey = "iDesk.uiScale"
+    static let scales: [Double] = [0.8, 1, 1.25, 1.5, 1.75, 2]
+    static let scaleChanged = Notification.Name("iDeskUIScale")
+
+    /// How large iDesk draws its desktop, apart from the resolution (1: as is; less: more room).
+    static var uiScale: Double {
+        get { UserDefaults.standard.object(forKey: scaleKey) as? Double ?? 1 }
+        set {
+            UserDefaults.standard.set(newValue, forKey: scaleKey)
+            NotificationCenter.default.post(name: scaleChanged, object: nil)
+        }
+    }
+
+    /// The scale used on a screen this wide: never so large that the desktop gets narrower than 960 points.
+    static func effectiveScale(forWidth width: CGFloat) -> CGFloat {
+        let k = min(CGFloat(uiScale), max(1, width / 960))
+        assert(k > 0 && (k <= 1 || width / k >= 959))
+        return k
+    }
+
     static func connected(_ screen: UIScreen) {
         self.screen = screen
         apply()
