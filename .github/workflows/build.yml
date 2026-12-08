@@ -1,6 +1,6 @@
 name: Build
 
-# Builds the unsigned IPA only when started by hand (Actions › Build › Run workflow). Releases build on their own
+# Builds the unsigned IPA only when started by hand (Actions > Build > Run workflow). Releases build on their own
 # when a v* tag is pushed, so pushes to main and pull requests don't use Actions minutes.
 on:
   workflow_dispatch:

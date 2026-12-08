@@ -367,6 +367,7 @@ enum DesktopPages {
             "scroll": String(format: "%.1f×", Double(InputSettings.scrollSpeed)),
             "natural": InputSettings.naturalScrolling,
             "mouseModeButton": InputSettings.alwaysShowMouseMode,
+            "autoKeyboard": InputSettings.autoKeyboard,
             "version": Bundle.iDesk.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "",
             "autoUpdate": UpdateChecker.shared.automatic,
             "update": UpdateChecker.shared.available?.version ?? "",
@@ -557,6 +558,8 @@ enum DesktopPages {
             InputSettings.naturalScrolling = value == "1"
         case (.settings, "mouseModeButton"):
             InputSettings.alwaysShowMouseMode.toggle()
+        case (.settings, "autoKeyboard"):
+            InputSettings.autoKeyboard.toggle()
         case (.settings, "resetSpeeds"):
             UserDefaults.standard.removeObject(forKey: InputSettings.pointerKey)
             UserDefaults.standard.removeObject(forKey: InputSettings.scrollKey)
@@ -672,7 +675,7 @@ enum DesktopPages {
         guard exportProgress == nil else { return }
         exportProgress = 0
         refresh()
-        GuestStore.shared.exportForESign(progress: { value in
+        GuestStore.shared.exportForSigning(progress: { value in
             DispatchQueue.main.async { if exportProgress != nil { exportProgress = value; refresh() } }
         }, completion: { result in
             exportProgress = nil
@@ -680,7 +683,7 @@ enum DesktopPages {
             switch result {
             case .success(let file):
                 ShareSheet.present(file)
-                DesktopModel.shared.showToast(String(localized: "Pick ESign (or your signing app) on the iPhone."))
+                DesktopModel.shared.showToast(String(localized: "Pick your signing app on the iPhone."))
             case .failure(let error):
                 DesktopModel.shared.showToast(String(localized: "Could not create the file: \(error.localizedDescription)"))
             }
@@ -710,7 +713,7 @@ enum DesktopPages {
             "howTo": String(localized: "How to add an iOS app"),
             "step1": String(localized: "Get a decrypted IPA file of the app. Copies from the App Store are encrypted and can't run."),
             "step2": String(localized: "Click “Add IPA files…” above and choose it on the iPhone (or download it and click Install in Files)."),
-            "step3": String(localized: "Click “Install new apps into iDesk” and pick ESign on the iPhone: it signs iDesk again with the apps inside and installs it."),
+            "step3": String(localized: "Click “Install new apps into iDesk” and pick your signing app on the iPhone: it signs iDesk again with the apps inside and installs it."),
             "step4": String(localized: "Open iDesk again: the apps are in the app menu. Not every app works inside iDesk."),
             "webNote": String(localized: "App Store apps can't open here: use their websites."),
             "open": String(localized: "Open"), "focus": String(localized: "Show"),
@@ -789,6 +792,7 @@ enum DesktopPages {
             "scroll": String(localized: "Scrolling speed"), "reset": String(localized: "Reset to defaults"),
             "accessibility": String(localized: "Accessibility"),
             "mouseModeButton": String(localized: "Always show the mouse mode button"),
+            "autoKeyboard": String(localized: "Auto-open keyboard on text fields"),
             "about": String(localized: "Version"),
         ]
         let initial = json(state(page)), t = json(strings)
@@ -821,7 +825,7 @@ enum DesktopPages {
         .nav { display: flex; align-items: center; gap: 9px; width: 100%; height: 30px; background: transparent; color: #e5e5ea; text-align: left;
                padding: 0 8px; margin-bottom: 1px; border-radius: 6px; font-size: 13px; font-weight: 450; border: 0; cursor: pointer; }
         .nav:hover { background: rgba(255,255,255,.06); }
-        .nav.on { background: #0063e1; color: #fff; font-weight: 500; }
+        .nav.on { background: #0a84ff; color: #fff; font-weight: 500; }
         .nav .ic { width: 20px; height: 20px; flex: none; display: inline-flex; align-items: center; justify-content: center;
                    border-radius: 5px; color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }
         .nav .ic.darkic { border: 1px solid rgba(255,255,255,.16); }
@@ -854,7 +858,7 @@ enum DesktopPages {
                  font-size: 13px; cursor: pointer; }
         button:hover { background: rgba(255,255,255,.16); }
         button.primary { background: #0a84ff; color: #fff; }
-        button.primary:hover { background: #3797ff; }
+        button.primary:hover { background: #409cff; }
         button.danger { color: #ff8a80; }
         button:disabled { opacity: .45; }
         .round { width: 28px; height: 28px; padding: 0; border-radius: 14px; font-size: 16px; }
@@ -877,13 +881,13 @@ enum DesktopPages {
         .app .info { flex: 1; min-width: 0; }
         .app .name { font-weight: 600; }
         .app .status { font-size: 12px; margin-top: 3px; }
-        .good { color: #30d158; } .warn { color: #ff9f0a; } .bad { color: #ff6961; } .muted { color: #8e8e93; }
+        .good { color: #30d158; } .warn { color: #ff9f0a; } .bad { color: #ff453a; } .muted { color: #8e8e8e; }
         .actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
         .head { display: flex; align-items: flex-end; gap: 12px; }
         .head .grow { flex: 1; }
         .bar { height: 8px; border-radius: 4px; background: #3a3a40; overflow: hidden; margin-top: 8px; }
         .bar div { height: 100%; background: #0a84ff; }
-        a { color: #8ab4ff; text-decoration: none; } a:hover { text-decoration: underline; }
+        a { color: #409cff; text-decoration: none; } a:hover { text-decoration: underline; }
         input { background: #2c2c30; color: #eee; border: 0; border-radius: 8px; padding: 8px 12px; font: inherit;
                 font-size: 14px; width: 220px; -webkit-user-select: text; user-select: text; }
         .seg button.on, button.on { background: #0a84ff; color: #fff; }
@@ -958,7 +962,9 @@ enum DesktopPages {
         + `</div></div>`;
       h += `<div class="card"><div class="row"><div class="label">${esc(T.about)}</div><span class="sub">iDesk ${esc(s.version)}</span></div></div>`;
 
-      h += '@@access@@' + `<div class="card">` + toggle('mouseModeButton', s.mouseModeButton, T.mouseModeButton) + `</div>`;
+      h += '@@access@@' + `<div class="card">`
+        + toggle('autoKeyboard', s.autoKeyboard, T.autoKeyboard)
+        + toggle('mouseModeButton', s.mouseModeButton, T.mouseModeButton) + `</div>`;
 
       h += '@@desktop@@' + `<div class="card">` + toggle('autoHide', s.autoHide, T.autoHide)
         + toggle('widgets', s.widgets, T.widgets) + toggle('dnd', s.dnd, T.dnd)

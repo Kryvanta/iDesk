@@ -46,7 +46,7 @@ struct WelcomeView: View {
         Page(symbol: "shippingbox", title: "Adding an iOS app", lines: [
             "Get a decrypted IPA file of the app. Copies from the App Store are encrypted and can't run.",
             "Tap Apps on the trackpad (the box button), then add the IPA file.",
-            "Tap “Install new apps into iDesk” and pick ESign: it signs iDesk again with the apps inside and installs it.",
+            "Tap “Install new apps into iDesk” and pick your signing app: it signs iDesk again with the apps inside and installs it.",
             "Open iDesk again: the apps are in the app menu, and open as windows.",
         ], numbered: true),
     ]

@@ -26,7 +26,7 @@ struct ProvisioningProfile {
 }
 
 /// Files the user picks when importing a certificate: .p12, .mobileprovision, pass.txt,
-/// or an ESign-style .zip with all three. A mistakenly picked IPA is recognized too.
+/// or a certificate .zip containing all three. A mistakenly picked IPA is recognized too.
 struct CertificateFiles {
     var p12: Data?
     var profile: Data?

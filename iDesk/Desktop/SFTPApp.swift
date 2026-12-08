@@ -449,7 +449,7 @@ final class SFTPManager: @unchecked Sendable {
         button { background: #2c2c31; color: #eee; border: 1px solid #3a3a40; border-radius: 7px; padding: 6px 11px; font: inherit; cursor: pointer; }
         button:hover { background: #36363c; }
         button.primary { background: #0a84ff; border-color: #0a84ff; color: #fff; font-weight: 600; }
-        button.danger { color: #ff6961; }
+        button.danger { color: #ff453a; }
         input { background: #2c2c31; color: #eee; border: 1px solid #3a3a40; border-radius: 7px; padding: 7px 10px; font: inherit; box-sizing: border-box; }
         .wrap { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
         .card { max-width: 540px; width: 100%; margin: 20px auto; background: #232327; border: 1px solid #2f2f34; border-radius: 12px; padding: 18px; }

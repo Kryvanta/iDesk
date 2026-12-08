@@ -294,7 +294,7 @@ enum FileStore {
     .grow { flex: 1; min-width: 0; }
     .bar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
     .crumbs { display: flex; align-items: center; gap: 4px; font-size: 14px; min-width: 0; flex-wrap: wrap; }
-    .crumbs a { color: #8ab4ff; cursor: default; text-decoration: none; padding: 3px 5px; border-radius: 5px; }
+    .crumbs a { color: #409cff; cursor: default; text-decoration: none; padding: 3px 5px; border-radius: 5px; }
     .crumbs a:hover { background: #2c2c30; }
     .crumbs span { color: #666; }
     input { background: #26262a; color: #eee; border: 1px solid #3a3a40; border-radius: 7px; padding: 7px 10px; font: inherit; font-size: 13px; }
@@ -303,8 +303,8 @@ enum FileStore {
     button { background: #2c2c30; color: #eee; border: 0; border-radius: 7px; padding: 7px 11px; font: inherit; font-size: 13px; white-space: nowrap; }
     button:hover { background: #3a3a40; }
     button.on { background: #0a84ff; color: #fff; }
-    button.primary { background: #0a84ff; color: #fff; } button.primary:hover { background: #3797ff; }
-    .danger { color: #ff8a80; }
+    button.primary { background: #0a84ff; color: #fff; } button.primary:hover { background: #409cff; }
+    .danger { color: #ff453a; }
     .seg { display: inline-flex; gap: 2px; background: #222226; border-radius: 8px; padding: 2px; }
     .seg button { padding: 5px 9px; }
     table { width: 100%; border-collapse: collapse; }

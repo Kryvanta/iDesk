@@ -1,14 +1,12 @@
 #!/bin/bash
-# Rebuilds the iSH-ARM64 static libraries in this directory (lib/) from source,
-# in the iDesk xtool/Linux build lane (no macOS, no Xcode). Mirrors OpenMinis'
-# deps/build_ish.sh (github.com/OpenMinis/OpenMinis), with the cross file
-# pointing at the lane's swift60 clang + iPhoneOS SDK bundle.
+# Rebuilds the embedded Alpine Linux ARM64 kernel static libraries in lib/ from source,
+# targeting iPhoneOS with clang + the iOS SDK bundle.
 #
-# Prereqs in the lane: pip3 install meson ninja; swift60 toolchain at
+# Prereqs: pip3 install meson ninja; swift60 toolchain at
 # /home/sandbox/swift60; the iOS SDK bundle under ~/.swiftpm/swift-sdks.
 set -e
 
-ISH=/tmp/ish                       # clone of github.com/OpenMinis/ish-arm64, branch feature-arm64
+ISH=/tmp/ish                       # local checkout of the Alpine ARM64 kernel sources
 SWIFT=/home/sandbox/swift60/usr/bin
 SDK=$(find /home/sandbox/.swiftpm/swift-sdks -maxdepth 6 -name 'iPhoneOS.sdk' -type d | head -1)
 

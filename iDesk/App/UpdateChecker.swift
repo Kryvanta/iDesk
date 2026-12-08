@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// Looks for a newer iDesk on GitHub Releases (Kryvanta/iDesk): at launch and on return, at most hourly, unless off in
-/// Settings > Help, and from "Check for updates" there. Nothing is sent but the request itself.
+/// Hourly GitHub Releases update checker for Kryvanta/iDesk.
 final class UpdateChecker: ObservableObject {
     static let shared = UpdateChecker()
 
@@ -31,8 +30,7 @@ final class UpdateChecker: ObservableObject {
         set { UserDefaults.standard.set(newValue, forKey: Self.autoKey); objectWillChange.send() }
     }
 
-    /// At launch and whenever iDesk comes back to the front: at most once an hour (a release published since the last
-    /// look is seen the next time iDesk opens, not a day later).
+    /// Throttles automatic checks to at most once per hour.
     func checkIfDue() {
         guard automatic else { return }
         let last = UserDefaults.standard.double(forKey: Self.lastKey)
@@ -126,8 +124,8 @@ final class UpdateChecker: ObservableObject {
     @Published private(set) var step: Step?
     private var progressObservation: NSKeyValueObservation?
 
-    /// Downloads the new iDesk, puts the iOS apps of this iDesk into it, and hands the one IPA to the signing app
-    /// (ESign, etc.): signing and installing it updates iDesk and keeps the apps. Without apps, the new IPA goes as it is.
+    /// Downloads the new iDesk, puts the iOS apps of this iDesk into it, and hands the IPA to your
+    /// signing app: signing and installing it updates iDesk and keeps the apps. Without apps, the new IPA goes as it is.
     func download() {
         guard let release = available, step == nil else { return }
         guard let ipa = release.ipa else { UIApplication.shared.open(release.page); return }
@@ -168,7 +166,7 @@ final class UpdateChecker: ObservableObject {
         guard hasApps else {
             step = nil
             ShareSheet.present(ipa)
-            model.showToast(String(localized: "Pick ESign (or your signing app) on the iPhone to install iDesk \(version)."))
+            model.showToast(String(localized: "Pick your signing app on the iPhone to install iDesk \(version)."))
             return
         }
         step = .packaging(0)
@@ -185,7 +183,7 @@ final class UpdateChecker: ObservableObject {
                     model.showToast(String(localized: "The downloaded file is not an iDesk IPA."))
                     return
                 }
-                GuestStore.shared.exportForESign(base: app, progress: { v in
+                GuestStore.shared.exportForSigning(base: app, progress: { v in
                     DispatchQueue.main.async { self.step = .packaging(v) }
                 }, completion: { result in
                     self.step = nil
@@ -194,7 +192,7 @@ final class UpdateChecker: ObservableObject {
                     switch result {
                     case .success(let file):
                         ShareSheet.present(file)
-                        model.showToast(String(localized: "iDesk \(version) with your apps is ready: pick ESign (or your signing app) on the iPhone."))
+                        model.showToast(String(localized: "iDesk \(version) with your apps is ready: pick your signing app on the iPhone."))
                     case .failure(let error):
                         model.showToast(String(localized: "Could not package the update: \(error.localizedDescription)"))
                     }

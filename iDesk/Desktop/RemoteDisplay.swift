@@ -841,11 +841,11 @@ final class RemoteDisplay: ObservableObject {
     <!doctype html><html><head><meta charset="utf-8"><title>iDesk</title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <style>
-    :root{--bg:#000;--panel:rgba(28,28,32,.9);--border:rgba(255,255,255,.14);--text:#f2f2f7;--muted:#a0a0ab;--accent:#0a84ff}
+    :root{--bg:#000000;--panel:rgba(16,16,16,.92);--border:#262626;--text:#ffffff;--muted:#ababab;--accent:#0a84ff;--accent-bright:#409cff}
     html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;font:14px -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;color:var(--text)}
     canvas,video{position:fixed;inset:0;margin:auto;max-width:100vw;max-height:100vh;width:100vw;height:100vh;object-fit:contain;outline:none;cursor:default;touch-action:none;image-rendering:auto}
     #v{display:none}
-    #msg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;line-height:1.6;color:#d8d8df;z-index:20}
+    #msg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;line-height:1.6;color:var(--muted);z-index:20}
     #hud{position:fixed;top:12px;right:12px;z-index:40;display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:999px;background:var(--panel);border:1px solid var(--border);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 8px 28px rgba(0,0,0,.45)}
     .dot{width:8px;height:8px;border-radius:50%;background:#ff9f0a;margin:0 4px}
     .dot.on{background:#30d158}

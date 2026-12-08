@@ -42,7 +42,7 @@ final class ClipboardHistory: ObservableObject {
         add(image: image)
     }
 
-    /// An iOS app was asked to copy (⌘C / ⌘X): it runs inside iDesk, so what it put on the clipboard can be read
+    /// An iOS app was asked to copy (Cmd+C / Cmd+X): it runs inside iDesk, so what it put on the clipboard can be read
     /// without iOS asking. Read only if the clipboard did change since `before` (otherwise it still holds what
     /// another app copied).
     func noteAppCopy(since before: Int) {

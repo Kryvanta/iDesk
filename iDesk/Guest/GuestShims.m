@@ -13,37 +13,15 @@
 #import <sys/mman.h>
 #import <dlfcn.h>
 
-// A guest app is loaded into iDesk's process. Every app then meets the same differences from a normal launch,
-// whatever the app is. This file handles them all in one place, never per app:
-//
-// 1. Entitlements are iDesk's, not the guest's.
-//    - Keychain: an explicit access group (shared between a vendor's apps) is refused (errSecMissingEntitlement).
-//      It is removed from the guest's SecItem* calls, so items live in iDesk's default group.
-//    - App Groups: a missing group container is replaced by a folder in iDesk's Library.
-//    - CloudKit crashes without the iCloud entitlement: the guest gets an inert container instead.
-//    - HealthKit throws without its entitlement: the authorization request is answered "denied" instead.
-// 2. The app has already launched.
-//    - main() calling UIApplicationMain: recorded (which delegate / UIApplication class the app wants) and stopped,
-//      instead of UIKit refusing a second UIApplication. iDesk then drives the lifecycle with that delegate.
-//    - BGTaskScheduler only accepts registrations before launch finishes, and throws afterwards: ignored.
-//    - Fonts listed in UIAppFonts were never registered (UIKit reads iDesk's Info.plist): registered here.
-// 3. The process belongs to iDesk, and possibly to several guest apps at once.
-//    - NSBundle.mainBundle and CFBundleGetMainBundle return the bundle of the app whose code asks.
-//    - So do UIApplication.delegate, the key window and `windows` (the asking app's window comes first).
-//    - iDesk's own texts are still found when a guest bundle stands in as the main bundle.
-//    - exit() called by the guest (often an anti-tamper check) is recorded, so the report says why iDesk quit.
-// 4. Old libraries in tweaked apps import libstdc++ functions iOS has removed: they do nothing instead of crashing.
-// 5. iDesk drives the external display itself. An app that sees it (UIScreen.screens, the external display's scene,
-//    a captured main screen) acts as if the iPhone were mirrored and may refuse to play there: YouTube says
-//    "No stream", as it does outside iDesk while the iPhone mirrors over a cable. Apps see the iPhone screen alone,
-//    and AVPlayer never moves video to the external screen by itself (it plays in the app's desktop window).
-//
-// "The app whose code asks" is found from the call stack: the nearest frame in a guest app's executable, or
-// failing that in one of its frameworks. A system framework working for a guest from a run loop callback has
-// no guest frame; it gets the app being loaded, or else the app the user last worked with.
-//
-// C functions are redirected by rewriting the guest images' symbol pointers (the technique of fishhook) as each
-// image is added, before its initializers run. iDesk's own calls and the system libraries are not touched.
+// Runtime shims for guest IPA apps running inside iDesk's process:
+// 1. Entitlements: strip explicit Keychain access groups, redirect missing App Groups into
+//    iDesk's Library, and return inert CloudKit/HealthKit containers.
+// 2. Lifecycle: intercept secondary UIApplicationMain, ignore late BGTaskScheduler registrations,
+//    and register guest Info.plist UIAppFonts.
+// 3. Bundle/Window attribution: resolve mainBundle, app delegate, and windows from caller stack
+//    frames while keeping iDesk's own localized bundles intact; record guest exit() reasons.
+// 4. Symbols/Display: stub removed libstdc++ symbols and hide external UIScreen entries so media
+//    players render inside desktop windows. System frameworks and iDesk's own calls are untouched.
 
 static NSString *const GuestShimsMainReached = @"iDeskGuestMainReached";
 

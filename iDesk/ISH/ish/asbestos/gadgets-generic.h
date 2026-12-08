@@ -81,9 +81,7 @@
     .gadget_list_size \type, GADGET_LIST
 .endm
 
-# jfc
-# https://github.com/llvm-mirror/llvm/blob/release_80/lib/Target/AArch64/MCTargetDesc/AArch64MCAsmInfo.cpp#L41
-# https://bugs.llvm.org/show_bug.cgi?id=39010#c4
+# Apple AArch64 assembler uses %% as statement separator instead of ;
 #if defined(__APPLE__) && defined(__arm64__)
 #define N %%
 #else

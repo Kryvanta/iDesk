@@ -33,6 +33,6 @@ enum LaunchDiagnostics {
 
     /// How to make it work with a normal certificate: install the app into iDesk through a signing app.
     static var installTip: String {
-        String(localized: "Tap the box button → “Install new apps into iDesk”, pick ESign (or your signing app), then sign and install as usual.")
+        String(localized: "Tap the box button -> “Install new apps into iDesk”, pick your signing app, then sign and install as usual.")
     }
 }

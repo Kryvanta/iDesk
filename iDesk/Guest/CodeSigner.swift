@@ -6,7 +6,7 @@ import Security
 ///
 /// Why: iOS only loads validly signed code, and extra libraries must share the main app's Team ID.
 /// A patched guest app (MachOPatcher) loses its signature, so iDesk re-signs it with the same certificate
-/// that signed iDesk (the .p12 from ESign / SideStore / a developer account).
+/// that signed iDesk (the .p12 from your signing certificate / developer account).
 /// The Simulator only needs an ad-hoc signature (no certificate).
 enum CodeSigner {
     enum Failure: LocalizedError {
@@ -319,7 +319,7 @@ struct EmbeddedSignature {
 
 // MARK: - iDesk's own signature
 
-/// Reads the signature ESign / Xcode / SideStore put on iDesk, for its Team ID and certificate chain.
+/// Reads the signature placed on iDesk for its Team ID and certificate chain.
 enum OwnSignature {
     /// Must be captured before NSBundle.main is swapped for a guest app (AppDelegate touches it at launch).
     static let executablePath: String = Bundle.main.executablePath ?? CommandLine.arguments[0]

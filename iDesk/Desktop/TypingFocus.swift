@@ -3,6 +3,8 @@ import WebKit
 extension Notification.Name {
     /// A text field in a desktop window gained or lost DOM focus; object is true (focus) or false (blur).
     static let iDeskTypingFocus = Notification.Name("iDeskTypingFocus")
+    /// Toggles the iPhone on-screen keyboard from the desktop taskbar.
+    static let iDeskToggleKeyboard = Notification.Name("iDeskToggleKeyboard")
 }
 
 /// Auto keyboard, like native iOS: tapping a text field in any window opens the iPhone keyboard,

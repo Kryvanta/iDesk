@@ -31,17 +31,10 @@ static void exit_handler(struct task *task, int code) {
     exit(code >> 8);
 }
 
-// this function parses command line arguments and initializes global
-// data structures. thanks programming discussions discord server for the name.
-// https://discord.gg/9zT7NHP
+// Parses CLI arguments and initializes global emulator structures.
 static inline int xX_main_Xx(int argc, char *const argv[], const char *envp) {
 #ifdef __APPLE__
-    // Enable case-sensitive filesystem mode on macOS, if possible.
-    // In order for this to succeed, either we need to be running as root, or
-    // be given the com.apple.private.iopol.case_sensitivity entitlement. The
-    // second option isn't possible so you'll need to give iSH the setuid root
-    // bit. In that case it's important to drop root permissions ASAP.
-    // https://worthdoingbadly.com/casesensitive-iossim/
+    // Enable case-sensitive VFS mode on Apple platforms when permitted, then drop elevated privileges.
     int iopol_err = setiopolicy_np(IOPOL_TYPE_VFS_HFS_CASE_SENSITIVITY,
             IOPOL_SCOPE_PROCESS,
             IOPOL_VFS_HFS_CASE_SENSITIVITY_FORCE_CASE_SENSITIVE);

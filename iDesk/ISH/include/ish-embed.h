@@ -1,4 +1,4 @@
-// iDesk local shell: public interface to the embedded iSH-ARM64 kernel.
+// iDesk local shell: public interface to the embedded Alpine Linux ARM64 kernel.
 // Boot runs a full Alpine Linux (aarch64) userland on a dedicated thread;
 // the console tty is wired to these callbacks.
 

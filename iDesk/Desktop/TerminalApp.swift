@@ -6,7 +6,7 @@ import Citadel
 import NIOCore
 import NIOSSH
 
-/// A terminal window: hosts either the local Alpine Linux shell (on device via the embedded iSH kernel)
+/// A terminal window: hosts either the local Alpine Linux shell (via the embedded kernel)
 /// or an SSH session connected through Citadel. Everything is driven by iDesk's own keyboard routing -
 /// the desktop's touch shield means text fields and the terminal view never become first responder, so
 /// typing arrives through DesktopModel.send / sendKey.
@@ -23,7 +23,7 @@ final class TerminalSession: ObservableObject {
     enum Stage: Equatable {
         case pickMode, askHost, askUser, askPass, askDeleteProfile, connecting, connected, closed
     }
-    /// Local = Alpine Linux running on the phone (embedded iSH-ARM64); ssh = a PC / server.
+    /// Local = embedded Alpine Linux running on the device; ssh = a remote PC or server.
     enum Mode { case local, ssh }
     @Published private(set) var stage: Stage = .pickMode
     private var mode: Mode = .ssh
@@ -356,11 +356,11 @@ final class TerminalSession: ObservableObject {
         Task { try? await stdin.changeSize(cols: t.cols, rows: t.rows, pixelWidth: 0, pixelHeight: 0) }
     }
 
-    // MARK: Local shell (embedded iSH-ARM64)
+    // MARK: Local shell
 
     private func startLocal() {
         #if targetEnvironment(simulator)
-        fail("Local Alpine Linux requires a real iPhone/iPad (iSH-ARM64). On Simulator, choose 2 for SSH.")
+        fail("Local Alpine Linux requires a real iPhone or iPad. On Simulator, choose 2 for SSH.")
         return
         #else
         mode = .local
@@ -516,10 +516,8 @@ enum LocalShell {
     /// Why the last installRootfs call failed (for the on-screen error).
     static private(set) var lastError = "unknown"
 
-    /// Where the bundled rootfs actually is. SwiftPM puts resources in a resource bundle, and
-    /// xtool's packaging drops that bundle's Info.plist, which makes Bundle.resourceURL come back
-    /// nil on device. Walk the real directories instead of trusting bundle metadata: the app
-    /// root, then any *.bundle subdirectory (iDeskPM_iDesk.bundle and friends).
+    /// Locate the bundled rootfs by walking the app root and any `*.bundle` subdirectories directly,
+    /// since resource bundles may omit Info.plist metadata needed by `Bundle.resourceURL`.
     static func bundledRootfs() -> URL? {
         let fm = FileManager.default
         var roots = [Bundle.iDesk.bundleURL]

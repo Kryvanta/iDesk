@@ -59,7 +59,7 @@ struct SetupCheckView: View {
         }
         if store.apps.contains(where: { !$0.isBundled || $0.hasPendingUpdate }) {
             list.append(Item(state: .warn, title: String(localized: "Apps waiting to be installed"),
-                             detail: String(localized: "On the Apps page, tap “Install new apps into iDesk” and pick ESign: iDesk is signed again with the apps inside.")))
+                             detail: String(localized: "On the Apps page, tap “Install new apps into iDesk” and pick your signing app: iDesk is signed again with the apps inside.")))
         } else {
             list.append(Item(state: .info, title: String(localized: "\(store.apps.count) iOS apps"),
                              detail: String(localized: "iOS apps come from decrypted IPA files: Apps → Add IPA files. The Apps page lists which apps others got working.")))

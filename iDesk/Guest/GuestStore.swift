@@ -6,7 +6,7 @@ struct GuestApp: Identifiable, Equatable {
     let name: String
     let bundleURL: URL
     let icon: UIImage?
-    /// Already bundled inside iDesk and signed together with it by a signing app (ESign, etc.): opens right away.
+    /// Already bundled inside iDesk and signed together with it by your signing app: opens right away.
     /// false: just imported, lives in Documents, needs the "install into iDesk" step.
     let isBundled: Bool
     /// The copy in Documents is newer than the bundled one (re-imported): the next export replaces it.
@@ -46,7 +46,7 @@ struct GuestApp: Identifiable, Equatable {
 /// With a normal certificate iOS only runs code that is part of an installed app, so:
 /// 1. Add IPA: unpack, patch the executable, keep it temporarily in Documents/GuestApps.
 /// 2. "Install into iDesk": build an IPA = iDesk + the guest apps in iDesk.app/Frameworks.
-/// 3. The user signs it with a signing app (ESign, etc.) and installs over iDesk, so the guests are properly signed and load.
+/// 3. The user signs it with a signing app and installs over iDesk, so the guests are properly signed and load.
 /// After installing, the temporary copies and the exported file are deleted; apps marked for removal are dropped on the next install.
 final class GuestStore: ObservableObject {
     static let shared = GuestStore()
@@ -387,10 +387,10 @@ final class GuestStore: ObservableObject {
     // MARK: Export for the signing app
 
     /// Builds an IPA = iDesk + every guest app (already bundled and newly imported).
-    /// The user signs it with ESign (or similar) and installs it over iDesk.
+    /// The user signs it with a signing app and installs it over iDesk.
     /// `base`: a newer iDesk.app (an update downloaded from GitHub) to package instead of the running one; the apps
     /// bundled in the running iDesk are carried over into it, so updating iDesk keeps them.
-    func exportForESign(base: URL? = nil, progress: @escaping (Double) -> Void,
+    func exportForSigning(base: URL? = nil, progress: @escaping (Double) -> Void,
                         completion: @escaping (Result<URL, Error>) -> Void) {
         DispatchQueue.global(qos: .userInitiated).async {
             let result = Result { try Self.whileRunning("iDesk export") { try self.exportSync(base: base, progress: progress) } }
@@ -651,7 +651,7 @@ final class GuestStore: ObservableObject {
     /// Checks before loading: iOS only loads libraries signed with the same Team ID as iDesk.
     /// Apps installed before a certificate existed (or signed with an old one) are re-signed right here.
     /// iOS only loads code from outside the bundle (the data container) when iDesk has get-task-allow
-    /// (installed with a development certificate). With a normal ESign certificate the app must be bundled into iDesk.
+    /// (installed with a development certificate). With a regular signing certificate the app must be bundled into iDesk.
     static var canLoadOutsideBundle: Bool { OwnSignature.getTaskAllow == true }
 
     /// Opens without asking anything of the user (no install step, no certificate): used to reopen apps by themselves.
@@ -690,11 +690,11 @@ final class GuestStore: ObservableObject {
         var errorDescription: String? {
             switch self {
             case .needsInstall(let name):
-                return String(localized: "“\(name)” is not installed into iDesk yet. iOS only runs code inside an installed app: tap the box button → “Install new apps into iDesk”, pick ESign (or your signing app), then sign and install as usual. Reopen iDesk and it runs.")
+                return String(localized: "“\(name)” is not installed into iDesk yet. iOS only runs code inside an installed app: tap the box button -> “Install new apps into iDesk”, pick your signing app, then sign and install as usual. Reopen iDesk and it runs.")
             case .noCertificate(let name):
                 return String(localized: "“\(name)” is not signed because iDesk has no certificate. Tap the box button → Import certificate and choose the certificate .zip (the one you used to install iDesk). You only need to do this once.")
             case let .teamMismatch(cert, idesk):
-                return String(localized: "The imported certificate (Team \(cert)) differs from the one signing iDesk (Team \(idesk)). iOS only loads apps signed by the same Team as iDesk. Re-sign iDesk in ESign with this certificate, or import the certificate used to sign iDesk.")
+                return String(localized: "The imported certificate (Team \(cert)) differs from the one signing iDesk (Team \(idesk)). iOS only loads apps signed by the same Team as iDesk. Re-sign iDesk in your signing app with this certificate, or import the certificate used to sign iDesk.")
             }
         }
     }

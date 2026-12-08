@@ -340,18 +340,18 @@ final class PhoneWindow: UIWindow {
             case "0": model.zoom(0); return true
             default: break
             }
-            // ⌘ + Tab: Recent apps (stays open); Ctrl+Tab: switch like ⌥ + Tab.
+            // Cmd + Tab: Recent apps (stays open); Ctrl+Tab: switch like Opt + Tab.
             if keyCode == .keyboardTab {
                 if flags.contains(.command) { model.showRecents() } else { model.nextTab(backwards: shift) }
                 return true
             }
-            // Screenshots as on a Mac: ⌘⇧3 the whole screen, ⌘⇧4 (or ⌘⇧S) an area or a window.
+            // Screenshots: Cmd+Shift+3 full screen, Cmd+Shift+4 (or Cmd+Shift+S) area or window.
             if shift, keyCode == .keyboard3 { model.takeScreenshot(); return true }
             if shift, keyCode == .keyboard5 { ScreenRecorder.shared.toggle(); return true }
             if shift, [.keyboardS, .keyboard4].contains(keyCode) { model.startAreaCapture(); return true }
-            // ⌘1...9: a tab of the browser window.
+            // Cmd+1...9: select browser tab.
             if !flags.contains(.control), let n = Int(chars), (1...9).contains(n) { model.selectTab(number: n); return true }
-            // ⌘ + Ctrl + Left / Right: previous / next workspace (with Shift: take the window along); ⌘ + Ctrl+1...4.
+            // Cmd + Ctrl + Left / Right: switch workspace (with Shift: move window); Cmd + Ctrl + 1...4.
             if flags.contains(.command) && flags.contains(.control) {
                 switch keyCode {
                 case .keyboardLeftArrow: if shift { model.moveFocusedToWorkspace(by: -1) } else { model.switchWorkspace(by: -1) }; return true

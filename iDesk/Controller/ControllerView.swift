@@ -76,6 +76,8 @@ struct ControllerView: View {
     @State private var mouseMode = false
     @State private var assistiveTouch = UIAccessibility.isAssistiveTouchRunning
     @AppStorage(InputSettings.alwaysShowMouseModeKey) private var alwaysShowMouseMode = false
+    @AppStorage(InputSettings.autoKeyboardKey) private var autoKeyboard = true
+    @State private var autoOpenedTyping = false
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @FocusState private var field: Field?
 
@@ -116,8 +118,38 @@ struct ControllerView: View {
             if f != nil { liveTyping = false }
             updateKeyboardMode()
         }
-        .onChange(of: liveTyping) { _, _ in updateKeyboardMode() }
-        .onChange(of: model.isExternalConnected) { _, _ in updateKeyboardMode() }
+        .onChange(of: liveTyping) { _, on in
+            model.isSoftKeyboardVisible = on
+            if !on { autoOpenedTyping = false }
+            updateKeyboardMode()
+        }
+        .onChange(of: model.isExternalConnected) { _, connected in
+            if !connected {
+                liveTyping = false
+                autoOpenedTyping = false
+                model.isSoftKeyboardVisible = false
+            }
+            updateKeyboardMode()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .iDeskTypingFocus).receive(on: RunLoop.main)) { note in
+            guard let focused = note.object as? Bool else { return }
+            if focused {
+                guard autoKeyboard, typingToDesktop, !devices.keyboardConnected else { return }
+                if !liveTyping {
+                    autoOpenedTyping = true
+                    liveTyping = true
+                }
+            } else if autoOpenedTyping {
+                autoOpenedTyping = false
+                liveTyping = false
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .iDeskToggleKeyboard).receive(on: RunLoop.main)) { _ in
+            guard model.isExternalConnected, !showApps, !showSettings, !showWelcome else { return }
+            field = nil
+            autoOpenedTyping = false
+            liveTyping.toggle()
+        }
         .onChange(of: showApps) { _, _ in updateKeyboardMode() }
         .onChange(of: showSettings) { _, _ in updateKeyboardMode() }
         // Chosen from the desktop's right-click menu.
@@ -201,6 +233,7 @@ struct ControllerView: View {
                         label: liveTyping ? "Stop live typing" : "Live typing", caption: "Typing",
                         hint: "Each key typed on the iPhone keyboard goes straight to the desktop", active: liveTyping) {
                 field = nil
+                autoOpenedTyping = false
                 liveTyping.toggle()
             }
             .disabled(!model.isExternalConnected)

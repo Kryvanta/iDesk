@@ -1,8 +1,7 @@
 import SwiftUI
 
-/// Spotlight (⌘ + Space, or the magnifier on the taskbar): one field that finds open windows, apps and web
-/// shortcuts, files, bookmarks and history, works out sums ("12*3+4") and converts units ("5 km to mi"), and
-/// otherwise searches the web. ↑ ↓ pick a result, Enter opens it, Esc closes.
+/// Spotlight (Cmd + Space, or taskbar magnifier): searches open windows, apps, web shortcuts, files,
+/// bookmarks, history, math/unit conversions, and the web. Up/Down select, Enter opens, Esc closes.
 struct SpotlightResult {
     enum Kind { case answer, preset, window, app, recent, file, bookmark, history, web }
     let kind: Kind

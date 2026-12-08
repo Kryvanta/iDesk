@@ -2,23 +2,10 @@ import UIKit
 import SwiftUI
 import Combine
 
-/// Turns the iPhone screen into a trackpad.
-/// - one-finger drag: move the pointer
-/// - tap: click (two quick taps: double click)
-/// - two-finger tap: right click
-/// - hold still ~0.25 s, then drag, or tap and then touch and drag: press and drag (move a window by its title bar,
-///   resize from an edge/corner, select text)
-/// - two-finger drag: scroll; flick and it keeps going, slowing down (momentum, as on a laptop trackpad)
-/// - three fingers, like the iPhone's home-bar gestures: swipe up = Recent apps (the app switcher), down = Home,
-///   left / right = next / previous app, tap = Back
-/// - four fingers: swipe left / right = next / previous workspace, tap = app menu
-///
-/// Fallback for a real mouse when GCMouse delivers nothing:
-/// the AssistiveTouch pointer (hover, left/right buttons, wheel) over the trackpad.
-///
-/// Mirror mode (`mirrorMode`): the trackpad shows a live mirror of the desktop, and wherever you touch or
-/// click, the desktop pointer goes to that exact spot. Meant for a mouse via AssistiveTouch: iOS draws that
-/// pointer on the iPhone screen only, so pointing at the mirror means pointing at the desktop.
+/// Turns the iPhone screen into a multi-touch trackpad and optional desktop mirror.
+/// Gestures: 1-finger move/tap/drag, 2-finger tap (right click) and momentum scroll,
+/// 3-finger switcher/home/back, and 4-finger workspace/app-menu navigation.
+/// Supports AssistiveTouch fallback when hardware GCMouse input is unavailable.
 final class TrackpadView: UIView {
     private let model = DesktopModel.shared
 

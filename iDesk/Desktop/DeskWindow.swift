@@ -57,7 +57,7 @@ final class DeskWindow: NSObject, ObservableObject, Identifiable, WKUIDelegate, 
     let initialURL: URL
     let guestApp: GuestApp?         // window of an app installed from an IPA
     let guestWindow: UIWindow?
-    /// An app running in a process of its own (GuestProcess, the test in Settings › Advanced) instead of in iDesk's.
+    /// An app running in a process of its own (GuestProcess, the option in Settings > Advanced) instead of in iDesk's.
     private(set) var process: GuestProcess?
     /// The session of a terminal window.
     let terminal: TerminalSession?
@@ -83,7 +83,12 @@ final class DeskWindow: NSObject, ObservableObject, Identifiable, WKUIDelegate, 
     var selectedFile: String?
     /// Find in page (⌘F): what is being looked for (nil = the find bar is closed), and whether it is on the page.
     @Published var findQuery: String? {
-        didSet { if findQuery == nil, oldValue != nil { clearFind() } }
+        didSet {
+            if findQuery == nil, oldValue != nil { clearFind() }
+            if (findQuery != nil) != (oldValue != nil) {
+                NotificationCenter.default.post(name: .iDeskTypingFocus, object: findQuery != nil)
+            }
+        }
     }
     /// Matches on the page and which one is shown (1-based; 0 = none).
     @Published var findCount = 0

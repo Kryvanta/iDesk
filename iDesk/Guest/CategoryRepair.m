@@ -7,13 +7,11 @@
 #import <pthread.h>
 
 // `@dynamic` properties declared in a category on CALayer (or CAAnimation) have no code: Core Animation generates their
-// accessors from the class's property list. But it reads that list only once, when the class is first used -
-// in iDesk, long before the guest app is loaded. The result (seen with YouTube / AsyncDisplayKit):
-//   -[_ASDisplayLayer asyncdisplaykit_isAsyncTransactionContainer]: unrecognized selector
+// accessors from the class's property list once on first use, long before a guest app loads (causing unrecognized
+// selector crashes in libraries such as AsyncDisplayKit).
 //
-// So after loading a guest app, find the system CALayer / CAAnimation classes the guest has categories on, and create
-// accessors for the @dynamic properties the class does not answer yet. Values are stored in the layer via KVC,
-// the same place Core Animation keeps them. (Regular category methods are attached by the Objective‑C runtime.)
+// After loading a guest app, synthesize KVC-backed accessors for any missing @dynamic properties on system
+// CALayer / CAAnimation classes. Regular category methods are attached by the Objective-C runtime.
 
 /// objc4's category_t: only the `cls` field is needed.
 typedef struct {

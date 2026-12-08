@@ -18,17 +18,10 @@
 #import <stdatomic.h>
 #import <errno.h>
 
-// Records why iDesk quit (usually a guest app sharing the process), so the user can send it on the next launch.
-//
-// Three layers, because guest apps often install their own crash handlers (Crashlytics, etc.) over iDesk's:
-// 1. Signals (SIGSEGV, SIGABRT, etc.) and Objective-C exceptions. Re-claimed periodically if overridden, and after
-//    recording they are forwarded to the guest's handler so it keeps working.
-// 2. A Mach exception port: catches EXC_BAD_ACCESS, etc. even when signals are blocked elsewhere.
-// 3. A "running" heartbeat every 2 seconds (guest app, memory). A SIGKILL from iOS (out of memory, code signing, etc.)
-//    cannot be caught; finding the heartbeat on the next launch shows iDesk was killed.
-//    It also watches the main thread: when an app blocks it (everything on the display freezes), the heartbeat
-//    records for how long and where the main thread is stuck, so a frozen iDesk that was then closed (by iOS's
-//    watchdog or by the user) is reported as a freeze in that code, not as running out of memory.
+// Records why iDesk quit across three layers so guest crash SDKs cannot hide failures:
+// 1. Signal and Objective-C exception handlers (periodically reclaimed and chained to guest handlers).
+// 2. Mach exception port for faults when signals are blocked.
+// 3. 2-second heartbeat detecting uncatchable SIGKILL (OOM/signing) and main-thread freezes.
 
 static char gReportPath[1024];
 /// The UUID of iDesk's executable: a heartbeat left by another build means iDesk was updated or reinstalled (which

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Pointer / scroll speed, stored in UserDefaults (read by the trackpad on every use).
+/// Input preferences stored in UserDefaults for trackpad, mouse, and Accessibility.
 enum InputSettings {
     static let pointerKey = "iDesk.pointerSpeed"
     static let scrollKey = "iDesk.scrollSpeed"
@@ -15,35 +15,38 @@ enum InputSettings {
         CGFloat(UserDefaults.standard.object(forKey: scrollKey) as? Double ?? defaultScroll)
     }
 
-    /// Natural scrolling (as on a Mac or iPhone: the content follows the fingers / the wheel), or traditional
-    /// (traditional: the other way round). For the trackpad, the mouse wheel and AssistiveTouch's wheel.
+    /// True = content follows fingers/wheel (Mac/iPhone default); false = traditional.
     static var naturalScrolling: Bool {
         get { UserDefaults.standard.object(forKey: naturalScrollingKey) as? Bool ?? true }
         set { UserDefaults.standard.set(newValue, forKey: naturalScrollingKey) }
     }
 
-    /// The mouse mode button on the iPhone's trackpad. It shows by itself while AssistiveTouch is on or iOS reports
-    /// a mouse; this keeps it there all the time (Settings > Accessibility).
+    /// Keep the mouse mode button visible even when no pointer or AssistiveTouch is active.
     static let alwaysShowMouseModeKey = "iDesk.alwaysShowMouseMode"
     static var alwaysShowMouseMode: Bool {
         get { UserDefaults.standard.bool(forKey: alwaysShowMouseModeKey) }
         set { UserDefaults.standard.set(newValue, forKey: alwaysShowMouseModeKey) }
     }
 
+    /// Auto-open the iPhone keyboard when tapping text fields on the desktop (without a hardware keyboard).
+    static let autoKeyboardKey = "iDesk.autoKeyboard"
+    static var autoKeyboard: Bool {
+        get { UserDefaults.standard.object(forKey: autoKeyboardKey) as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: autoKeyboardKey) }
+    }
+
     /// Multiplies every scroll: 1 for natural scrolling, -1 for traditional.
     static var scrollDirection: CGFloat { naturalScrolling ? 1 : -1 }
 }
 
-/// Settings on the iPhone, used when no display is connected (with one, Settings opens on the desktop and has all
-/// of these too): only what is about the iPhone itself, the trackpad and the mouse. Everything about the desktop is
-/// in the desktop's Settings, so there is one place for it. (No volume: over HDMI/DisplayPort iOS sends audio at
-/// full level and the display or TV sets the volume.)
+/// iPhone-only settings sheet (when an external display is connected, desktop settings open there).
 struct SettingsSheet: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(InputSettings.pointerKey) private var pointerSpeed = InputSettings.defaultPointer
     @AppStorage(InputSettings.scrollKey) private var scrollSpeed = InputSettings.defaultScroll
     @AppStorage(InputSettings.naturalScrollingKey) private var naturalScrolling = true
     @AppStorage(InputSettings.alwaysShowMouseModeKey) private var alwaysShowMouseMode = false
+    @AppStorage(InputSettings.autoKeyboardKey) private var autoKeyboard = true
     @State private var displayMode = ExternalDisplay.resolution.map { ExternalDisplay.name(of: $0) } ?? "auto"
     @State private var fitsOverscan = ExternalDisplay.fitsOverscan
     @State private var ownProcess = DesktopModel.appsInOwnProcess
@@ -58,6 +61,7 @@ struct SettingsSheet: View {
     @ObservedObject private var updates = UpdateChecker.shared
     @State private var showCheck = false
     @State private var showWelcome = false
+    @State private var copiedDiagnostics = false
 
     var body: some View {
         NavigationStack {
@@ -105,6 +109,9 @@ struct SettingsSheet: View {
                 .onChange(of: fitsOverscan) { _, v in ExternalDisplay.fitsOverscan = v }
 
                 Section {
+                    Toggle(isOn: $autoKeyboard) {
+                        Label("Auto-open keyboard on text fields", systemImage: "keyboard")
+                    }
                     Toggle(isOn: $alwaysShowMouseMode) {
                         Label("Always show the mouse mode button", systemImage: "arrow.up.left.and.arrow.down.right")
                     }
@@ -136,6 +143,24 @@ struct SettingsSheet: View {
                     Button { showCheck = true } label: {
                         Label("Check setup", systemImage: "checklist")
                     }
+                    Button {
+                        UIPasteboard.general.string = diagnosticsReport
+                        copiedDiagnostics = true
+                    } label: {
+                        Label(copiedDiagnostics ? "Diagnostics copied" : "Copy diagnostics",
+                              systemImage: "doc.on.doc")
+                    }
+                    Button {
+                        if let url = Device.newIssue(
+                            title: "[Bug] iDesk \(UpdateChecker.current)",
+                            label: "bug",
+                            body: "**iDesk:** \(UpdateChecker.current)\n**Device:** \(Device.summary)\n**Description:**\n\n\n```text\n\(diagnosticsReport)\n```"
+                        ) {
+                            UIApplication.shared.open(url)
+                        }
+                    } label: {
+                        Label("Report a bug on GitHub", systemImage: "ladybug")
+                    }
                 }
 
                 Section {
@@ -154,7 +179,10 @@ struct SettingsSheet: View {
                 } header: {
                     Text(verbatim: "iDesk \(UpdateChecker.current)")
                 } footer: {
-                    if let result = updates.lastResult, updates.available == nil { Text(verbatim: result) }
+                    VStack(alignment: .leading, spacing: 4) {
+                        if let result = updates.lastResult, updates.available == nil { Text(verbatim: result) }
+                        Text(verbatim: "iDesk \(UpdateChecker.current) - Kryvanta")
+                    }
                 }
             }
             .sheet(isPresented: $showMouseCheck) { MouseCheckView() }
@@ -167,6 +195,20 @@ struct SettingsSheet: View {
             }
         }
         .preferredColorScheme(.dark)
+    }
+
+    private var diagnosticsReport: String {
+        let ext = ExternalDisplay.isConnected ? "connected" : "none"
+        let mode = ExternalDisplay.resolution.map { ExternalDisplay.name(of: $0) } ?? "auto"
+        let apps = GuestStore.shared.apps.count
+        let ownProc = GuestProcess.isAvailable ? (ownProcess ? "on" : "off") : "unavailable"
+        return """
+        iDesk Diagnostics v\(UpdateChecker.current)
+        Device: \(Device.summary)
+        External Display: \(ext) (mode=\(mode))
+        Isolated Guest Process: \(ownProc)
+        Guest Apps: \(apps)
+        """
     }
 
     private func labeled<Content: View>(_ title: LocalizedStringKey, systemImage: String,

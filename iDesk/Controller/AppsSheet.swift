@@ -26,7 +26,7 @@ struct AppsSheet: View {
                     if store.apps.isEmpty {
                         VStack(alignment: .leading, spacing: 6) {
                             Text("No apps yet. Tap “Add IPA” to add one.")
-                            Text("The IPA file must be decrypted: copies from the App Store can't run. After adding it, tap “Install new apps into iDesk” and pick ESign. Apps installed from the App Store can't open on the desktop; use their website instead.")
+                            Text("The IPA file must be decrypted: copies from the App Store can't run. After adding it, tap “Install new apps into iDesk” and pick your signing app. Apps installed from the App Store can't open on the desktop; use their website instead.")
                                 .font(.footnote)
                         }
                         .foregroundStyle(.secondary)
@@ -83,7 +83,7 @@ struct AppsSheet: View {
                     } header: {
                         Text("Install into iDesk")
                     } footer: {
-                        Text("iOS only runs code that is inside an installed app, so new apps must be installed into iDesk once: tap the button above, pick ESign (or Feather, Scarlet… whichever signing app you use), then sign and install as usual. Reopen iDesk and the app runs.")
+                        Text("iOS only runs code that is inside an installed app, so new apps must be installed into iDesk once: tap the button above, pick your signing app, then sign and install as usual. Reopen iDesk and the app runs.")
                     }
                 }
 
@@ -101,7 +101,7 @@ struct AppsSheet: View {
                     }
                 } footer: {
                     if showAdvanced {
-                        Text("Only works when iDesk is installed with a development certificate (get-task-allow, e.g. through SideStore/AltStore). With a regular ESign certificate iOS blocks this; use “Install new apps into iDesk” instead.")
+                        Text("Only works when iDesk is installed with a development certificate (get-task-allow). With a regular signing certificate iOS blocks this; use “Install new apps into iDesk” instead.")
                     }
                 }
                 #endif
@@ -211,7 +211,7 @@ struct AppsSheet: View {
         #if !targetEnvironment(simulator)
         Text(OwnSignature.getTaskAllow == true
              ? "iDesk has get-task-allow (development certificate)."
-             : "iDesk lacks get-task-allow: iOS may reject apps signed on this device; install them into iDesk through ESign instead.")
+             : "iDesk lacks get-task-allow: iOS may reject apps signed on this device; install them into iDesk through your signing app instead.")
             .font(.caption).foregroundStyle(.secondary)
         #endif
     }
@@ -245,7 +245,7 @@ struct AppsSheet: View {
 
     private func export() {
         exportProgress = 0
-        store.exportForESign(progress: { value in
+        store.exportForSigning(progress: { value in
             DispatchQueue.main.async { if exportProgress != nil { exportProgress = value } }
         }, completion: { result in
             exportProgress = nil
@@ -338,7 +338,7 @@ struct AppsSheet: View {
             lines.append(String(localized: "⚠️ The .mobileprovision file does not match this certificate."))
         }
         if signing.matchesOwnTeam == false {
-            lines.append(String(localized: "⚠️ The Team ID differs from the certificate signing iDesk (\(signing.ownTeamID ?? "?")); iOS will refuse to load apps. Sign iDesk in ESign with this same certificate."))
+            lines.append(String(localized: "⚠️ The Team ID differs from the certificate signing iDesk (\(signing.ownTeamID ?? "?")); iOS will refuse to load apps. Sign iDesk in your signing app with this same certificate."))
         }
         return lines.joined(separator: "\n\n")
     }

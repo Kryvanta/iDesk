@@ -575,8 +575,8 @@ private struct AddressBar: View {
     }
 }
 
-/// The bookmarks under the address bar, as in Chrome: click opens one in the tab, right click for more, » for the
-/// ones that don't fit. Positions come from Layout.bookmarkItems, which clicks use too.
+/// Bookmarks strip under the address bar: click opens in the tab, right click for more, >> for overflow.
+/// Positions come from Layout.bookmarkItems, which hit-testing shares.
 private struct BookmarksBar: View {
     let frame: CGRect
     let focused: Bool
@@ -892,6 +892,7 @@ private struct TaskbarView: View {
         case .recents: systemSlot("square.stack.3d.up", slot, active: model.recents != nil, p)
         case .home: systemSlot("house", slot, active: false, p)
         case .back: systemSlot("chevron.backward", slot, active: false, p)
+        case .keyboard: systemSlot("keyboard", slot, active: model.isSoftKeyboardVisible, p)
         case .workspace(let n): workspaceSlot(n, slot, p)
         case nil:
             if let w = slot.entry?.window {

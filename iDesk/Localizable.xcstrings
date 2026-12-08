@@ -796,6 +796,22 @@
         }
       }
     },
+    "Auto-open keyboard on text fields": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tự mở bàn phím khi chạm ô nhập"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点击输入框时自动打开键盘"
+          }
+        }
+      }
+    },
     "Always show the taskbar": {
       "localizations": {
         "vi": {
@@ -2084,18 +2100,18 @@
         }
       }
     },
-    "Click “Install new apps into iDesk” and pick ESign on the iPhone: it signs iDesk again with the apps inside and installs it.": {
+    "Click “Install new apps into iDesk” and pick your signing app on the iPhone: it signs iDesk again with the apps inside and installs it.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bấm “Cài app mới vào iDesk” rồi chọn ESign trên iPhone: ESign ký lại iDesk kèm các app bên trong và cài đặt."
+            "value": "Bấm “Cài app mới vào iDesk” rồi chọn app ký của bạn trên iPhone: app ký lại iDesk kèm các app bên trong và cài đặt."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "点击“将新应用安装到 iDesk”并在 iPhone 上选择 ESign：它会把应用打包进 iDesk 并重新签名安装。"
+            "value": "点击“将新应用安装到 iDesk”并在 iPhone 上选择您的签名应用：它会把应用打包进 iDesk 并重新签名安装。"
           }
         }
       }
@@ -6609,18 +6625,18 @@
         }
       }
     },
-    "On the Apps page, tap “Install new apps into iDesk” and pick ESign: iDesk is signed again with the apps inside.": {
+    "On the Apps page, tap “Install new apps into iDesk” and pick your signing app: iDesk is signed again with the apps inside.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ở trang Ứng dụng, bấm “Cài app mới vào iDesk” rồi chọn ESign: iDesk được ký lại kèm các app bên trong."
+            "value": "Ở trang Ứng dụng, bấm “Cài app mới vào iDesk” rồi chọn app ký của bạn: iDesk được ký lại kèm các app bên trong."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在“应用”页面中，轻点“将新应用安装到 iDesk”并选择 ESign：iDesk 将包含这些应用重新签名。"
+            "value": "在“应用”页面中，轻点“将新应用安装到 iDesk”并选择您的签名应用：iDesk 将包含这些应用重新签名。"
           }
         }
       }
@@ -6641,18 +6657,18 @@
         }
       }
     },
-    "Only works when iDesk is installed with a development certificate (get-task-allow, e.g. through SideStore/AltStore). With a regular ESign certificate iOS blocks this; use “Install new apps into iDesk” instead.": {
+    "Only works when iDesk is installed with a development certificate (get-task-allow). With a regular signing certificate iOS blocks this; use “Install new apps into iDesk” instead.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chỉ dùng được khi iDesk được cài bằng chứng chỉ phát triển (có quyền get-task-allow, ví dụ cài qua SideStore/AltStore). Với chứng chỉ ESign thông thường iOS chặn cách này, hãy dùng “Cài app mới vào iDesk”."
+            "value": "Chỉ dùng được khi iDesk được cài bằng chứng chỉ phát triển (có quyền get-task-allow). Với chứng chỉ ký thông thường iOS chặn cách này, hãy dùng “Cài app mới vào iDesk”."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "仅当 iDesk 使用开发证书（含 get-task-allow，例如通过 SideStore/AltStore）安装时有效。使用普通 ESign 证书时 iOS 会阻止此操作；请改用“将新应用安装到 iDesk”。"
+            "value": "仅当 iDesk 使用开发证书（含 get-task-allow）安装时有效。使用普通签名证书时 iOS 会阻止此操作；请改用“将新应用安装到 iDesk”。"
           }
         }
       }
@@ -7013,34 +7029,34 @@
         }
       }
     },
-    "Pick ESign (or your signing app) on the iPhone to install iDesk %@.": {
+    "Pick your signing app on the iPhone to install iDesk %@.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chọn ESign (hoặc app ký của bạn) trên iPhone để cài iDesk %@."
+            "value": "Chọn app ký của bạn trên iPhone để cài iDesk %@."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "请在 iPhone 上选择 ESign（或您使用的签名应用）以安装 iDesk %@。"
+            "value": "请在 iPhone 上选择您的签名应用以安装 iDesk %@。"
           }
         }
       }
     },
-    "Pick ESign (or your signing app) on the iPhone.": {
+    "Pick your signing app on the iPhone.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chọn ESign (hoặc app ký bạn dùng) trên iPhone."
+            "value": "Chọn app ký bạn dùng trên iPhone."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "请在 iPhone 上选择 ESign（或您使用的签名应用）。"
+            "value": "请在 iPhone 上选择您的签名应用。"
           }
         }
       }
@@ -9251,34 +9267,34 @@
         }
       }
     },
-    "Tap the box button → “Install new apps into iDesk”, pick ESign (or your signing app), then sign and install as usual.": {
+    "Tap the box button -> “Install new apps into iDesk”, pick your signing app, then sign and install as usual.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mở nút hình hộp → “Cài app mới vào iDesk”, chọn ESign (hoặc app ký bạn dùng), ký và cài như bình thường."
+            "value": "Mở nút hình hộp -> “Cài app mới vào iDesk”, chọn app ký bạn dùng, ký và cài như bình thường."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "轻点方盒按钮 →“将新应用安装到 iDesk”，选择 ESign（或您的签名应用），然后按常规方式签名安装。"
+            "value": "轻点方盒按钮 ->“将新应用安装到 iDesk”，选择您的签名应用，然后按常规方式签名安装。"
           }
         }
       }
     },
-    "Tap “Install new apps into iDesk” and pick ESign: it signs iDesk again with the apps inside and installs it.": {
+    "Tap “Install new apps into iDesk” and pick your signing app: it signs iDesk again with the apps inside and installs it.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bấm “Cài app mới vào iDesk” rồi chọn ESign: ESign ký lại iDesk kèm các app bên trong và cài đặt."
+            "value": "Bấm “Cài app mới vào iDesk” rồi chọn app ký của bạn: app sẽ ký lại iDesk kèm các app bên trong và cài đặt."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "轻点“将新应用安装到 iDesk”并选择 ESign：它会把应用打包进 iDesk 并重新签名安装。"
+            "value": "轻点“将新应用安装到 iDesk”并选择您的签名应用：它会把应用打包进 iDesk 并重新签名安装。"
           }
         }
       }
@@ -9390,18 +9406,18 @@
         }
       }
     },
-    "The IPA file must be decrypted: copies from the App Store can't run. After adding it, tap “Install new apps into iDesk” and pick ESign. Apps installed from the App Store can't open on the desktop; use their website instead.": {
+    "The IPA file must be decrypted: copies from the App Store can't run. After adding it, tap “Install new apps into iDesk” and pick your signing app. Apps installed from the App Store can't open on the desktop; use their website instead.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "File IPA phải được giải mã: bản từ App Store không chạy được. Thêm xong, bấm “Cài app mới vào iDesk” rồi chọn ESign. App cài từ App Store không mở được trên màn hình nền; hãy dùng trang web của app đó."
+            "value": "File IPA phải được giải mã: bản từ App Store không chạy được. Thêm xong, bấm “Cài app mới vào iDesk” rồi chọn app ký của bạn. App cài từ App Store không mở được trên màn hình nền; hãy dùng trang web của app đó."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "IPA 文件必须已解密：来自 App Store 的副本无法运行。添加后，轻点“将新应用安装到 iDesk”并选择 ESign。从 App Store 安装的应用无法在桌面上打开；请改用其网页版。"
+            "value": "IPA 文件必须已解密：来自 App Store 的副本无法运行。添加后，轻点“将新应用安装到 iDesk”并选择您的签名应用。从 App Store 安装的应用无法在桌面上打开；请改用其网页版。"
           }
         }
       }
@@ -9896,18 +9912,18 @@
         }
       }
     },
-    "The imported certificate (Team %@) differs from the one signing iDesk (Team %@). iOS only loads apps signed by the same Team as iDesk. Re-sign iDesk in ESign with this certificate, or import the certificate used to sign iDesk.": {
+    "The imported certificate (Team %@) differs from the one signing iDesk (Team %@). iOS only loads apps signed by the same Team as iDesk. Re-sign iDesk in your signing app with this certificate, or import the certificate used to sign iDesk.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chứng chỉ đã nhập (Team %@) khác chứng chỉ đang ký iDesk (Team %@). iOS chỉ cho nạp app ký cùng Team với iDesk. Hãy ký lại iDesk trong ESign bằng đúng chứng chỉ này, hoặc nhập chứng chỉ đã dùng để ký iDesk."
+            "value": "Chứng chỉ đã nhập (Team %@) khác chứng chỉ đang ký iDesk (Team %@). iOS chỉ cho nạp app ký cùng Team với iDesk. Hãy ký lại iDesk trong app ký của bạn bằng đúng chứng chỉ này, hoặc nhập chứng chỉ đã dùng để ký iDesk."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "导入的证书（Team %@）与签名 iDesk 的证书（Team %@）不同。iOS 仅允许加载与 iDesk 同一 Team 签名的应用。请用此证书在 ESign 中重新签名 iDesk，或导入用于签名 iDesk 的证书。"
+            "value": "导入的证书（Team %@）与签名 iDesk 的证书（Team %@）不同。iOS 仅允许加载与 iDesk 同一 Team 签名的应用。请用此证书在您的签名应用中重新签名 iDesk，或导入用于签名 iDesk 的证书。"
           }
         }
       }
@@ -11341,18 +11357,18 @@
         }
       }
     },
-    "iDesk %@ with your apps is ready: pick ESign (or your signing app) on the iPhone.": {
+    "iDesk %@ with your apps is ready: pick your signing app on the iPhone.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "iDesk %@ kèm các app của bạn đã sẵn sàng: chọn ESign (hoặc app ký của bạn) trên iPhone."
+            "value": "iDesk %@ kèm các app của bạn đã sẵn sàng: chọn app ký của bạn trên iPhone."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "包含您应用的 iDesk %@ 已准备就绪：请在 iPhone 上选择 ESign（或您的签名应用）。"
+            "value": "包含您应用的 iDesk %@ 已准备就绪：请在 iPhone 上选择您的签名应用。"
           }
         }
       }
@@ -11421,18 +11437,18 @@
         }
       }
     },
-    "iDesk lacks get-task-allow: iOS may reject apps signed on this device; install them into iDesk through ESign instead.": {
+    "iDesk lacks get-task-allow: iOS may reject apps signed on this device; install them into iDesk through your signing app instead.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "iDesk không có quyền get-task-allow: tự ký trên máy có thể bị iOS từ chối, nên dùng nút Xuất cho ESign."
+            "value": "iDesk không có quyền get-task-allow: tự ký trên máy có thể bị iOS từ chối, hãy cài app vào iDesk qua app ký của bạn."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "iDesk 缺少 get-task-allow 权限：iOS 可能会拒绝本机签名的应用；请改用 ESign 将应用安装到 iDesk。"
+            "value": "iDesk 缺少 get-task-allow 权限：iOS 可能会拒绝本机签名的应用；请改用您的签名应用将应用安装到 iDesk。"
           }
         }
       }
@@ -11585,18 +11601,18 @@
         }
       }
     },
-    "iOS only runs code that is inside an installed app, so new apps must be installed into iDesk once: tap the button above, pick ESign (or Feather, Scarlet… whichever signing app you use), then sign and install as usual. Reopen iDesk and the app runs.": {
+    "iOS only runs code that is inside an installed app, so new apps must be installed into iDesk once: tap the button above, pick your signing app, then sign and install as usual. Reopen iDesk and the app runs.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS chỉ cho chạy mã nằm trong app đã cài, nên app mới phải được cài vào iDesk một lần: bấm nút trên, chọn ESign (hoặc Feather, Scarlet… app ký bạn dùng), ký và cài như cài app bình thường. Mở lại iDesk là app chạy."
+            "value": "iOS chỉ cho chạy mã nằm trong app đã cài, nên app mới phải được cài vào iDesk một lần: bấm nút trên, chọn app ký bạn dùng, ký và cài như bình thường. Mở lại iDesk là app chạy."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS 仅允许运行已安装应用内部的代码，因此新应用必须安装进 iDesk 一次：轻点上方按钮，选择 ESign（或 Feather、Scarlet 等您使用的签名应用），然后像平时一样签名并安装。重新打开 iDesk 即可运行。"
+            "value": "iOS 仅允许运行已安装应用内部的代码，因此新应用必须安装进 iDesk 一次：轻点上方按钮，选择您的签名应用，然后像平时一样签名并安装。重新打开 iDesk 即可运行。"
           }
         }
       }
@@ -11953,18 +11969,18 @@
         }
       }
     },
-    "“%@” is not installed into iDesk yet. iOS only runs code inside an installed app: tap the box button → “Install new apps into iDesk”, pick ESign (or your signing app), then sign and install as usual. Reopen iDesk and it runs.": {
+    "“%@” is not installed into iDesk yet. iOS only runs code inside an installed app: tap the box button -> “Install new apps into iDesk”, pick your signing app, then sign and install as usual. Reopen iDesk and it runs.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "“%@” chưa được cài vào iDesk. iOS chỉ cho chạy mã nằm trong app đã cài: mở nút hình hộp → “Cài app mới vào iDesk”, chọn ESign (hoặc app ký bạn dùng), ký và cài như bình thường. Mở lại iDesk là chạy."
+            "value": "“%@” chưa được cài vào iDesk. iOS chỉ cho chạy mã nằm trong app đã cài: mở nút hình hộp -> “Cài app mới vào iDesk”, chọn app ký bạn dùng, ký và cài như bình thường. Mở lại iDesk là chạy."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "“%@”尚未安装到 iDesk。iOS 仅允许运行已安装应用内部的代码：请轻点方盒按钮 →“将新应用安装到 iDesk”，选择 ESign（或您的签名应用），按常规方式签名安装后重新打开 iDesk 即可运行。"
+            "value": "“%@”尚未安装到 iDesk。iOS 仅允许运行已安装应用内部的代码：请轻点方盒按钮 ->“将新应用安装到 iDesk”，选择您的签名应用，按常规方式签名安装后重新打开 iDesk 即可运行。"
           }
         }
       }
@@ -12081,18 +12097,18 @@
         }
       }
     },
-    "⚠️ The Team ID differs from the certificate signing iDesk (%@); iOS will refuse to load apps. Sign iDesk in ESign with this same certificate.": {
+    "⚠️ The Team ID differs from the certificate signing iDesk (%@); iOS will refuse to load apps. Sign iDesk in your signing app with this same certificate.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "⚠️ Team ID khác chứng chỉ đang ký iDesk (%@), iOS sẽ từ chối nạp app. Hãy ký iDesk trong ESign bằng chính chứng chỉ này."
+            "value": "⚠️ Team ID khác chứng chỉ đang ký iDesk (%@), iOS sẽ từ chối nạp app. Hãy ký iDesk trong app ký của bạn bằng chính chứng chỉ này."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "⚠️ 此 Team ID 与签名 iDesk 的证书（%@）不同，iOS 将拒绝加载应用。请在 ESign 中使用同一证书重新签名 iDesk。"
+            "value": "⚠️ 此 Team ID 与签名 iDesk 的证书（%@）不同，iOS 将拒绝加载应用。请在您的签名应用中使用同一证书重新签名 iDesk。"
           }
         }
       }

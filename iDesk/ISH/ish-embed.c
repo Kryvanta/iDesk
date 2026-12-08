@@ -1,6 +1,5 @@
-// iDesk local shell: boots the iSH-ARM64 kernel (Alpine Linux, aarch64 guest) and wires its
-// console to the app through callbacks instead of stdio. Modeled on iSH's main.c / xX_main_Xx.h,
-// but the console tty is ours, so SwiftTerm in iDesk shows the shell and keyboard input reaches it.
+// iDesk local shell: boots the embedded Alpine Linux ARM64 kernel and wires its
+// console tty through callbacks so iDesk renders the shell and routes keyboard input.
 
 #include <TargetConditionals.h>
 #include "ish-embed.h"

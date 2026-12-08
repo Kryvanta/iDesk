@@ -50,7 +50,7 @@ enum Layout {
     /// Browser menu (new tab, history, bookmarks bar, browser settings, etc.).
     static func browserMenuButton(in f: CGRect) -> CGRect { CGRect(x: f.maxX - 36, y: f.minY + titleBar + 5, width: 28, height: 28) }
 
-    // Bookmarks bar, under the address bar: one button per bookmark while they fit, then » for the others.
+    // Bookmarks bar, under the address bar: one button per bookmark while they fit, then >> for the others.
     static func bookmarksRow(in f: CGRect) -> CGRect {
         CGRect(x: f.minX, y: f.minY + titleBar + addressBar, width: f.width, height: bookmarksBar)
     }
@@ -371,6 +371,8 @@ final class DesktopModel: ObservableObject {
             NotificationCenter.default.post(name: .iDeskTypingFocus, object: editingSticky != nil)
         }
     }
+    /// True while the iPhone's live on-screen keyboard is open for the desktop.
+    @Published var isSoftKeyboardVisible = false
     /// Locked (LockScreen.swift): nothing reaches the desktop until Face ID / the passcode on the iPhone.
     @Published var isLocked = false
     /// The screen saver after some minutes without input, and when the last input came.
@@ -560,7 +562,7 @@ final class DesktopModel: ObservableObject {
         let image: UIImage?
         let anchor: CGRect
     }
-    enum NavButton: CaseIterable { case search, recents, home, back }
+    enum NavButton: CaseIterable { case search, recents, home, back, keyboard }
 
     struct Switcher {
         var ids: [UUID]
@@ -582,7 +584,7 @@ final class DesktopModel: ObservableObject {
 
     /// One tappable slot in the dock: a system button, a workspace cell, or an app/window icon (0.9.18).
     struct DockSlot {
-        enum Kind: Equatable { case launcher, search, recents, home, back, workspace(Int) }
+        enum Kind: Equatable { case launcher, search, recents, home, back, keyboard, workspace(Int) }
         let kind: Kind?
         let entry: TaskEntry?
         let rect: CGRect
@@ -1778,11 +1780,11 @@ final class DesktopModel: ObservableObject {
 
     /// Slot width: 34, shrinking towards 26 when the dock is crowded (as a dock does).
     private var dockIconSize: CGFloat {
-        let apps = taskEntries.count, count = 5 + dockCells + apps
+        let apps = taskEntries.count, count = 6 + dockCells + apps
         var fixed = Layout.dockPad * 2 + Layout.dockGap * CGFloat(count - 1)
             + CGFloat(dockCells) * Layout.workspaceCell
         if apps > 0 { fixed += Layout.dockDivider - Layout.dockGap }   // the divider replaces one gap
-        let per = (dockArea.width - fixed) / CGFloat(5 + apps)
+        let per = (dockArea.width - fixed) / CGFloat(6 + apps)
         return min(Layout.dockIcon, max(Layout.dockIconMin, per.rounded(.down)))
     }
 
@@ -1795,7 +1797,8 @@ final class DesktopModel: ObservableObject {
                                  DockSlot(kind: .search, entry: nil, rect: .zero),
                                  DockSlot(kind: .recents, entry: nil, rect: .zero),
                                  DockSlot(kind: .home, entry: nil, rect: .zero),
-                                 DockSlot(kind: .back, entry: nil, rect: .zero)]
+                                 DockSlot(kind: .back, entry: nil, rect: .zero),
+                                 DockSlot(kind: .keyboard, entry: nil, rect: .zero)]
         for n in 0..<dockCells { items.append(DockSlot(kind: .workspace(n), entry: nil, rect: .zero)) }
         for e in taskEntries { items.append(DockSlot(kind: nil, entry: e, rect: .zero)) }
         let limit = dockArea.maxX - Layout.dockPad
@@ -1831,6 +1834,7 @@ final class DesktopModel: ObservableObject {
         case .recents: kind = .recents
         case .home: kind = .home
         case .back: kind = .back
+        case .keyboard: kind = .keyboard
         }
         return dockSlots.first { $0.kind == kind }?.rect ?? .zero
     }
@@ -2342,6 +2346,10 @@ final class DesktopModel: ObservableObject {
                 return
             }
             w.addressDraft = nil       // clicking the page leaves the address field
+            if w.terminal != nil {
+                NotificationCenter.default.post(name: .iDeskTypingFocus, object: true)
+                return
+            }
             if let guest = w.guestWindow {
                 tapGuest(guest, at: localPoint(p, in: w), hold: 0.06)
             } else if let process = w.process {
@@ -2354,10 +2362,8 @@ final class DesktopModel: ObservableObject {
 
         if let k = widget(at: p) { focusedID = nil; clickWidget(k, at: p); return }
         // Desktop background: click selects an icon, double click opens it.
-        if guestKeyboardWindow != nil {
-            guestKeyboardWindow = nil
-            NotificationCenter.default.post(name: .iDeskTypingFocus, object: false)
-        }
+        guestKeyboardWindow = nil
+        dismissTyping()
         if let w = focused, w.addressDraft != nil { w.addressDraft = nil }   // the background leaves the address field too
         focusedID = nil
         if let hit = desktopIcon(at: p) {
@@ -2439,6 +2445,7 @@ final class DesktopModel: ObservableObject {
         if trayRect.contains(p) { showQuickPanel = true; return }
         if navButtonRect(.home).contains(p) { goHome(); return }
         if navButtonRect(.back).contains(p) { goBack(); return }
+        if navButtonRect(.keyboard).contains(p) { toggleKeyboard(); return }
         if workspacesEnabled, let n = (0..<Self.workspaceCount).first(where: { workspaceCellRect($0).contains(p) }) { setWorkspace(n); return }
         switch taskEntry(at: p) {
         case let .pinned(item, nil)?: open(item)
@@ -2801,7 +2808,7 @@ final class DesktopModel: ObservableObject {
 
     // MARK: Find in page, zoom
 
-    /// ⌘F: the find bar of the focused page (typing goes there; Enter: next, ⇧Enter: previous, Esc: close).
+    /// Cmd+F: find bar of the focused page (Enter: next, Shift+Enter: previous, Esc: close).
     func findInPage() {
         guard let w = focused, let web = w.webView else { return }
         // The text editor has its own find and replace bar (a text area's text can't be marked from outside).
@@ -2852,7 +2859,7 @@ final class DesktopModel: ObservableObject {
         exit(0)
     }
 
-    /// Pinch on the trackpad: a web page zooms (as ⌘ + / −), an iOS app zooms what is zoomable under the pointer.
+    /// Pinch on the trackpad: a web page zooms (as Cmd + / -), an iOS app zooms what is zoomable under the pointer.
     func pinch(scale: CGFloat) {
         if isLocked || showScreenSaver { return }
         let p = cursor.position
@@ -3232,6 +3239,9 @@ final class DesktopModel: ObservableObject {
         closeRecents()
         closePanels()
         toggleShowDesktop()
+    }
+    func toggleKeyboard() {
+        NotificationCenter.default.post(name: .iDeskToggleKeyboard, object: nil)
     }
     func goForward() { focused?.webView?.goForward() }
     func reload() { focused?.webView?.reload() }

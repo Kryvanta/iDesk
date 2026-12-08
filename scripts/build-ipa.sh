@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build an unsigned iDesk.ipa (Release, device) for signing with ESign, Feather, Scarlet, etc.
+# Build an unsigned iDesk.ipa (Release, device) for iOS sideloading.
 # Usage: scripts/build-ipa.sh (writes build/iDesk.ipa)
 # Optional: VERSION=1.2.0 BUILD_NUMBER=42 scripts/build-ipa.sh   (otherwise the values in project.yml)
 set -euo pipefail
