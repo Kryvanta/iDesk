@@ -163,54 +163,129 @@ struct PresentationRemote: View {
 
 // MARK: - Volume of web videos
 
-/// On iOS a page cannot change a video's volume (HTMLMediaElement.volume stays 1: the iPhone's buttons set it), so
-/// a player's volume slider (YouTube's, etc.) does nothing but mute. Here the volume a page sets goes through Web Audio:
-/// the video's sound passes a gain set to that volume. Only for videos from the page's own site or a blob (which is
-/// how YouTube plays), as Web Audio gets silence from other sites' media.
+/// On iOS a page cannot change a video's hardware volume via HTMLMediaElement.volume (the iPhone's hardware buttons
+/// control it), so a player's volume slider only mutes at 0 unless Web Audio attenuates it. Here, routable media passes
+/// through a GainNode (combined with iDesk's master web volume), and if Web Audio is suspended or the stream is
+/// cross-origin, page-initiated slider changes are forwarded to iDesk's native volume controller.
 enum WebVolume {
+    static let messageName = "ideskVolume"
+
     static let script = WKUserScript(source: #"""
     (() => {
       const proto = HTMLMediaElement.prototype;
       if (proto.__ideskVolume) return; proto.__ideskVolume = true;
       const volumes = new WeakMap(), routes = new WeakMap();
-      let ctx = null;
+      const unroutable = new WeakSet(), masterMuted = new WeakSet();
+      const tracked = new Set(), pending = new Set(), refs = new WeakMap();
+      function refFor(el) {
+        let r = refs.get(el);
+        if (!r) { r = typeof WeakRef === 'function' ? new WeakRef(el) : { deref: () => el }; refs.set(el, r); }
+        return r;
+      }
+      function drainRefs(set, fn) {
+        for (const r of Array.from(set)) {
+          const el = r.deref();
+          if (!el || (!el.isConnected && el.paused)) { set.delete(r); continue; }
+          fn(el);
+        }
+      }
+      let ctx = null, masterVolume = 1, userInteracted = false, lastNativeSent = -1;
+
       function routable(el) {
+        if (unroutable.has(el)) return false;
         const src = el.currentSrc || el.src || '';
-        if (!src || src.startsWith('blob:')) return true;
+        if (!src || src.startsWith('blob:') || src.startsWith('data:') || src.startsWith('file:')) return true;
         try { return new URL(src, location.href).origin === location.origin || !!el.crossOrigin; } catch (e) { return false; }
       }
-      // The context starts only once sound may play (iDesk's clicks are not touches on the page): until then the
-      // volume waits, and is put on the video's sound as soon as it runs.
+
       function context() {
         if (!ctx) {
           try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
-          ctx.onstatechange = () => { if (ctx.state === 'running') pending.forEach(applyTo); };
+          ctx.onstatechange = () => {
+            if (ctx && ctx.state === 'running') {
+              drainRefs(pending, el => applyTo(el, false));
+            }
+          };
         }
         if (ctx.state !== 'running') ctx.resume().catch(() => {});
         return ctx;
       }
-      const pending = new Set();
-      function applyTo(el) {
-        const v = volumes.has(el) ? volumes.get(el) : 1;
-        let r = routes.get(el);
-        if (!r) {
-          if (v >= 1 || !routable(el)) return;
-          const c = context();
-          if (!c || c.state !== 'running') { pending.add(el); return; }
-          try {
-            const gain = c.createGain();
-            c.createMediaElementSource(el).connect(gain).connect(c.destination);
-            r = { gain };
-            routes.set(el, r);
-          } catch (e) { return; }
-        }
-        pending.delete(el);
-        r.gain.gain.value = v;
+
+      function postNativeVolume(v) {
+        const clamped = Math.max(0, Math.min(1, Number(v)));
+        if (Math.abs(clamped - lastNativeSent) < 0.01) return;
+        lastNativeSent = clamped;
+        const h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.ideskVolume;
+        if (h) h.postMessage({ volume: clamped });
       }
-      // Sound may play now: a context created here starts, and any volume set before is applied.
+
+      function applyTo(el, fromPageSet) {
+        if (!el) return;
+        const elRef = refFor(el);
+        tracked.add(elRef);
+        const pageVol = volumes.has(el) ? volumes.get(el) : 1;
+        const eff = Math.max(0, Math.min(1, pageVol * masterVolume));
+
+        if (masterVolume <= 0.005) {
+          if (!el.muted) { el.muted = true; masterMuted.add(el); }
+        } else if (masterMuted.has(el)) {
+          masterMuted.delete(el);
+          el.muted = false;
+        }
+
+        if (routable(el)) {
+          let r = routes.get(el);
+          if (!r) {
+            if (eff >= 1) { pending.delete(elRef); return; }
+            const c = context();
+            if (!c || c.state !== 'running') {
+              pending.add(elRef);
+              if (fromPageSet && (userInteracted || !el.paused)) postNativeVolume(pageVol);
+              return;
+            }
+            try {
+              const gain = c.createGain();
+              c.createMediaElementSource(el).connect(gain).connect(c.destination);
+              r = { gain };
+              routes.set(el, r);
+            } catch (e) {
+              unroutable.add(el);
+              pending.delete(elRef);
+              if (fromPageSet && (userInteracted || !el.paused)) postNativeVolume(pageVol);
+              return;
+            }
+          }
+          pending.delete(elRef);
+          r.gain.gain.value = eff;
+          return;
+        }
+
+        if (fromPageSet && (userInteracted || !el.paused)) {
+          postNativeVolume(pageVol);
+        }
+      }
+
+      window.__ideskSetMasterVolume = function(v) {
+        masterVolume = Math.max(0, Math.min(1, Number(v)));
+        document.querySelectorAll('video, audio').forEach(el => applyTo(el, false));
+        drainRefs(tracked, el => applyTo(el, false));
+      };
+
+      const markUser = () => {
+        userInteracted = true;
+        if (pending.size > 0) context();
+      };
+      ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'input', 'change'].forEach(ev => {
+        window.addEventListener(ev, markUser, true);
+      });
+
       document.addEventListener('play', e => {
-        if (e.target instanceof HTMLMediaElement) { context(); if (volumes.has(e.target)) applyTo(e.target); }
+        if (e.target instanceof HTMLMediaElement) {
+          context();
+          applyTo(e.target, false);
+        }
       }, true);
+
       Object.defineProperty(proto, 'volume', {
         configurable: true, enumerable: true,
         get() { return volumes.has(this) ? volumes.get(this) : 1; },
@@ -219,10 +294,17 @@ enum WebVolume {
           if (!(v >= 0 && v <= 1)) throw new DOMException('The volume must be between 0 and 1.', 'IndexSizeError');
           if (volumes.get(this) === v) return;
           volumes.set(this, v);
-          applyTo(this);
+          applyTo(this, true);
           this.dispatchEvent(new Event('volumechange'));
         }
       });
     })();
     """#, injectionTime: .atDocumentStart, forMainFrameOnly: false)
+}
+
+final class VolumeBridge: NSObject, WKScriptMessageHandler {
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard let body = message.body as? [String: Any], let level = body["volume"] as? Double else { return }
+        MediaControl.shared.setVolume(Float(level), fromPage: true)
+    }
 }

@@ -34,6 +34,7 @@ final class RemoteDisplay: ObservableObject {
     private var streamStartTime: CFTimeInterval = 0
     private var link: CADisplayLink?
     private var cursorWatch: AnyCancellable?
+    private var refreshRateWatch: AnyCancellable?
     private let queue = DispatchQueue(label: "iDesk.remote-display")
 
     /// A browser showing the desktop. JPEG mode uses explicit acks (at most 2 frames in flight);
@@ -56,9 +57,14 @@ final class RemoteDisplay: ObservableObject {
     func start() {
         guard !isOn else { return }
         failure = nil
+        guard let httpPort = NWEndpoint.Port(rawValue: Self.httpPort),
+              let socketPort = NWEndpoint.Port(rawValue: Self.socketPort) else {
+            failure = String(localized: "Invalid port configuration.")
+            return
+        }
         var page: NWListener?
         do {
-            let httpListener = try NWListener(using: .tcp, on: NWEndpoint.Port(rawValue: Self.httpPort)!)
+            let httpListener = try NWListener(using: .tcp, on: httpPort)
             httpListener.service = NWListener.Service(name: "iDesk", type: "_http._tcp")
             httpListener.newConnectionHandler = { [weak self] c in self?.serveHTTP(c) }
             httpListener.stateUpdateHandler = { [weak self] state in self?.listenerChanged(state) }
@@ -79,7 +85,7 @@ final class RemoteDisplay: ObservableObject {
                 return .init(status: .accept, subprotocol: nil, additionalHeaders: nil)
             }
             params.defaultProtocolStack.applicationProtocols.insert(ws, at: 0)
-            let socket = try NWListener(using: params, on: NWEndpoint.Port(rawValue: Self.socketPort)!)
+            let socket = try NWListener(using: params, on: socketPort)
             socket.newConnectionHandler = { [weak self] c in self?.accept(c) }
             socket.stateUpdateHandler = { [weak self] state in self?.listenerChanged(state) }
             socket.start(queue: queue)
@@ -98,9 +104,11 @@ final class RemoteDisplay: ObservableObject {
         }
         let link = CADisplayLink(target: DisplayLinkProxy { [weak self] _ in self?.frame() },
                                selector: #selector(DisplayLinkProxy.fire(_:)))
-        link.preferredFrameRateRange = CAFrameRateRange(minimum: 15, maximum: 60, preferred: 30)
         link.add(to: .main, forMode: .common)
         self.link = link
+        updateTargetFrameRate()
+        refreshRateWatch = NotificationCenter.default.publisher(for: ExternalDisplay.refreshRateChanged)
+            .sink { [weak self] _ in self?.updateTargetFrameRate() }
         // The browser draws the pointer itself (no delay); it takes the desktop's shape: arrow, hand, I-beam, etc.
         cursorWatch = DesktopModel.shared.cursor.$style.removeDuplicates().sink { [weak self] style in
             self?.broadcast(["t": "cursor", "s": Self.css(style)])
@@ -113,6 +121,7 @@ final class RemoteDisplay: ObservableObject {
         link?.invalidate()
         link = nil
         cursorWatch = nil
+        refreshRateWatch = nil
         ClipboardHistory.shared.onLocalCopy = nil
         DesktopModel.shared.cursor.drawnByViewer = false
         pageListener?.cancel()
@@ -503,11 +512,17 @@ final class RemoteDisplay: ObservableObject {
     }
 
     private func updateTargetFrameRate() {
-        let wants60 = clients.values.contains { $0.wantsH264 }
+        let wantsH264 = clients.values.contains { $0.wantsH264 }
+        let chosen = ExternalDisplay.preferredRefreshRate
         DispatchQueue.main.async { [weak self] in
-            self?.link?.preferredFrameRateRange = wants60
-                ? CAFrameRateRange(minimum: 24, maximum: 60, preferred: 60)
-                : CAFrameRateRange(minimum: 15, maximum: 30, preferred: 30)
+            if chosen > 0 {
+                let capped = Float(min(ExternalDisplay.maxRefreshRate, wantsH264 ? chosen : min(chosen, 30)))
+                self?.link?.preferredFrameRateRange = CAFrameRateRange(minimum: min(24, capped), maximum: capped, preferred: capped)
+            } else {
+                self?.link?.preferredFrameRateRange = wantsH264
+                    ? CAFrameRateRange(minimum: 24, maximum: 60, preferred: 60)
+                    : CAFrameRateRange(minimum: 15, maximum: 30, preferred: 30)
+            }
         }
     }
 

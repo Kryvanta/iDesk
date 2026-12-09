@@ -31,11 +31,15 @@ enum DynamicWallpaper {
 
     /// For the Settings page swatch.
     static func cssColors(at date: Date) -> [String] {
-        colors(at: date).map { c in
-            let u = UIColor(c); var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
-            u.getRed(&r, green: &g, blue: &b, alpha: &a)
-            return String(format: "rgb(%d,%d,%d)", Int(r * 255), Int(g * 255), Int(b * 255))
-        }
+        colors(at: date).map { $0.cssRGB }
+    }
+}
+
+extension Color {
+    var cssRGB: String {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        UIColor(self).getRed(&r, green: &g, blue: &b, alpha: &a)
+        return String(format: "rgb(%d,%d,%d)", Int(r * 255), Int(g * 255), Int(b * 255))
     }
 }
 

@@ -85,16 +85,30 @@ final class ExternalSceneDelegate: UIResponder, UIWindowSceneDelegate {
         ExternalDisplay.connected(windowScene.screen)
         NotificationCenter.default.post(name: .iDeskExternalDisplay, object: true)
         let model = DesktopModel.shared
-        model.screenSize = windowScene.coordinateSpace.bounds.size
 
         let window = UIWindow(windowScene: windowScene)
         window.overrideUserInterfaceStyle = .dark          // menus and panels match iDesk's dark windows
         let host = UIHostingController(rootView: DesktopView(model: model))
         host.view.backgroundColor = .black
-        window.rootViewController = host
+        // The desktop sits in a plain root: it is laid out smaller (or larger) than the screen and scaled to fill it.
+        let root = UIViewController()
+        root.view.backgroundColor = .black
+        root.addChild(host)
+        host.safeAreaRegions = []
+        host.view.layer.anchorPoint = .zero
+        host.view.autoresizingMask = []          // fitToScreen alone sizes this transformed view
+        root.view.addSubview(host.view)
+        host.didMove(toParent: root)
+        window.rootViewController = root
         window.isHidden = false
         Self.desktopView = host.view
         self.window = window
+        self.desktop = host.view
+        fitToScreen()
+        scaleObserver = NotificationCenter.default.addObserver(forName: ExternalDisplay.scaleChanged,
+                                                               object: nil, queue: .main) { [weak self] _ in
+            self?.fitToScreen()
+        }
         // A new resolution (automatic at connection, or from Settings): the desktop takes the screen's new size.
         // The scene does not resize its window by itself when the mode changes after the window exists.
         modeObserver = NotificationCenter.default.addObserver(forName: UIScreen.modeDidChangeNotification,
@@ -107,18 +121,29 @@ final class ExternalSceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     private var modeObserver: NSObjectProtocol?
+    private var scaleObserver: NSObjectProtocol?
+    private weak var desktop: UIView?
 
     private func fitToScreen() {
-        guard let window, let screen = window.windowScene?.screen else { return }
+        guard let window, let desktop, let screen = window.windowScene?.screen else { return }
         let size = screen.bounds.size
-        guard size.width > 0, window.frame.size != size else { return }
-        window.frame = CGRect(origin: .zero, size: size)
-        DesktopModel.shared.screenSize = size
+        guard size.width > 0, size.height > 0 else { return }
+        if window.frame.size != size { window.frame = CGRect(origin: .zero, size: size) }
+        let k = ExternalDisplay.effectiveScale(forWidth: size.width)
+        let logical = CGSize(width: (size.width / k).rounded(), height: (size.height / k).rounded())
+        desktop.transform = .identity
+        desktop.bounds = CGRect(origin: .zero, size: logical)
+        desktop.layer.position = .zero
+        desktop.traitOverrides.displayScale = screen.scale * k      // draw at the screen's pixels, not upscaled
+        desktop.transform = CGAffineTransform(scaleX: size.width / logical.width, y: size.height / logical.height)
+        DesktopModel.shared.screenSize = logical
     }
 
     func sceneDidDisconnect(_ scene: UIScene) {
         if let modeObserver { NotificationCenter.default.removeObserver(modeObserver) }
         modeObserver = nil
+        if let scaleObserver { NotificationCenter.default.removeObserver(scaleObserver) }
+        scaleObserver = nil
         DesktopModel.shared.externalDisconnected()
         ExternalDisplay.disconnected()
         NotificationCenter.default.post(name: .iDeskExternalDisplay, object: false)

@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "mac_icon_finder.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

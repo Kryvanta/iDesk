@@ -64,7 +64,9 @@ enum WebInput {
         if (typeof e.focus === 'function') e.focus();
         e.dispatchEvent(new PointerEvent('pointerup', o));
         e.dispatchEvent(new MouseEvent('mouseup', o));
-        e.click();
+        const clickTarget = typeof e.click === 'function' ? e : (e.closest ? e.closest('button, a, label, [role="button"], [onclick], [data-path]') : null);
+        if (clickTarget && typeof clickTarget.click === 'function') clickTarget.click();
+        else e.dispatchEvent(new MouseEvent('click', o));
         if (n === 2) e.dispatchEvent(new MouseEvent('dblclick', o));
         """, scaleArgs(webView, p, ["n": count]))
     }

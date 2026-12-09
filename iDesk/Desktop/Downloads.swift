@@ -184,17 +184,16 @@ enum DownloadsPanel {
 }
 
 extension DesktopModel {
-    /// The taskbar button (left of the tray) while there are downloads.
+    /// The menu bar button (left of the keyboard toggle) while there are downloads.
     var downloadsButtonRect: CGRect? {
         guard !Downloads.shared.items.isEmpty else { return nil }
-        return CGRect(x: trayRect.minX - 50, y: trayRect.minY + (Layout.dockHeight - Layout.buttonHeight) / 2,
-                      width: 42, height: Layout.buttonHeight)
+        return CGRect(x: navButtonRect(.keyboard).minX - 34, y: 0, width: 32, height: Layout.menuBar)
     }
 
     var downloadsRect: CGRect {
         let n = CGFloat(min(DownloadsPanel.maxRows, max(1, Downloads.shared.items.count)))
         let h = DownloadsPanel.padding * 2 + DownloadsPanel.header + n * DownloadsPanel.row
-        return CGRect(x: screenSize.width - DownloadsPanel.width - 12, y: taskbarTop - h - 8, width: DownloadsPanel.width, height: h)
+        return CGRect(x: screenSize.width - DownloadsPanel.width - 12, y: Layout.menuBar + 6, width: DownloadsPanel.width, height: h)
     }
 
     func downloadRowRect(_ i: Int) -> CGRect {
@@ -276,8 +275,9 @@ struct DownloadsButton: View {
                 .font(.system(size: 11, weight: .bold))
         }
         .frame(width: 24, height: 24)
-        .frame(width: 42, height: Layout.buttonHeight)
-        .background(RoundedRectangle(cornerRadius: 8).fill(open ? Color.white.opacity(0.18) : hovered ? Color.white.opacity(0.12) : .clear))
+        .scaleEffect(0.72)
+        .frame(width: 32, height: Layout.menuBar)
+        .background(RoundedRectangle(cornerRadius: 5).fill(open ? Color.white.opacity(0.18) : hovered ? Color.white.opacity(0.12) : .clear))
     }
 }
 
@@ -341,7 +341,7 @@ struct DownloadsPanelView: View {
     }
 
     static func detail(_ item: Downloads.Item) -> String {
-        let f = ByteCountFormatter()
+        let f = FileStore.sizeFormatter
         let got = f.string(fromByteCount: item.received)
         let total = item.total > 0 ? f.string(fromByteCount: item.total) : "?"
         switch item.state {

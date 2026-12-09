@@ -127,8 +127,10 @@ struct FillSuggestionView: View {
     var body: some View {
         let area = model.fillArea(suggestion)
         ZStack(alignment: .topLeading) {
-            RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.black.opacity(0.35))
-                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(Color(red: 0.09, green: 0.09, blue: 0.11).opacity(0.55))
+                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Color.white.opacity(0.14), lineWidth: 1))
                 .frame(width: area.width, height: area.height)
             Text("Choose a window for this side · Esc: no thanks")
                 .font(.system(size: 13, weight: .medium)).foregroundStyle(.white.opacity(0.85))

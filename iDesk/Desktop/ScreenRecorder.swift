@@ -2,6 +2,7 @@ import SwiftUI
 import AVFoundation
 import MediaPlayer
 import Photos
+import WebKit
 
 /// Records the external display to a video (⌘ + Shift + 5, the desktop menu, or the quick panel): 20 frames a
 /// second at the display's size, pointer included. While recording a red button with the time shows on the taskbar;
@@ -131,12 +132,11 @@ final class ScreenRecorder: ObservableObject {
 }
 
 extension DesktopModel {
-    /// The red stop button on the taskbar while recording (left of the downloads button and the tray).
+    /// The red stop button on the menu bar while recording (left of Downloads and keyboard controls).
     var recordButtonRect: CGRect? {
         guard ScreenRecorder.shared.isRecording else { return nil }
-        let right = downloadsButtonRect?.minX ?? trayRect.minX
-        return CGRect(x: right - 94, y: trayRect.minY + (Layout.dockHeight - Layout.buttonHeight + 4) / 2,
-                      width: 86, height: Layout.buttonHeight - 4)
+        let right = downloadsButtonRect?.minX ?? navButtonRect(.keyboard).minX
+        return CGRect(x: right - 92, y: 3, width: 86, height: Layout.menuBar - 6)
     }
 }
 
@@ -151,7 +151,7 @@ struct RecordButton: View {
                 Text(String(format: "%d:%02d", s / 60, s % 60)).font(.system(size: 12, weight: .semibold).monospacedDigit())
                 Image(systemName: "stop.fill").font(.system(size: 9))
             }
-            .frame(width: 86, height: Layout.buttonHeight - 4)
+            .frame(width: 86, height: Layout.menuBar - 6)
             .background(Capsule().fill(Color.red.opacity(hovered ? 0.45 : 0.28)))
         }
     }
@@ -164,17 +164,36 @@ struct RecordButton: View {
 final class MediaControl: NSObject, ObservableObject {
     static let shared = MediaControl()
     @Published private(set) var hud: (symbol: String, level: Float?)?
+    @Published private(set) var volume: Float = AVAudioSession.sharedInstance().outputVolume
     private var hudWork: DispatchWorkItem?
     private var volumeObservation: NSKeyValueObservation?
-    private let volumeView = MPVolumeView(frame: CGRect(x: -2000, y: -2000, width: 10, height: 10))
+    private let volumeView: MPVolumeView = {
+        let v = MPVolumeView(frame: CGRect(x: 0, y: 0, width: 120, height: 30))
+        v.alpha = 0.001
+        v.isUserInteractionEnabled = false
+        return v
+    }()
     private var mutedLevel: Float?
+    private var webMasterVolume: Float = 1
+    private var hardwareVolumeResponds: Bool?
+    private var hardwareCheckWork: DispatchWorkItem?
 
     func start() {
         let session = AVAudioSession.sharedInstance()
         try? session.setActive(true)
+        volume = session.outputVolume
         volumeObservation = session.observe(\.outputVolume, options: [.new]) { [weak self] _, change in
             guard let v = change.newValue else { return }
-            DispatchQueue.main.async { self?.show(volume: v) }
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.hardwareVolumeResponds = true
+                if self.webMasterVolume < 0.999 {
+                    self.webMasterVolume = 1
+                    self.applyWebMasterVolume()
+                }
+                self.volume = v
+                self.show(volume: v)
+            }
         }
         let center = MPRemoteCommandCenter.shared()
         center.togglePlayPauseCommand.addTarget { [weak self] _ in self?.playPause(.toggle); return .success }
@@ -195,22 +214,115 @@ final class MediaControl: NSObject, ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.4, execute: work)
     }
 
-    /// Sets the iPhone's volume (the slider of a hidden system volume view: the only way an app may).
-    private func setVolume(_ v: Float) {
-        if volumeView.superview == nil, let w = PhoneWindow.current { w.addSubview(volumeView) }
-        guard let slider = volumeView.subviews.compactMap({ $0 as? UISlider }).first else { return }
-        slider.value = max(0, min(1, v))
-        slider.sendActions(for: .valueChanged)
+    /// Sets the iPhone's volume via MPVolumeView, falling back to WebView GainNode scaling when hardware volume is fixed.
+    func setVolume(_ v: Float, fromPage: Bool = false) {
+        let clamped = max(0, min(1, v))
+        volume = clamped
+        if clamped > 0.005, !fromPage { mutedLevel = nil }
+        applyHardwareVolume(clamped)
+        if !fromPage {
+            if hardwareVolumeResponds == false {
+                webMasterVolume = clamped
+                applyWebMasterVolume()
+            } else {
+                scheduleHardwareVolumeCheck()
+            }
+        }
+        show(volume: clamped)
+    }
+
+    func applyWebVolume(to webView: WKWebView) {
+        let level = webMasterVolume
+        webView.evaluateJavaScript("window.__ideskSetMasterVolume && window.__ideskSetMasterVolume(\(level))")
+    }
+
+    private func applyWebMasterVolume() {
+        for w in DesktopModel.shared.windows {
+            for tab in w.tabs { applyWebVolume(to: tab) }
+        }
+    }
+
+    private func ensureVolumeView() -> Bool {
+        guard let window = PhoneWindow.current else { return false }
+        let wasAttached = volumeView.superview != nil
+        if volumeView.superview !== window { window.addSubview(volumeView) }
+        volumeView.setNeedsLayout()
+        volumeView.layoutIfNeeded()
+        return !wasAttached
+    }
+
+    private func findVolumeSlider(in view: UIView) -> UISlider? {
+        if let slider = view as? UISlider { return slider }
+        for subview in view.subviews {
+            if let found = findVolumeSlider(in: subview) { return found }
+        }
+        return nil
+    }
+
+    private func applyHardwareVolume(_ clamped: Float) {
+        let newlyAttached = ensureVolumeView()
+        if let slider = findVolumeSlider(in: volumeView) {
+            slider.setValue(clamped, animated: false)
+            slider.sendActions(for: .valueChanged)
+        }
+        if newlyAttached {
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                self.volumeView.setNeedsLayout()
+                self.volumeView.layoutIfNeeded()
+                if let slider = self.findVolumeSlider(in: self.volumeView) {
+                    slider.setValue(self.volume, animated: false)
+                    slider.sendActions(for: .valueChanged)
+                }
+            }
+        }
+    }
+
+    private func scheduleHardwareVolumeCheck() {
+        hardwareCheckWork?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            let hw = AVAudioSession.sharedInstance().outputVolume
+            if abs(hw - self.volume) >= 0.05 {
+                self.hardwareVolumeResponds = false
+                self.webMasterVolume = self.volume
+                self.applyWebMasterVolume()
+            }
+        }
+        hardwareCheckWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12, execute: work)
+    }
+
+    func skipForward() {
+        let model = DesktopModel.shared
+        let ordered = ([model.focused] + model.windows.reversed()).compactMap { $0?.webView }
+        let script = """
+        (() => {
+          if (typeof window.__ideskMediaNext === 'function' && window.__ideskMediaNext()) return 'ok';
+          const m = Array.from(document.querySelectorAll('video, audio')).find(x => !x.paused) || document.querySelector('video, audio');
+          if (!m) return 'none';
+          if (isFinite(m.duration)) m.currentTime = Math.min(m.duration, m.currentTime + 10);
+          else m.currentTime += 10;
+          return 'ok';
+        })()
+        """
+        func attempt(_ i: Int) {
+            guard i < ordered.count else { return }
+            ordered[i].evaluateJavaScript(script) { [weak self] result, _ in
+                if (result as? String) == "ok" { self?.show(symbol: "forward.fill", level: nil) }
+                else { attempt(i + 1) }
+            }
+        }
+        attempt(0)
     }
 
     func volumeStep(_ delta: Float) {
         mutedLevel = nil
-        setVolume(AVAudioSession.sharedInstance().outputVolume + delta)
+        setVolume(volume + delta)
     }
 
     func toggleMute() {
-        let now = AVAudioSession.sharedInstance().outputVolume
-        if let m = mutedLevel { setVolume(m); mutedLevel = nil } else { mutedLevel = max(now, 0.1); setVolume(0) }
+        if let m = mutedLevel { setVolume(m); mutedLevel = nil } else { mutedLevel = max(volume, 0.1); setVolume(0) }
     }
 
     enum PlaybackCommand { case toggle, play, pause }

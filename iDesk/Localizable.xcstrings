@@ -1,6 +1,28 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "# Welcome to Notes\n\nWrite Markdown notes, checklists, and ideas synced directly inside Files > Notes.\n\n- [ ] Try creating a new note\n- [ ] Toggle preview mode to check items interactively\n- [ ] Pin important notes to the top\n": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "# Welcome to Notes\n\nWrite Markdown notes, checklists, and ideas synced directly inside Files > Notes.\n\n- [ ] Try creating a new note\n- [ ] Toggle preview mode to check items interactively\n- [ ] Pin important notes to the top\n"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "# Chào mừng đến với Ghi chú\n\nViết ghi chú Markdown, danh sách việc cần làm và ý tưởng được lưu trực tiếp trong Tệp > Ghi chú.\n\n- [ ] Thử tạo một ghi chú mới\n- [ ] Bật chế độ xem trước để đánh dấu từng mục\n- [ ] Ghim ghi chú quan trọng lên đầu\n"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "# 欢迎使用备忘录\n\n编写 Markdown 笔记、待办清单与想法，直接保存在 文件 > 备忘录 中。\n\n- [ ] 尝试新建一条备忘录\n- [ ] 切换预览模式以交互勾选待办项\n- [ ] 将重要备忘录置顶\n"
+          }
+        }
+      }
+    },
     "%@ (web)": {
       "localizations": {
         "vi": {
@@ -72,6 +94,100 @@
             "state": "translated",
             "value": "%@ 已退出。iDesk 和其他应用将继续运行。"
           }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ đã thoát. iDesk và các ứng dụng khác vẫn tiếp tục chạy."
+          }
+        }
+      }
+    },
+    "%d items": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d items"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d mục"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d 项"
+          }
+        }
+      }
+    },
+    "%d matches": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d matches"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d kết quả"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d 个匹配项"
+          }
+        }
+      }
+    },
+    "%d photos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d photos"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d ảnh"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d 张照片"
+          }
+        }
+      }
+    },
+    "%d tabs": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d tabs"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d thẻ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d 个标签页"
+          }
         }
       }
     },
@@ -103,6 +219,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld / %lld"
+          }
+        }
+      }
+    },
+    "%lld open": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld đang mở"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已打开 %lld 个"
           }
         }
       }
@@ -142,7 +274,15 @@
       }
     },
     "%lld%%": {
-      "shouldTranslate": false
+      "shouldTranslate": false,
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%%"
+          }
+        }
+      }
     },
     ", expires %@": {
       "localizations": {
@@ -263,6 +403,12 @@
             "state": "translated",
             "value": "应用崩溃时不再导致 iDesk 退出，关闭窗口即退出该应用。应用启动时不包含之前保存的数据。"
           }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ứng dụng gặp sự cố sẽ không còn làm đóng iDesk, và đóng cửa sổ sẽ thoát ứng dụng đó. Ứng dụng khởi động lại mà không có dữ liệu đã lưu."
+          }
         }
       }
     },
@@ -305,6 +451,104 @@
             "state": "translated",
             "value": "较低的分辨率可使 4K 屏幕上的所有内容更大且保持清晰；过扫描适配仅适用于会裁剪屏幕边缘的电视。"
           }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Độ phân giải thấp hơn giúp mọi thứ trên màn hình 4K lớn hơn mà vẫn sắc nét; căn chỉnh overscan chỉ dành cho TV bị cắt mép."
+          }
+        }
+      }
+    },
+    "AI assistant for writing, code, and research": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI assistant for writing, code, and research"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trợ lý AI hỗ trợ viết lách, lập trình và nghiên cứu"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用于写作、编程与研究的 AI 助手"
+          }
+        }
+      }
+    },
+    "AI workspace for analysis, coding, and docs": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI workspace for analysis, coding, and docs"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không gian AI cho phân tích, lập trình và tài liệu"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用于分析、编程和文档处理的 AI 工作区"
+          }
+        }
+      }
+    },
+    "About %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giới thiệu về %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关于 %@"
+          }
+        }
+      }
+    },
+    "About This iDesk": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giới thiệu về iDesk"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关于本 iDesk"
+          }
+        }
+      }
+    },
+    "About iDesk": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giới thiệu iDesk"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关于 iDesk"
+          }
         }
       }
     },
@@ -320,6 +564,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "辅助功能"
+          }
+        }
+      }
+    },
+    "Active": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang chọn"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前活动"
+          }
+        }
+      }
+    },
+    "Activity Monitor": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activity Monitor"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giám sát hoạt động"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "活动监视器"
+          }
+        }
+      }
+    },
+    "Actual Size": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kích thước thật"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实际大小"
           }
         }
       }
@@ -388,6 +692,28 @@
         }
       }
     },
+    "Add Note": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Note"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thêm ghi chú"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加批注"
+          }
+        }
+      }
+    },
     "Add a decrypted IPA": {
       "localizations": {
         "vi": {
@@ -400,6 +726,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "添加已解密的 IPA"
+          }
+        }
+      }
+    },
+    "Add a note for this page…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thêm ghi chú cho trang này…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为此页面添加注释…"
           }
         }
       }
@@ -436,6 +778,28 @@
         }
       }
     },
+    "Added %@ to Launchpad and Desktop": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added %@ to Launchpad and Desktop"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã thêm %@ vào Launchpad và màn hình chính"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已将 %@ 添加到启动台与桌面"
+          }
+        }
+      }
+    },
     "Added %lld apps: %@.": {
       "localizations": {
         "vi": {
@@ -448,6 +812,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "已添加 %lld 个应用：%@。"
+          }
+        }
+      }
+    },
+    "Added note to page": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added note to page"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã thêm ghi chú vào trang"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已向页面添加批注"
           }
         }
       }
@@ -571,6 +957,28 @@
             "state": "translated",
             "value": "调整外接显示器分辨率、亮度、网页缩放和电视模式。"
           }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Điều chỉnh độ phân giải màn hình ngoài, độ sáng, thu phóng trang và chế độ TV."
+          }
+        }
+      }
+    },
+    "Adjust external display resolution, refresh rate, brightness, and scaling.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Điều chỉnh độ phân giải màn hình ngoài, tần số quét, độ sáng và tỷ lệ hiển thị."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "调整外接显示器分辨率、刷新率、亮度和缩放比例。"
+          }
         }
       }
     },
@@ -580,6 +988,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "调整指针速度、滚动速度和滚动方向。"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Điều chỉnh tốc độ con trỏ, tốc độ cuộn và hướng cuộn."
           }
         }
       }
@@ -648,6 +1062,50 @@
         }
       }
     },
+    "All": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tất cả"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部"
+          }
+        }
+      }
+    },
+    "All Media": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All Media"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tất cả tệp"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部媒体"
+          }
+        }
+      }
+    },
     "All apps": {
       "localizations": {
         "vi": {
@@ -687,6 +1145,12 @@
             "state": "translated",
             "value": "所有键盘快捷键"
           }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tất cả phím tắt"
+          }
         }
       }
     },
@@ -722,6 +1186,28 @@
         }
       }
     },
+    "Allow Photo Library Access": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow Photo Library Access"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cho phép truy cập Thư viện ảnh"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许访问照片图库"
+          }
+        }
+      }
+    },
     "Allow Reminders for iDesk in the iPhone's Settings.": {
       "localizations": {
         "vi": {
@@ -744,6 +1230,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "允许访问日历"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cho phép truy cập lịch"
           }
         }
       }
@@ -792,22 +1284,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "始终显示鼠标模式按钮"
-          }
-        }
-      }
-    },
-    "Auto-open keyboard on text fields": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tự mở bàn phím khi chạm ô nhập"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "点击输入框时自动打开键盘"
           }
         }
       }
@@ -1068,6 +1544,22 @@
         }
       }
     },
+    "Apps…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ứng dụng…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应用…"
+          }
+        }
+      }
+    },
     "Archive": {
       "localizations": {
         "vi": {
@@ -1116,6 +1608,28 @@
         }
       }
     },
+    "Audio": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Âm thanh"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音频"
+          }
+        }
+      }
+    },
     "Audio output": {
       "localizations": {
         "vi": {
@@ -1132,6 +1646,54 @@
         }
       }
     },
+    "Auto-hide": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tự ẩn Dock"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动隐藏"
+          }
+        }
+      }
+    },
+    "Auto-hide Dock": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tự ẩn Dock"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动隐藏程序坞"
+          }
+        }
+      }
+    },
+    "Auto-hide the Dock": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tự ẩn Dock"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动隐藏程序坞"
+          }
+        }
+      }
+    },
     "Auto-hide the taskbar": {
       "localizations": {
         "vi": {
@@ -1144,6 +1706,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "自动隐藏任务栏"
+          }
+        }
+      }
+    },
+    "Auto-open keyboard on text fields": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tự mở bàn phím khi chạm ô nhập"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点击输入框时自动打开键盘"
           }
         }
       }
@@ -1171,6 +1749,34 @@
             "state": "translated",
             "value": "自动（清晰）"
           }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tự động (sắc nét)"
+          }
+        }
+      }
+    },
+    "Available headroom: %@ - Device RAM: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Available headroom: %@ - Device RAM: %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bộ nhớ còn trống: %@ - RAM thiết bị: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可用余量：%@ - 设备内存：%@"
+          }
         }
       }
     },
@@ -1190,6 +1796,28 @@
         }
       }
     },
+    "Back to Grid": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to Grid"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quay lại lưới"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回网格"
+          }
+        }
+      }
+    },
     "Back to the page": {
       "localizations": {
         "vi": {
@@ -1202,6 +1830,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "返回网页"
+          }
+        }
+      }
+    },
+    "Basic": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Basic"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cơ bản"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "基本"
           }
         }
       }
@@ -1238,6 +1888,44 @@
         }
       }
     },
+    "Battery & Power": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Battery & Power"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pin & Nguồn điện"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电池与电源"
+          }
+        }
+      }
+    },
+    "Battery: %@ - %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pin: %@ - %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电池：%@ - %@"
+          }
+        }
+      }
+    },
     "Below 5 GB: adding and updating apps needs room. Clear the apps' caches on the Apps page, or delete files you don't need.": {
       "localizations": {
         "vi": {
@@ -1250,6 +1938,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "可用空间低于 5 GB：添加和更新应用需要足够空间。请在“应用”页面清理应用缓存，或删除不需要的文件。"
+          }
+        }
+      }
+    },
+    "Block Ads": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chặn quảng cáo"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拦截广告"
           }
         }
       }
@@ -1382,6 +2086,22 @@
         }
       }
     },
+    "Bookmarks Bar": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thanh dấu trang"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "书签栏"
+          }
+        }
+      }
+    },
     "Bookmarks and history": {
       "localizations": {
         "vi": {
@@ -1462,6 +2182,22 @@
         }
       }
     },
+    "Bring All to Front": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đưa tất cả lên trước"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前置全部窗口"
+          }
+        }
+      }
+    },
     "Browser": {
       "localizations": {
         "vi": {
@@ -1490,6 +2226,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "浏览器设置"
+          }
+        }
+      }
+    },
+    "Calculator": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calculator"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy tính"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "计算器"
           }
         }
       }
@@ -1558,6 +2316,22 @@
         }
       }
     },
+    "Cascade Windows": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xếp tầng cửa sổ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "层叠窗口"
+          }
+        }
+      }
+    },
     "Cascade windows": {
       "localizations": {
         "vi": {
@@ -1570,6 +2344,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "层叠窗口"
+          }
+        }
+      }
+    },
+    "Cellular: Connected": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di động: Đã kết nối"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蜂窝网络：已连接"
           }
         }
       }
@@ -1654,6 +2444,22 @@
         }
       }
     },
+    "Change Wallpaper": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đổi hình nền"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更改墙纸"
+          }
+        }
+      }
+    },
     "Change certificate": {
       "localizations": {
         "vi": {
@@ -1692,6 +2498,60 @@
           "stringUnit": {
             "state": "translated",
             "value": "第 %lld 章"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chương %lld"
+          }
+        }
+      }
+    },
+    "Charged": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã sạc đầy"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已充满"
+          }
+        }
+      }
+    },
+    "Charging": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang sạc"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在充电"
+          }
+        }
+      }
+    },
+    "Check for Updates…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiểm tra cập nhật…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检查更新…"
           }
         }
       }
@@ -1760,6 +2620,22 @@
         }
       }
     },
+    "Checking for updates…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang kiểm tra cập nhật…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在检查更新…"
+          }
+        }
+      }
+    },
     "Checking…": {
       "localizations": {
         "vi": {
@@ -1772,6 +2648,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在检查…"
+          }
+        }
+      }
+    },
+    "Checklist": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Danh sách"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清单"
           }
         }
       }
@@ -1814,6 +2706,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "选择壁纸背景、自定义照片和夜间滤镜定时。"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chọn hình nền, ảnh tùy chỉnh và lịch lọc ánh sáng xanh ban đêm."
           }
         }
       }
@@ -1930,6 +2828,22 @@
         }
       }
     },
+    "Clear All": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xóa tất cả"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部清除"
+          }
+        }
+      }
+    },
     "Clear all": {
       "localizations": {
         "vi": {
@@ -1990,6 +2904,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "下次打开 iDesk 时清理"
+          }
+        }
+      }
+    },
+    "Cleared web caches and memory": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cleared web caches and memory"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã dọn bộ nhớ đệm web và giải phóng RAM"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已清理网页缓存并释放内存"
           }
         }
       }
@@ -2081,6 +3017,34 @@
             "state": "translated",
             "value": "点击此处，然后输入"
           }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhấp vào đây rồi nhập"
+          }
+        }
+      }
+    },
+    "Click result to copy": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Click result to copy"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhấp vào kết quả để sao chép"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点击结果即可复制"
+          }
         }
       }
     },
@@ -2144,6 +3108,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "剪贴板"
+          }
+        }
+      }
+    },
+    "Clipboard History": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lịch sử bảng nhớ tạm"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "剪贴板历史"
           }
         }
       }
@@ -2228,6 +3208,38 @@
         }
       }
     },
+    "Close All Windows": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đóng tất cả cửa sổ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭所有窗口"
+          }
+        }
+      }
+    },
+    "Close Window": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đóng cửa sổ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭窗口"
+          }
+        }
+      }
+    },
     "Close all": {
       "localizations": {
         "vi": {
@@ -2250,6 +3262,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "关闭菜单和面板"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đóng menu và bảng điều khiển"
           }
         }
       }
@@ -2334,6 +3352,66 @@
         }
       }
     },
+    "Cloud storage and shared folders": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud storage and shared folders"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lưu trữ đám mây và thư mục chia sẻ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "云存储与共享文件夹"
+          }
+        }
+      }
+    },
+    "Code": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mã"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "代码"
+          }
+        }
+      }
+    },
+    "Collaborative interface design": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collaborative interface design"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thiết kế giao diện cộng tác"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "协作界面设计"
+          }
+        }
+      }
+    },
     "Compress": {
       "localizations": {
         "vi": {
@@ -2366,12 +3444,34 @@
         }
       }
     },
+    "Configure the Dock, desktop icons, widgets, and hot corners.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tùy chỉnh Dock, biểu tượng màn hình, tiện ích và góc nóng."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配置程序坞、桌面图标、小组件和触发角。"
+          }
+        }
+      }
+    },
     "Configure the bookmarks bar, content blocker, and dark pages.": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "配置书签栏、内容拦截器和深色网页。"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cấu hình thanh dấu trang, trình chặn nội dung và trang nền tối."
           }
         }
       }
@@ -2382,6 +3482,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "配置任务栏、桌面图标、小组件和触发角。"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cấu hình thanh tác vụ, biểu tượng màn hình, tiện ích và góc nóng."
           }
         }
       }
@@ -2466,6 +3572,28 @@
         }
       }
     },
+    "Connected docs, wikis, and databases": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connected docs, wikis, and databases"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tài liệu, wiki và cơ sở dữ liệu kết nối"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "互联文档、知识库与数据库"
+          }
+        }
+      }
+    },
     "Connected without mouse input": {
       "localizations": {
         "vi": {
@@ -2505,6 +3633,116 @@
             "state": "translated",
             "value": "目录"
           }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mục lục"
+          }
+        }
+      }
+    },
+    "Convert": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Convert"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chuyển đổi"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "单位换算"
+          }
+        }
+      }
+    },
+    "Copied %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã sao chép %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已复制 %@"
+          }
+        }
+      }
+    },
+    "Copied image": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied image"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã sao chép ảnh"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已复制图片"
+          }
+        }
+      }
+    },
+    "Copied page text": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied page text"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã sao chép văn bản trang"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已复制页面文本"
+          }
+        }
+      }
+    },
+    "Copied path": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied path"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã sao chép đường dẫn"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已复制路径"
+          }
         }
       }
     },
@@ -2515,6 +3753,12 @@
             "state": "translated",
             "value": "已复制终端屏幕内容。"
           }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã sao chép màn hình terminal."
+          }
         }
       }
     },
@@ -2524,6 +3768,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "已复制终端文本。"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã sao chép văn bản terminal."
           }
         }
       }
@@ -2576,6 +3826,88 @@
         }
       }
     },
+    "Copy Image": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy Image"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sao chép ảnh"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制图片"
+          }
+        }
+      }
+    },
+    "Copy Laptop Mode URL": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sao chép URL chế độ Laptop"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制笔记本模式网址"
+          }
+        }
+      }
+    },
+    "Copy Path": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy Path"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sao chép đường dẫn"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制路径"
+          }
+        }
+      }
+    },
+    "Copy Text": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy Text"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sao chép văn bản"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制文本"
+          }
+        }
+      }
+    },
     "Copy address": {
       "localizations": {
         "vi": {
@@ -2598,6 +3930,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "全部复制"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sao chép tất cả"
           }
         }
       }
@@ -2672,6 +4010,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "复制当前屏幕"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sao chép màn hình này"
           }
         }
       }
@@ -2827,6 +4171,12 @@
             "state": "translated",
             "value": "无法打开“%@”。"
           }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể mở “%@”."
+          }
         }
       }
     },
@@ -2836,6 +4186,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "无法打开“%@”。该电子书可能已损坏。"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể mở “%@”. Sách có thể bị hỏng."
           }
         }
       }
@@ -2920,12 +4276,40 @@
         }
       }
     },
+    "Could not save PDF copy": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not save PDF copy"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể lưu bản sao PDF"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法保存 PDF 副本"
+          }
+        }
+      }
+    },
     "Could not save the event.": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "无法保存日程。"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể lưu sự kiện."
           }
         }
       }
@@ -2994,12 +4378,50 @@
         }
       }
     },
+    "Critical": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rất nóng"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "严重过热"
+          }
+        }
+      }
+    },
+    "Custom": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tùy chỉnh"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自定义"
+          }
+        }
+      }
+    },
     "Customize assistive mouse mode controls on the phone screen.": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "自定义手机屏幕上的辅助鼠标模式控制。"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tùy chỉnh nút điều khiển chuột trợ năng trên màn hình điện thoại."
           }
         }
       }
@@ -3020,6 +4442,22 @@
         }
       }
     },
+    "Dark Pages": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trang nền tối"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "深色网页"
+          }
+        }
+      }
+    },
     "Dark pages": {
       "localizations": {
         "vi": {
@@ -3032,6 +4470,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "深色网页"
+          }
+        }
+      }
+    },
+    "Data": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dữ liệu"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "数据大小"
           }
         }
       }
@@ -3064,6 +4524,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "仅支持已解密的 IPA。向左轻扫可删除应用或将其从 iDesk 中移除以节省空间。可同时运行多个应用；每个应用都会占用内存，打开过多时 iOS 可能会关闭 iDesk。"
+          }
+        }
+      }
+    },
+    "Default": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mặc định"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "默认"
           }
         }
       }
@@ -3187,6 +4663,12 @@
             "state": "translated",
             "value": "桌面与程序坞"
           }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Màn hình & Dock"
+          }
         }
       }
     },
@@ -3196,6 +4678,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "桌面模式"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chế độ Desktop"
+          }
+        }
+      }
+    },
+    "Desktop Widgets": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiện ích màn hình"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "桌面小组件"
+          }
+        }
+      }
+    },
+    "Desktop video streaming and playlists": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desktop video streaming and playlists"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem video và danh sách phát giao diện máy tính"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "桌面模式视频串流与播放列表"
           }
         }
       }
@@ -3212,6 +4738,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "详细信息："
+          }
+        }
+      }
+    },
+    "Developer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Developer"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lập trình"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开发工具"
+          }
+        }
+      }
+    },
+    "Device": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thiết bị"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设备"
+          }
+        }
+      }
+    },
+    "Device Storage": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Device Storage"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dung lượng thiết bị"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设备存储"
           }
         }
       }
@@ -3303,6 +4889,12 @@
             "state": "translated",
             "value": "显示器分辨率"
           }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Độ phân giải màn hình"
+          }
         }
       }
     },
@@ -3312,6 +4904,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "显示器"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Màn hình"
+          }
+        }
+      }
+    },
+    "Do Not Disturb": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không làm phiền"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "勿扰模式"
           }
         }
       }
@@ -3354,6 +4968,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "文档查看器"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trình xem tài liệu"
           }
         }
       }
@@ -3434,6 +5054,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "下载"
+          }
+        }
+      }
+    },
+    "Download or save MP3, M4A, MP4, or MOV files into Downloads to play them here.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download or save MP3, M4A, MP4, or MOV files into Downloads to play them here."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tải về hoặc lưu tệp MP3, M4A, MP4 hoặc MOV vào Tải về để phát tại đây."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载或将 MP3、M4A、MP4 或 MOV 文件保存到“下载”即可在此播放。"
           }
         }
       }
@@ -3630,6 +5272,22 @@
         }
       }
     },
+    "Dynamic": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Động"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "动态"
+          }
+        }
+      }
+    },
     "Each key typed on the iPhone keyboard goes straight to the desktop": {
       "localizations": {
         "vi": {
@@ -3646,6 +5304,22 @@
         }
       }
     },
+    "Edit": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sửa"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑"
+          }
+        }
+      }
+    },
     "Editing…": {
       "localizations": {
         "vi": {
@@ -3658,6 +5332,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在编辑…"
+          }
+        }
+      }
+    },
+    "Emoji & Symbols": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biểu tượng & Ký tự"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "表情与符号"
           }
         }
       }
@@ -3701,6 +5391,12 @@
             "state": "translated",
             "value": "结束"
           }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kết thúc"
+          }
         }
       }
     },
@@ -3732,6 +5428,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "有足够空间添加和更新应用。"
+          }
+        }
+      }
+    },
+    "Enter Full Screen": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vào toàn màn hình"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "进入全屏幕"
           }
         }
       }
@@ -3784,6 +5496,38 @@
         }
       }
     },
+    "Ethernet: Connected": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ethernet: Đã kết nối"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以太网：已连接"
+          }
+        }
+      }
+    },
+    "Exit Full Screen": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thoát toàn màn hình"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出全屏幕"
+          }
+        }
+      }
+    },
     "Exit mouse mode": {
       "localizations": {
         "vi": {
@@ -3816,12 +5560,40 @@
         }
       }
     },
+    "Explorer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Explorer"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thư mục"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文件树"
+          }
+        }
+      }
+    },
     "External display": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "外接显示器"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Màn hình ngoài"
           }
         }
       }
@@ -3906,12 +5678,72 @@
         }
       }
     },
+    "Failed to save photo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed to save photo"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể lưu ảnh"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存照片失败"
+          }
+        }
+      }
+    },
+    "Fast desktop messaging": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fast desktop messaging"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhắn tin nhanh phiên bản máy tính"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快速桌面消息通信"
+          }
+        }
+      }
+    },
+    "Favorites": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mục ưa thích"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "个人收藏"
+          }
+        }
+      }
+    },
     "File": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "File"
+            "value": "Tệp"
           }
         },
         "zh-Hans": {
@@ -3982,6 +5814,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "最大化时填满窗口"
+          }
+        }
+      }
+    },
+    "Filter media…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filter media…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lọc phương tiện…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "筛选媒体…"
+          }
+        }
+      }
+    },
+    "Filter photos…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filter photos…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lọc ảnh…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "筛选照片…"
           }
         }
       }
@@ -4066,12 +5942,56 @@
         }
       }
     },
+    "Find…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tìm kiếm…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查找…"
+          }
+        }
+      }
+    },
+    "Fit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fit"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vừa khung"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "适应窗口"
+          }
+        }
+      }
+    },
     "Fit a TV's visible area (overscan)": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "适配电视可视区域（过扫描）"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thu hình vừa khung hiển thị (overscan)"
           }
         }
       }
@@ -4188,6 +6108,22 @@
         }
       }
     },
+    "Force Quit %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buộc thoát %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "强制退出 %@"
+          }
+        }
+      }
+    },
     "Forward": {
       "localizations": {
         "vi": {
@@ -4216,6 +6152,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "在文件内容中找到"
+          }
+        }
+      }
+    },
+    "Free %@ of %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free %@ of %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trống %@ / %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可用 %@ / 共 %@"
+          }
+        }
+      }
+    },
+    "Free Memory": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free Memory"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giải phóng RAM"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "释放内存"
           }
         }
       }
@@ -4252,6 +6232,28 @@
         }
       }
     },
+    "Full browser code editor": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full browser code editor"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trình viết mã đầy đủ ngay trên trình duyệt"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全功能浏览器代码编辑器"
+          }
+        }
+      }
+    },
     "Game controller": {
       "localizations": {
         "vi": {
@@ -4274,6 +6276,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "通用"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cài đặt chung"
           }
         }
       }
@@ -4317,6 +6325,28 @@
             "state": "translated",
             "value": "请输入日程名称。"
           }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hãy nhập tên cho sự kiện."
+          }
+        }
+      }
+    },
+    "Go": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đi tới"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前往"
+          }
         }
       }
     },
@@ -4348,6 +6378,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "帮助"
+          }
+        }
+      }
+    },
+    "Hide": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ẩn"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐藏"
+          }
+        }
+      }
+    },
+    "Hide %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ẩn %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐藏 %@"
+          }
+        }
+      }
+    },
+    "Hide Dock": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ẩn Dock"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐藏程序坞"
+          }
+        }
+      }
+    },
+    "Hide Others": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ẩn các ứng dụng khác"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐藏其他"
           }
         }
       }
@@ -4396,6 +6490,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "隐藏小组件"
+          }
+        }
+      }
+    },
+    "Highlight Match": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Highlight Match"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tô sáng kết quả"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高亮匹配"
+          }
+        }
+      }
+    },
+    "Highlighted matches on page": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Highlighted matches on page"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã tô sáng các kết quả trên trang"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已高亮本页匹配内容"
           }
         }
       }
@@ -4460,6 +6598,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "主机"
+          }
+        }
+      }
+    },
+    "Hot": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nóng"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "过热"
           }
         }
       }
@@ -4720,6 +6874,28 @@
         }
       }
     },
+    "Installed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installed"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã cài đặt"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已安装"
+          }
+        }
+      }
+    },
     "Installing %@…": {
       "localizations": {
         "vi": {
@@ -4748,6 +6924,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "无效的文件夹名称。"
+          }
+        }
+      }
+    },
+    "Invalid port configuration.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cấu hình cổng không hợp lệ."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "端口配置无效。"
           }
         }
       }
@@ -4816,6 +7008,22 @@
         }
       }
     },
+    "Keep on Top": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luôn ở trên cùng"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "始终置顶"
+          }
+        }
+      }
+    },
     "Keep on top": {
       "localizations": {
         "vi": {
@@ -4844,6 +7052,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "键盘"
+          }
+        }
+      }
+    },
+    "Keyboard Shortcuts": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phím tắt"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "键盘快捷键"
           }
         }
       }
@@ -4935,6 +7159,12 @@
             "state": "translated",
             "value": "按键"
           }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phím"
+          }
         }
       }
     },
@@ -4966,6 +7196,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "笔记本"
+          }
+        }
+      }
+    },
+    "Laptop Mode started": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã bật chế độ Laptop"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "笔记本模式已启动"
+          }
+        }
+      }
+    },
+    "Laptop Mode: %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chế độ Laptop: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "笔记本模式：%@"
           }
         }
       }
@@ -5034,6 +7296,60 @@
         }
       }
     },
+    "Larger Text": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chữ lớn hơn"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "较大字体"
+          }
+        }
+      }
+    },
+    "Launchpad": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Launchpad"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启动台"
+          }
+        }
+      }
+    },
+    "Layer-based PSD and image editor": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layer-based PSD and image editor"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉnh sửa ảnh và tệp PSD theo lớp"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支持图层的 PSD 与图像编辑器"
+          }
+        }
+      }
+    },
     "Layout": {
       "localizations": {
         "vi": {
@@ -5082,6 +7398,72 @@
         }
       }
     },
+    "Length": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Length"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Độ dài"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "长度"
+          }
+        }
+      }
+    },
+    "Linked desktop chat client": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linked desktop chat client"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trình nhắn tin liên kết máy tính"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "联动桌面聊天客户端"
+          }
+        }
+      }
+    },
+    "Live system resources and open desktop windows": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live system resources and open desktop windows"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tài nguyên hệ thống trực tiếp và các cửa sổ đang mở"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实时系统资源与已打开的桌面窗口"
+          }
+        }
+      }
+    },
     "Live typing": {
       "localizations": {
         "vi": {
@@ -5110,6 +7492,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在加载文件夹..."
+          }
+        }
+      }
+    },
+    "Loading iPhone Photos…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading iPhone Photos…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang tải Ảnh iPhone…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在加载 iPhone 照片…"
           }
         }
       }
@@ -5158,6 +7562,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "无法获取位置信息。"
+          }
+        }
+      }
+    },
+    "Locations": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vị trí"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "位置"
+          }
+        }
+      }
+    },
+    "Lock Screen": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khóa màn hình"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "锁定屏幕"
           }
         }
       }
@@ -5226,6 +7662,22 @@
         }
       }
     },
+    "Low": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thấp"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "较低"
+          }
+        }
+      }
+    },
     "Low Power Mode is on": {
       "localizations": {
         "vi": {
@@ -5238,6 +7690,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "低电量模式已开启"
+          }
+        }
+      }
+    },
+    "Low Power Mode: On": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chế độ nguồn điện thấp: Đang bật"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "低电量模式：已开启"
           }
         }
       }
@@ -5265,6 +7733,28 @@
             "state": "translated",
             "value": "放大指针以便查找位置"
           }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phóng to con trỏ để tìm vị trí"
+          }
+        }
+      }
+    },
+    "Manage saved bookmarks and browsing history inside Browser": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quản lý dấu trang đã lưu và lịch sử duyệt web ngay trong Trình duyệt"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在浏览器内管理已保存的书签与浏览历史"
+          }
         }
       }
     },
@@ -5275,6 +7765,12 @@
             "state": "translated",
             "value": "管理文本替换快捷方式以加快输入。"
           }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quản lý phím tắt thay thế văn bản để nhập nhanh hơn."
+          }
         }
       }
     },
@@ -5284,6 +7780,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "管理更新、欢迎指南以及关于 iDesk 的信息。"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quản lý cập nhật, hướng dẫn chào mừng và thông tin về iDesk."
           }
         }
       }
@@ -5304,6 +7806,50 @@
         }
       }
     },
+    "Media": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Media"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giải trí"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "媒体"
+          }
+        }
+      }
+    },
+    "Media Player": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Media Player"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trình phát đa phương tiện"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "媒体播放器"
+          }
+        }
+      }
+    },
     "Medium": {
       "localizations": {
         "vi": {
@@ -5316,6 +7862,44 @@
           "stringUnit": {
             "state": "translated",
             "value": "中"
+          }
+        }
+      }
+    },
+    "Memory": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bộ nhớ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内存"
+          }
+        }
+      }
+    },
+    "Memory Footprint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory Footprint"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mức sử dụng RAM"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内存占用"
           }
         }
       }
@@ -5368,6 +7952,22 @@
         }
       }
     },
+    "Memory: %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bộ nhớ: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内存：%@"
+          }
+        }
+      }
+    },
     "Mice iOS reports": {
       "localizations": {
         "vi": {
@@ -5416,6 +8016,44 @@
         }
       }
     },
+    "Minimized": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minimized"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thu nhỏ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已最小化"
+          }
+        }
+      }
+    },
+    "Mission Control": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mission Control"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "调度中心"
+          }
+        }
+      }
+    },
     "Month": {
       "localizations": {
         "vi": {
@@ -5428,6 +8066,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "月"
+          }
+        }
+      }
+    },
+    "More Space": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhiều không gian hơn"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更多空间"
           }
         }
       }
@@ -5608,6 +8262,28 @@
         }
       }
     },
+    "Move script into Linux folder to run in Terminal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move script into Linux folder to run in Terminal"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chuyển tệp vào thư mục Linux để chạy trong Terminal"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请将脚本移入 Linux 文件夹后再在终端运行"
+          }
+        }
+      }
+    },
     "Move tab to a window beside": {
       "localizations": {
         "vi": {
@@ -5646,6 +8322,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "移动指针"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di chuyển con trỏ"
           }
         }
       }
@@ -5762,6 +8444,50 @@
         }
       }
     },
+    "Movies and series in desktop mode": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Movies and series in desktop mode"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem phim và sê-ri ở chế độ máy tính"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "桌面模式影视播放"
+          }
+        }
+      }
+    },
+    "Music streaming web player": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music streaming web player"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trình phát nhạc trực tuyến trên web"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在线音乐网页播放器"
+          }
+        }
+      }
+    },
     "Name": {
       "localizations": {
         "vi": {
@@ -5817,6 +8543,82 @@
             "state": "translated",
             "value": "需要 iOS 18 或更高版本，且签名 iDesk 时需保留应用扩展。"
           }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cần iOS 18 trở lên và giữ nguyên tiện ích mở rộng khi ký iDesk."
+          }
+        }
+      }
+    },
+    "Network & Laptop Mode": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Network & Laptop Mode"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mạng & Chế độ Laptop"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网络与笔记本模式"
+          }
+        }
+      }
+    },
+    "Network & System Settings…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cài đặt Mạng & Hệ thống…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网络与系统设置…"
+          }
+        }
+      }
+    },
+    "Network: Connected": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mạng: Đã kết nối"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网络：已连接"
+          }
+        }
+      }
+    },
+    "Network: Offline": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mạng: Ngoại tuyến"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网络：离线"
+          }
         }
       }
     },
@@ -5852,12 +8654,142 @@
         }
       }
     },
+    "New Browser Window": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cửa sổ trình duyệt mới"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新建浏览器窗口"
+          }
+        }
+      }
+    },
+    "New File": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New File"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tệp mới"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新建文件"
+          }
+        }
+      }
+    },
+    "New Note": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Note"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ghi chú mới"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新建备忘录"
+          }
+        }
+      }
+    },
+    "New Sticky Note": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ghi chú dán mới"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新建便笺"
+          }
+        }
+      }
+    },
+    "New Tab": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thẻ mới"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新标签页"
+          }
+        }
+      }
+    },
+    "New Terminal": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminal mới"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新建终端"
+          }
+        }
+      }
+    },
+    "New Window": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cửa sổ mới"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新窗口"
+          }
+        }
+      }
+    },
     "New event": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "新建日程"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sự kiện mới"
           }
         }
       }
@@ -6022,6 +8954,22 @@
         }
       }
     },
+    "Next Wallpaper": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hình nền tiếp theo"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一张壁纸"
+          }
+        }
+      }
+    },
     "Next tab": {
       "localizations": {
         "vi": {
@@ -6050,6 +8998,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "下一个窗口"
+          }
+        }
+      }
+    },
+    "Night Shift": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Night Shift"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "夜览"
           }
         }
       }
@@ -6102,6 +9066,22 @@
         }
       }
     },
+    "No Notifications": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có thông báo"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无通知"
+          }
+        }
+      }
+    },
     "No apps yet. Add a decrypted IPA file, or download one and install it from Files.": {
       "localizations": {
         "vi": {
@@ -6130,6 +9110,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "暂无应用。轻点“添加 IPA”以添加。"
+          }
+        }
+      }
+    },
+    "No audio or video files": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No audio or video files"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa có tệp âm thanh hoặc video"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无音频或视频文件"
           }
         }
       }
@@ -6188,6 +9190,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "当天没有日程。"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có sự kiện trong ngày này."
           }
         }
       }
@@ -6272,6 +9280,28 @@
         }
       }
     },
+    "No images in Files": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No images in Files"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa có hình ảnh trong Tệp"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“文件”中暂无图片"
+          }
+        }
+      }
+    },
     "No keyboard": {
       "localizations": {
         "vi": {
@@ -6304,6 +9334,44 @@
         }
       }
     },
+    "No matches found": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No matches found"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không tìm thấy kết quả"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未找到匹配项"
+          }
+        }
+      }
+    },
+    "No matching settings": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có cài đặt phù hợp"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无匹配的设置"
+          }
+        }
+      }
+    },
     "No mouse": {
       "localizations": {
         "vi": {
@@ -6320,6 +9388,28 @@
         }
       }
     },
+    "No notes yet.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No notes yet."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa có ghi chú nào."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无备忘录。"
+          }
+        }
+      }
+    },
     "No notifications": {
       "localizations": {
         "vi": {
@@ -6332,6 +9422,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "无通知"
+          }
+        }
+      }
+    },
+    "No open windows": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No open windows"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có cửa sổ nào đang mở"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前没有打开的窗口"
           }
         }
       }
@@ -6384,6 +9496,28 @@
         }
       }
     },
+    "No table of contents": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No table of contents"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có mục lục"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无目录"
+          }
+        }
+      }
+    },
     "No text to read on this page": {
       "localizations": {
         "vi": {
@@ -6407,6 +9541,12 @@
             "state": "translated",
             "value": "不填时间则为全天"
           }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không đặt giờ: cả ngày"
+          }
         }
       }
     },
@@ -6426,6 +9566,22 @@
         }
       }
     },
+    "Normal": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bình thường"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正常"
+          }
+        }
+      }
+    },
     "Not found": {
       "localizations": {
         "vi": {
@@ -6438,6 +9594,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "未找到"
+          }
+        }
+      }
+    },
+    "Not found on this page": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not found on this page"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không tìm thấy trên trang này"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前页未找到匹配内容"
           }
         }
       }
@@ -6476,10 +9654,22 @@
     },
     "Notes": {
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notes"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ghi chú"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "便笺"
+            "value": "备忘录"
           }
         }
       }
@@ -6555,6 +9745,12 @@
             "state": "translated",
             "value": "暂无可复制的内容。"
           }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa có nội dung để sao chép."
+          }
         }
       }
     },
@@ -6574,8 +9770,32 @@
         }
       }
     },
+    "Now Playing": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang phát"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在播放"
+          }
+        }
+      }
+    },
     "OK": {
-      "shouldTranslate": false
+      "shouldTranslate": false,
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
     },
     "Off": {
       "localizations": {
@@ -6593,6 +9813,22 @@
         }
       }
     },
+    "Offline": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ngoại tuyến"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "离线"
+          }
+        }
+      }
+    },
     "On": {
       "localizations": {
         "vi": {
@@ -6605,6 +9841,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "开启"
+          }
+        }
+      }
+    },
+    "On Battery": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dùng pin"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用电池"
           }
         }
       }
@@ -6657,6 +9909,50 @@
         }
       }
     },
+    "One-click desktop web apps - no IPA sideloading or certificates required.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One-click desktop web apps - no IPA sideloading or certificates required."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ứng dụng web máy tính cài một chạm - không cần cài IPA hay chứng chỉ."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一键安装桌面网页应用，无需侧载 IPA 或签名证书。"
+          }
+        }
+      }
+    },
+    "Online document editor": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Online document editor"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trình soạn thảo tài liệu trực tuyến"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在线文档编辑器"
+          }
+        }
+      }
+    },
     "Only works when iDesk is installed with a development certificate (get-task-allow). With a regular signing certificate iOS blocks this; use “Install new apps into iDesk” instead.": {
       "localizations": {
         "vi": {
@@ -6701,6 +9997,60 @@
           "stringUnit": {
             "state": "translated",
             "value": "打开 %@"
+          }
+        }
+      }
+    },
+    "Open Files": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở Tệp"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开文件"
+          }
+        }
+      }
+    },
+    "Open Files…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở Tệp…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开文件…"
+          }
+        }
+      }
+    },
+    "Open Windows (%d)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Windows (%d)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cửa sổ đang mở (%d)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已打开窗口 (%d)"
           }
         }
       }
@@ -6888,6 +10238,12 @@
             "state": "translated",
             "value": "安全打开另一个 iOS 应用需要 iOS 18 或更高版本，并在签名时保留 iDesk 应用扩展。"
           }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở ứng dụng iOS khác trong tiến trình riêng yêu cầu iOS 18 trở lên và giữ tiện ích mở rộng iDesk khi ký."
+          }
         }
       }
     },
@@ -6897,6 +10253,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在独立进程中打开。之前保存的应用数据可能无法访问。"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang mở trong tiến trình riêng. Dữ liệu ứng dụng đã lưu có thể không khả dụng."
           }
         }
       }
@@ -6913,6 +10275,72 @@
           "stringUnit": {
             "state": "translated",
             "value": "也可以在 iPhone 上输入：使用底部的输入框（支持任何语言），或使用“实时输入”逐键发送。"
+          }
+        }
+      }
+    },
+    "PDF Reader": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDF Reader"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đọc PDF"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDF 阅读器"
+          }
+        }
+      }
+    },
+    "Page %d of %d": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Page %d of %d"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trang %d / %d"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %d 页 / 共 %d 页"
+          }
+        }
+      }
+    },
+    "Pages": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pages"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trang"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "页面"
           }
         }
       }
@@ -7029,6 +10457,72 @@
         }
       }
     },
+    "Photo Library access is denied in iOS Settings.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo Library access is denied in iOS Settings."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quyền truy cập Thư viện ảnh đang bị tắt trong Cài đặt iOS."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 iOS 设置中已拒绝访问照片图库。"
+          }
+        }
+      }
+    },
+    "Photo Library permission required": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo Library permission required"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cần quyền truy cập Thư viện ảnh"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要照片图库访问权限"
+          }
+        }
+      }
+    },
+    "Photos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photos"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "照片"
+          }
+        }
+      }
+    },
     "Pick your signing app on the iPhone to install iDesk %@.": {
       "localizations": {
         "vi": {
@@ -7125,6 +10619,50 @@
         }
       }
     },
+    "Pinned": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinned"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã ghim"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已置顶"
+          }
+        }
+      }
+    },
+    "Play": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phát"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放"
+          }
+        }
+      }
+    },
     "Plug the iPhone into a monitor or TV with a USB-C → HDMI or DisplayPort cable (or a USB-C hub).": {
       "localizations": {
         "vi": {
@@ -7205,6 +10743,22 @@
         }
       }
     },
+    "Power Source": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nguồn điện"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电源"
+          }
+        }
+      }
+    },
     "Preparing the install file…": {
       "localizations": {
         "vi": {
@@ -7237,6 +10791,28 @@
         }
       }
     },
+    "Presentations, posters, and graphics": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presentations, posters, and graphics"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thuyết trình, áp phích và đồ họa"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "演示文稿、海报与图形设计"
+          }
+        }
+      }
+    },
     "Presenting": {
       "localizations": {
         "vi": {
@@ -7249,6 +10825,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在演示"
+          }
+        }
+      }
+    },
+    "Prev": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prev"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trước"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上一页"
+          }
+        }
+      }
+    },
+    "Preview": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preview"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem trước"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "预览"
           }
         }
       }
@@ -7285,6 +10905,28 @@
         }
       }
     },
+    "Productivity": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Productivity"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Năng suất"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "效率办公"
+          }
+        }
+      }
+    },
     "Profile: %@": {
       "localizations": {
         "vi": {
@@ -7307,6 +10949,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "通过自动锁定、屏幕保护程序计时和快速锁屏保护桌面。"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bảo vệ màn hình làm việc bằng tự động khóa, bộ hẹn giờ bảo vệ màn hình và khóa nhanh."
           }
         }
       }
@@ -7391,6 +11039,44 @@
         }
       }
     },
+    "Quit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quit"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đóng"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出"
+          }
+        }
+      }
+    },
+    "Quit %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thoát %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出 %@"
+          }
+        }
+      }
+    },
     "Quit app completely": {
       "localizations": {
         "vi": {
@@ -7429,6 +11115,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "阅读器"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trình đọc sách"
           }
         }
       }
@@ -7561,6 +11253,22 @@
         }
       }
     },
+    "Redo": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Làm lại"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重做"
+          }
+        }
+      }
+    },
     "Refresh": {
       "localizations": {
         "vi": {
@@ -7573,6 +11281,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "刷新"
+          }
+        }
+      }
+    },
+    "Refresh rate": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tần số quét"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刷新率"
           }
         }
       }
@@ -7605,6 +11329,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "重新加载"
+          }
+        }
+      }
+    },
+    "Reload Page": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tải lại trang"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新加载页面"
           }
         }
       }
@@ -7753,6 +11493,38 @@
         }
       }
     },
+    "Reopen Closed": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở lại cửa sổ đã đóng"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新打开已关闭窗口"
+          }
+        }
+      }
+    },
+    "Reopen Last Closed": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở lại mục vừa đóng"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新打开上次关闭的标签"
+          }
+        }
+      }
+    },
     "Reopen closed window or tab": {
       "localizations": {
         "vi": {
@@ -7797,6 +11569,72 @@
           "stringUnit": {
             "state": "translated",
             "value": "重新打开上次关闭的标签页或窗口"
+          }
+        }
+      }
+    },
+    "Repeat: All": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeat: All"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lặp: Tất cả"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列表循环"
+          }
+        }
+      }
+    },
+    "Repeat: Off": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeat: Off"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lặp: Tắt"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭循环"
+          }
+        }
+      }
+    },
+    "Repeat: One": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeat: One"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lặp: Một bài"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "单曲循环"
           }
         }
       }
@@ -7861,6 +11699,44 @@
           "stringUnit": {
             "state": "translated",
             "value": "报告"
+          }
+        }
+      }
+    },
+    "Report a bug on GitHub": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Báo lỗi trên GitHub"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 GitHub 上报告错误"
+          }
+        }
+      }
+    },
+    "Repositories, pull requests, and issues": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repositories, pull requests, and issues"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kho mã, pull request và issue"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "代码仓库、PR 与议题"
           }
         }
       }
@@ -7952,6 +11828,12 @@
             "state": "translated",
             "value": "右键点击"
           }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhấp chuột phải"
+          }
         }
       }
     },
@@ -7967,6 +11849,72 @@
           "stringUnit": {
             "state": "translated",
             "value": "右键点击次数"
+          }
+        }
+      }
+    },
+    "Rotate Left": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rotate Left"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xoay trái"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向左旋转"
+          }
+        }
+      }
+    },
+    "Rotate Right": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rotate Right"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xoay phải"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向右旋转"
+          }
+        }
+      }
+    },
+    "Run": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chạy"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "运行"
           }
         }
       }
@@ -8035,6 +11983,72 @@
         }
       }
     },
+    "Save Copy": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save Copy"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lưu bản sao"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存副本"
+          }
+        }
+      }
+    },
+    "Save Copy to Files": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save Copy to Files"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lưu bản sao vào Tệp"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存副本到文件"
+          }
+        }
+      }
+    },
+    "Save PNG, JPG, HEIC, or WEBP images into Downloads to browse and inspect them here.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save PNG, JPG, HEIC, or WEBP images into Downloads to browse and inspect them here."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lưu ảnh PNG, JPG, HEIC hoặc WEBP vào Tải về để duyệt và xem tại đây."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将 PNG、JPG、HEIC 或 WEBP 图片保存到“下载”即可在此浏览与查看。"
+          }
+        }
+      }
+    },
     "Save as…": {
       "localizations": {
         "vi": {
@@ -8063,6 +12077,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "保存当前布局"
+          }
+        }
+      }
+    },
+    "Save to Photo Library": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save to Photo Library"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lưu vào Thư viện ảnh"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存到照片图库"
           }
         }
       }
@@ -8115,6 +12151,50 @@
         }
       }
     },
+    "Saved %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã lưu %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已保存 %@"
+          }
+        }
+      }
+    },
+    "Saved %@ to Files": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved %@ to Files"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã lưu %@ vào Tệp"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已将 %@ 保存到文件"
+          }
+        }
+      }
+    },
     "Saved as %@.": {
       "localizations": {
         "vi": {
@@ -8163,6 +12243,28 @@
         }
       }
     },
+    "Saved to Photo Library": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved to Photo Library"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã lưu vào Thư viện ảnh"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已保存到照片图库"
+          }
+        }
+      }
+    },
     "Saved workspace layouts": {
       "localizations": {
         "vi": {
@@ -8179,6 +12281,44 @@
         }
       }
     },
+    "Saving…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saving…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang lưu…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在保存…"
+          }
+        }
+      }
+    },
+    "Scaling": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tỷ lệ hiển thị"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示缩放"
+          }
+        }
+      }
+    },
     "Scan with another device or open in a browser on the same Wi-Fi": {
       "localizations": {
         "vi": {
@@ -8191,6 +12331,44 @@
           "stringUnit": {
             "state": "translated",
             "value": "使用其他设备扫码，或在同 Wi-Fi 的浏览器中打开"
+          }
+        }
+      }
+    },
+    "Scientific": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scientific"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khoa học"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "科学"
+          }
+        }
+      }
+    },
+    "Screen\nCapture": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chụp\nmàn hình"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "屏幕\n截图"
           }
         }
       }
@@ -8217,6 +12395,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "录屏已保存到“文件”"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã lưu bản ghi màn hình vào Tệp"
           }
         }
       }
@@ -8265,6 +12449,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "屏幕截图"
+          }
+        }
+      }
+    },
+    "Screenshot Area": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chụp vùng màn hình"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "区域截屏"
+          }
+        }
+      }
+    },
+    "Screenshot Area…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chụp vùng màn hình…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "区域截图…"
           }
         }
       }
@@ -8436,6 +12652,34 @@
             "state": "translated",
             "value": "搜索"
           }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tìm kiếm"
+          }
+        }
+      }
+    },
+    "Search PDF…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search PDF…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tìm trong PDF…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索 PDF…"
+          }
         }
       }
     },
@@ -8471,6 +12715,44 @@
         }
       }
     },
+    "Search notes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search notes"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tìm ghi chú"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索备忘录"
+          }
+        }
+      }
+    },
+    "Search or enter website name": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tìm kiếm hoặc nhập tên trang web"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索或输入网站名称"
+          }
+        }
+      }
+    },
     "Search the web for “%@”": {
       "localizations": {
         "vi": {
@@ -8487,7 +12769,29 @@
         }
       }
     },
-    "Select all": {
+    "Search web apps…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search web apps…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tìm ứng dụng web…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索网页应用…"
+          }
+        }
+      }
+    },
+    "Select All": {
       "localizations": {
         "vi": {
           "stringUnit": {
@@ -8499,6 +12803,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "全选"
+          }
+        }
+      }
+    },
+    "Select a file from the library to play": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select a file from the library to play"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chọn một tệp từ danh sách để phát"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从媒体库中选择一个文件播放"
           }
         }
       }
@@ -8542,6 +12868,12 @@
             "state": "translated",
             "value": "独立进程需要 iOS 18 或更高版本，并且签名 iDesk 时需保留应用扩展。"
           }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiến trình riêng biệt cần iOS 18 trở lên và bản iDesk còn nguyên tiện ích mở rộng (giữ tiện ích khi ký)."
+          }
         }
       }
     },
@@ -8551,6 +12883,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "设置打开窗口数量上限及应用自动重新打开行为。"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đặt giới hạn số cửa sổ mở và hành vi tự động mở lại ứng dụng."
           }
         }
       }
@@ -8587,6 +12925,22 @@
         }
       }
     },
+    "Setup Guide on iPhone": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hướng dẫn thiết lập trên iPhone"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone 上的设置指南"
+          }
+        }
+      }
+    },
     "Several apps can run at once; each one uses memory, so iOS may close iDesk if too many are open.": {
       "localizations": {
         "vi": {
@@ -8610,6 +12964,12 @@
             "state": "translated",
             "value": "快捷键"
           }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phím tắt"
+          }
         }
       }
     },
@@ -8625,6 +12985,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "显示"
+          }
+        }
+      }
+    },
+    "Show All": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện tất cả"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部显示"
+          }
+        }
+      }
+    },
+    "Show All Bookmarks": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện tất cả dấu trang"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示全部书签"
+          }
+        }
+      }
+    },
+    "Show All History": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện tất cả lịch sử"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示全部历史记录"
+          }
+        }
+      }
+    },
+    "Show Desktop": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiển thị màn hình chính"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示桌面"
           }
         }
       }
@@ -8673,6 +13097,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "显示桌面"
+          }
+        }
+      }
+    },
+    "Show in Files": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show in Files"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện trong Tệp"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在“文件”中显示"
           }
         }
       }
@@ -8780,6 +13226,12 @@
             "state": "translated",
             "value": "在同 Wi-Fi 的笔记本电脑浏览器中显示桌面"
           }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiển thị màn hình nền trên trình duyệt máy tính cùng mạng Wi-Fi"
+          }
         }
       }
     },
@@ -8795,6 +13247,44 @@
           "stringUnit": {
             "state": "translated",
             "value": "显示鼠标发送给 iDesk 的输入"
+          }
+        }
+      }
+    },
+    "Shuffle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shuffle"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trộn bài"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "随机播放"
+          }
+        }
+      }
+    },
+    "Sidebar": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thanh bên"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "边栏"
           }
         }
       }
@@ -8863,12 +13353,34 @@
         }
       }
     },
+    "Sleep Display": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tắt màn hình"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使显示器进入睡眠"
+          }
+        }
+      }
+    },
     "Slide": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "幻灯片"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trang chiếu"
           }
         }
       }
@@ -8953,6 +13465,22 @@
         }
       }
     },
+    "Software Update": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cập nhật phần mềm"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "软件更新"
+          }
+        }
+      }
+    },
     "Sound": {
       "localizations": {
         "vi": {
@@ -8985,6 +13513,28 @@
         }
       }
     },
+    "Speed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speed"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tốc độ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "倍速"
+          }
+        }
+      }
+    },
     "Spotlight Search": {
       "localizations": {
         "vi": {
@@ -9008,6 +13558,12 @@
             "state": "translated",
             "value": "聚焦搜索"
           }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tìm kiếm Spotlight"
+          }
         }
       }
     },
@@ -9023,6 +13579,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "聚焦搜索：应用、文件、计算、网页"
+          }
+        }
+      }
+    },
+    "Spreadsheets and formulas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spreadsheets and formulas"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bảng tính và công thức"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电子表格与公式"
           }
         }
       }
@@ -9043,6 +13621,22 @@
         }
       }
     },
+    "Start Laptop Mode": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bật chế độ Laptop"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启动笔记本模式"
+          }
+        }
+      }
+    },
     "Start using iDesk": {
       "localizations": {
         "vi": {
@@ -9059,6 +13653,28 @@
         }
       }
     },
+    "Start writing your note…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start writing your note…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bắt đầu viết ghi chú…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始撰写备忘录…"
+          }
+        }
+      }
+    },
     "Stop": {
       "localizations": {
         "vi": {
@@ -9071,6 +13687,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "停止"
+          }
+        }
+      }
+    },
+    "Stop Laptop Mode": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop Laptop Mode"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dừng Chế độ Laptop"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止笔记本模式"
           }
         }
       }
@@ -9171,6 +13809,38 @@
         }
       }
     },
+    "System\nSettings": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cài đặt\nhệ thống"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系统\n设置"
+          }
+        }
+      }
+    },
+    "System Settings…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cài đặt hệ thống…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系统设置…"
+          }
+        }
+      }
+    },
     "TV mode": {
       "localizations": {
         "vi": {
@@ -9215,6 +13885,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "平板尺寸"
+          }
+        }
+      }
+    },
+    "Take Screenshot": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chụp toàn màn hình"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "截取全屏"
           }
         }
       }
@@ -9300,7 +13986,37 @@
       }
     },
     "Team ID: %@": {
-      "shouldTranslate": false
+      "shouldTranslate": false,
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Team ID: %@"
+          }
+        }
+      }
+    },
+    "Temperature": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temperature"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhiệt độ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "温度"
+          }
+        }
+      }
     },
     "Terminal": {
       "localizations": {
@@ -9308,6 +14024,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "终端"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminal"
           }
         }
       }
@@ -9318,6 +14040,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "测试版功能"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiểm tra"
+          }
+        }
+      }
+    },
+    "Text": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Văn bản"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文本"
           }
         }
       }
@@ -9377,6 +14127,12 @@
             "state": "translated",
             "value": "该日期无效。"
           }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ngày đó không hợp lệ."
+          }
         }
       }
     },
@@ -9386,6 +14142,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "该开始时间无效。"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giờ bắt đầu đó không hợp lệ."
           }
         }
       }
@@ -9604,6 +14366,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "应用进程未能启动。"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiến trình của ứng dụng không khởi động được."
           }
         }
       }
@@ -10008,6 +14776,44 @@
         }
       }
     },
+    "Thermal State": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thermal State"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhiệt độ máy"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "散热状态"
+          }
+        }
+      }
+    },
+    "Thermal: %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhiệt độ: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "温度：%@"
+          }
+        }
+      }
+    },
     "This IPA has a tweak injected, with an old hook library that calls functions this iOS removed. Delete the app in iDesk and add the IPA again: newer iDesk versions patch this when adding. If it still fails or quits on launch, use an IPA without tweaks.": {
       "localizations": {
         "vi": {
@@ -10024,12 +14830,40 @@
         }
       }
     },
+    "This PDF file could not be opened.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This PDF file could not be opened."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể mở tệp PDF này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法打开此 PDF 文件。"
+          }
+        }
+      }
+    },
     "This book is no longer in Files.": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "该电子书已不在“文件”中。"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sách này không còn trong Tệp."
           }
         }
       }
@@ -10040,6 +14874,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "该文档已不在“文件”中。"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tài liệu này không còn trong Tệp."
           }
         }
       }
@@ -10140,6 +14980,54 @@
         }
       }
     },
+    "Tile All Windows": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xếp ô tất cả cửa sổ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "平铺所有窗口"
+          }
+        }
+      }
+    },
+    "Tile Left": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xếp nửa trái"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拼贴到左侧"
+          }
+        }
+      }
+    },
+    "Tile Right": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xếp nửa phải"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拼贴到右侧"
+          }
+        }
+      }
+    },
     "Tile windows": {
       "localizations": {
         "vi": {
@@ -10179,6 +15067,12 @@
             "state": "translated",
             "value": "今天"
           }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hôm nay"
+          }
         }
       }
     },
@@ -10188,6 +15082,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "触控、触控板与键盘快捷键"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thao tác chạm, bàn di chuột và phím tắt"
           }
         }
       }
@@ -10496,6 +15396,22 @@
         }
       }
     },
+    "Undo": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoàn tác"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "撤销"
+          }
+        }
+      }
+    },
     "Unknown cause. Tap “Copy error” and send the full text so it can be looked into.": {
       "localizations": {
         "vi": {
@@ -10604,6 +15520,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "无法识别的文件%@。请选择 .ipa 文件、证书 .zip 包，或 cert.p12 / .mobileprovision / pass.txt。"
+          }
+        }
+      }
+    },
+    "Untitled Note": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Untitled Note"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ghi chú chưa đặt tên"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无标题备忘录"
           }
         }
       }
@@ -10848,6 +15786,60 @@
         }
       }
     },
+    "Version %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phiên bản %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "版本 %@"
+          }
+        }
+      }
+    },
+    "Video": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "视频"
+          }
+        }
+      }
+    },
+    "View": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiển thị"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示"
+          }
+        }
+      }
+    },
     "Voice": {
       "localizations": {
         "vi": {
@@ -10860,6 +15852,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "语音"
+          }
+        }
+      }
+    },
+    "Voice, text channels, and communities": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voice, text channels, and communities"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kênh thoại, tin nhắn và cộng đồng"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "语音、文字频道与社区"
           }
         }
       }
@@ -10919,6 +15933,44 @@
             "state": "translated",
             "value": "壁纸、小组件与设置"
           }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hình nền, tiện ích và cài đặt"
+          }
+        }
+      }
+    },
+    "Wallpapers": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hình nền"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "墙纸"
+          }
+        }
+      }
+    },
+    "Warm": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hơi ấm"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "微热"
+          }
         }
       }
     },
@@ -10970,6 +16022,50 @@
         }
       }
     },
+    "Web App": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Web App"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ứng dụng web"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网页应用"
+          }
+        }
+      }
+    },
+    "Web App Store": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Web App Store"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kho ứng dụng Web"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网页应用商店"
+          }
+        }
+      }
+    },
     "Websites and web apps, in windows with tabs: YouTube, Gmail, Google Docs, Facebook, Zalo Web…": {
       "localizations": {
         "vi": {
@@ -10982,6 +16078,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "网站和网页应用，在带标签页的窗口中运行：YouTube、Gmail、Google 文档、Facebook、微信网页版等…"
+          }
+        }
+      }
+    },
+    "Weight": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weight"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khối lượng"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重量"
           }
         }
       }
@@ -11014,6 +16132,76 @@
           "stringUnit": {
             "state": "translated",
             "value": "滚轮"
+          }
+        }
+      }
+    },
+    "Whiteboard diagrams and sketches": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whiteboard diagrams and sketches"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bảng trắng, sơ đồ và phác thảo"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "白板图表与草图"
+          }
+        }
+      }
+    },
+    "Wi-Fi": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wi-Fi"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wi-Fi"
+          }
+        }
+      }
+    },
+    "Wi-Fi: Connected": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wi-Fi: Đã kết nối"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wi-Fi：已连接"
+          }
+        }
+      }
+    },
+    "Window": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cửa sổ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "窗口"
           }
         }
       }
@@ -11066,6 +16254,22 @@
         }
       }
     },
+    "Workspaces": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không gian làm việc"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "工作区"
+          }
+        }
+      }
+    },
     "Workspaces (4 desktops)": {
       "localizations": {
         "vi": {
@@ -11078,6 +16282,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "工作区（4 个桌面）"
+          }
+        }
+      }
+    },
+    "Wrap: Off": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wrap: Off"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xuống dòng: Tắt"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动换行：关"
+          }
+        }
+      }
+    },
+    "Wrap: On": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wrap: On"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xuống dòng: Bật"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动换行：开"
           }
         }
       }
@@ -11114,6 +16362,22 @@
         }
       }
     },
+    "Zoom": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thu phóng"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缩放"
+          }
+        }
+      }
+    },
     "Zoom %lld%%": {
       "localizations": {
         "vi": {
@@ -11126,6 +16390,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "缩放 %lld%%"
+          }
+        }
+      }
+    },
+    "Zoom In": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phóng to"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放大"
+          }
+        }
+      }
+    },
+    "Zoom Out": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thu nhỏ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缩小"
           }
         }
       }
@@ -11291,7 +16587,21 @@
       }
     },
     "iDesk": {
-      "shouldTranslate": false
+      "shouldTranslate": false,
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iDesk"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iDesk"
+          }
+        }
+      }
     },
     "iDesk %@ is available": {
       "localizations": {
@@ -11460,6 +16770,12 @@
             "state": "translated",
             "value": "iDesk 需要访问日历。"
           }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iDesk cần quyền truy cập lịch."
+          }
         }
       }
     },
@@ -11543,6 +16859,50 @@
         }
       }
     },
+    "iOS App": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS App"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ứng dụng iOS"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 应用"
+          }
+        }
+      }
+    },
+    "iOS Apps (IPA)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS Apps (IPA)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ứng dụng iOS (IPA)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 应用 (IPA)"
+          }
+        }
+      }
+    },
     "iOS apps come from decrypted IPA files: Apps → Add IPA files. The Apps page lists which apps others got working.": {
       "localizations": {
         "vi": {
@@ -11565,6 +16925,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "在独立进程中运行 iOS 应用"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chạy app iOS trong tiến trình riêng"
           }
         }
       }
@@ -11661,6 +17027,44 @@
           "stringUnit": {
             "state": "translated",
             "value": "iOS 未向 iDesk 报告任何鼠标。在 iPhone 上需通过辅助触控启用鼠标：设置 → 辅助功能 → 触控 → 辅助触控，然后连接鼠标。"
+          }
+        }
+      }
+    },
+    "iPhone Photos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone Photos"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh iPhone"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone 照片"
+          }
+        }
+      }
+    },
+    "items": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mục"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "个项目"
           }
         }
       }

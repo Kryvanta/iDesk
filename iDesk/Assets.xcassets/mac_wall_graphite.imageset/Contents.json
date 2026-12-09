@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "mac_wall_graphite.jpg",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

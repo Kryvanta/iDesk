@@ -178,7 +178,67 @@ enum FileStore {
         return page
     }
 
-    private static let sizeFormatter = ByteCountFormatter()
+    struct ScannedFile {
+        let url: URL
+        let name: String
+        let path: String
+        let encodedPath: String
+        let ext: String
+        let folder: String
+        let bytes: Int64
+        let sizeText: String
+        let date: TimeInterval
+    }
+
+    static let sizeFormatter = ByteCountFormatter()
+    static let fileSizeFormatter: ByteCountFormatter = {
+        let f = ByteCountFormatter()
+        f.countStyle = .file
+        return f
+    }()
+
+    static func scanFiles(extensions: Set<String>, limit: Int = 400) -> [ScannedFile] {
+        let fm = FileManager.default
+        let root = downloads.standardizedFileURL
+        guard let en = fm.enumerator(
+            at: root,
+            includingPropertiesForKeys: [.isDirectoryKey, .fileSizeKey, .contentModificationDateKey],
+            options: [.skipsHiddenFiles, .skipsPackageDescendants]
+        ) else { return [] }
+
+        var found: [ScannedFile] = []
+        for case let url as URL in en {
+            let std = url.standardizedFileURL
+            if std.lastPathComponent == linuxName {
+                en.skipDescendants()
+                continue
+            }
+            guard let vals = try? std.resourceValues(forKeys: [.isDirectoryKey, .fileSizeKey, .contentModificationDateKey]),
+                  vals.isDirectory != true else { continue }
+            let ext = std.pathExtension.lowercased()
+            guard extensions.contains(ext),
+                  let rel = relativePath(of: std),
+                  !rel.hasPrefix(linuxName + "/") else { continue }
+            let encoded = rel.split(separator: "/").map {
+                String($0).addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? String($0)
+            }.joined(separator: "/")
+            let folder = (rel as NSString).deletingLastPathComponent
+            let bytes = Int64(vals.fileSize ?? 0)
+            found.append(ScannedFile(
+                url: std,
+                name: std.lastPathComponent,
+                path: rel,
+                encodedPath: encoded,
+                ext: ext,
+                folder: folder.isEmpty ? String(localized: "Downloads") : folder,
+                bytes: bytes,
+                sizeText: fileSizeFormatter.string(fromByteCount: bytes),
+                date: (vals.contentModificationDate ?? .distantPast).timeIntervalSince1970
+            ))
+            if found.count >= limit { break }
+        }
+        return found.sorted { $0.date > $1.date }
+    }
     private static let dateFormatter: DateFormatter = {
         let f = DateFormatter()
         f.dateStyle = .medium
@@ -198,7 +258,8 @@ enum FileStore {
                 "bytes": item.size, "date": item.date.timeIntervalSince1970 * 1000,
                 "meta": item.isFolder ? dateFormatter.string(from: item.date)
                     : sizeFormatter.string(fromByteCount: Int64(item.size)) + " · " + dateFormatter.string(from: item.date),
-                "icon": isLinuxRoot ? "🐧" : item.isFolder ? "📁" : symbol(for: item.url.pathExtension),
+                "ext": item.url.pathExtension.lowercased(),
+                "linux": isLinuxRoot,
                 "ipa": !isLinuxRoot && item.url.pathExtension.lowercased() == "ipa",
                 "zip": !isLinuxRoot && item.url.pathExtension.lowercased() == "zip",
                 "origin": Trash.isInside(folder) ? (Trash.origin(of: item.url.lastPathComponent) ?? "") : "",
@@ -225,19 +286,6 @@ enum FileStore {
         }
     }
 
-    private static func symbol(for ext: String) -> String {
-        switch ext.lowercased() {
-        case "png", "jpg", "jpeg", "gif", "heic", "webp": return "🖼️"
-        case "mp4", "mov", "m4v", "webm": return "🎬"
-        case "mp3", "m4a", "wav", "aac", "flac": return "🎵"
-        case "pdf": return "📕"
-        case "zip", "rar", "7z", "gz": return "🗜️"
-        case "ipa": return "📦"
-        case "txt", "md", "csv", "json": return "📝"
-        default: return "📄"
-        }
-    }
-
     private static func html() -> String {
         let strings: [String: String] = [
             "title": String(localized: "Files"),
@@ -245,13 +293,13 @@ enum FileStore {
             "import": String(localized: "Import…"), "newFolder": String(localized: "New folder"),
             "newFile": String(localized: "New text file"), "fileName": String(localized: "File name"),
             "untitled": String(localized: "Untitled.txt"), "extract": String(localized: "Extract"),
-            "search": String(localized: "Search in this folder"), "up": String(localized: "Up"),
+            "search": String(localized: "Search in this folder"),
             "sortName": String(localized: "Name"), "sortDate": String(localized: "Date"), "sortSize": String(localized: "Size"),
             "install": String(localized: "Install"), "share": String(localized: "Save to iPhone…"),
             "rename": String(localized: "Rename"), "delete": String(localized: "Delete"),
             "confirm": String(localized: "Click again to delete"),
             "cut": String(localized: "Cut"), "paste": String(localized: "Paste here"),
-            "selected": String(localized: "selected"), "selectAll": String(localized: "Select all"),
+            "selected": String(localized: "selected"),
             "clear": String(localized: "Clear"),
             "empty": String(localized: "Nothing here yet. Files you download and screenshots appear here; Import… adds files from the iPhone."),
             "noMatch": String(localized: "No files match."),
@@ -261,6 +309,8 @@ enum FileStore {
             "trashEmpty": String(localized: "The Trash is empty."), "from": String(localized: "From"),
             "compress": String(localized: "Compress"), "inContents": String(localized: "Found inside files"),
             "trashSub": String(localized: "Deleted files stay here until you empty the Trash. Put back returns them where they were."),
+            "favorites": String(localized: "Favorites"), "locations": String(localized: "Locations"),
+            "itemsWord": String(localized: "items"),
         ]
         let t = String(decoding: (try? JSONSerialization.data(withJSONObject: strings)) ?? Data("{}".utf8), as: UTF8.self)
         return """
@@ -277,85 +327,176 @@ enum FileStore {
     :root { color-scheme: dark; }
     * { box-sizing: border-box; }
     html, body { height: 100%; }
-    body { margin: 0; display: flex; background: #161618; color: #eee; font: 15px -apple-system, sans-serif; overflow: hidden; }
+    body { margin: 0; display: flex; background: #1e1e1e; color: #f5f5f7; font: 13px -apple-system, BlinkMacSystemFont, sans-serif;
+           overflow: hidden; user-select: none; -webkit-user-select: none; }
     #root { display: flex; flex: 1; min-width: 0; }
-    #side { width: 196px; flex: 0 0 196px; background: #1d1d21; border-right: 1px solid #2c2c30; padding: 14px 10px; overflow-y: auto; }
-    #side .cap { font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: #777; margin: 4px 8px 8px; }
-    #side .loc { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 7px; color: #ddd; font-size: 14px; }
-    #side .loc:hover { background: #2a2a2f; }
-    #side .loc.on { background: rgba(10, 132, 255, 0.4); color: #fff; }
-    #side .loc .ic { width: 20px; text-align: center; }
+    #side { width: 184px; flex: 0 0 184px; background: #272729; border-right: 1px solid #000000;
+            padding: 50px 10px 12px; overflow-y: auto; }
+    #side .cap { font-size: 11px; font-weight: 600; color: #7c7c80; margin: 12px 8px 4px; }
+    #side .cap:first-child { margin-top: 2px; }
+    #side .loc { display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 8px; border-radius: 6px;
+                 color: #e5e5ea; font-size: 13px; cursor: pointer; margin-bottom: 1px; }
+    #side .loc:hover { background: rgba(255,255,255,.06); }
+    #side .loc.on { background: rgba(255,255,255,.10); color: #fff; font-weight: 500; }
+    #side .loc .ic { width: 16px; height: 16px; flex: none; display: inline-flex; align-items: center; justify-content: center; color: #38a3ff; }
+    #side .loc .ic svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     #side .loc .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    #side .loc .cnt { color: #999; font-size: 12px; }
-    #main { flex: 1; min-width: 0; padding: 18px 24px 36px; overflow-y: auto; }
-    h1 { font-size: 24px; margin: 0; }
-    .sub { color: #999; margin: 4px 0 14px; font-size: 13px; }
-    .head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    #side .loc .cnt { color: rgba(255,255,255,.55); font-size: 11px; background: rgba(255,255,255,.1); padding: 1px 6px; border-radius: 9px; }
+    #right { flex: 1; min-width: 0; display: flex; flex-direction: column; background: #1e1e1e; }
+    #toolbar { height: 52px; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 14px 0 12px;
+               background: #1e1e1e; }
+    .navbtn, .tbtn { width: 30px; height: 28px; padding: 0; border-radius: 6px; background: transparent; color: #d1d1d6;
+                     display: inline-flex; align-items: center; justify-content: center; border: 0; cursor: pointer; box-shadow: none; gap: 2px; }
+    .navbtn:hover:not(:disabled), .tbtn:hover:not(:disabled) { background: rgba(255,255,255,.09); color: #fff; }
+    .tbtn.on { background: rgba(255,255,255,.12); color: #fff; }
+    .navbtn:disabled { opacity: .28; cursor: default; }
+    .navbtn svg, .tbtn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+    .sort-tag { font-size: 9.5px; font-weight: 600; color: rgba(255,255,255,.65); text-transform: uppercase; letter-spacing: .02em; }
+    .ftitle { font-size: 15px; font-weight: 700; color: #f5f5f7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+              max-width: 220px; margin-left: 4px; }
     .grow { flex: 1; min-width: 0; }
-    .bar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
-    .crumbs { display: flex; align-items: center; gap: 4px; font-size: 14px; min-width: 0; flex-wrap: wrap; }
-    .crumbs a { color: #409cff; cursor: default; text-decoration: none; padding: 3px 5px; border-radius: 5px; }
-    .crumbs a:hover { background: #2c2c30; }
-    .crumbs span { color: #666; }
-    input { background: #26262a; color: #eee; border: 1px solid #3a3a40; border-radius: 7px; padding: 7px 10px; font: inherit; font-size: 13px; }
-    input:focus { outline: none; border-color: #0a84ff; }
-    #q { flex: 1; min-width: 120px; max-width: 260px; }
-    button { background: #2c2c30; color: #eee; border: 0; border-radius: 7px; padding: 7px 11px; font: inherit; font-size: 13px; white-space: nowrap; }
-    button:hover { background: #3a3a40; }
-    button.on { background: #0a84ff; color: #fff; }
-    button.primary { background: #0a84ff; color: #fff; } button.primary:hover { background: #409cff; }
-    .danger { color: #ff453a; }
-    .seg { display: inline-flex; gap: 2px; background: #222226; border-radius: 8px; padding: 2px; }
-    .seg button { padding: 5px 9px; }
-    table { width: 100%; border-collapse: collapse; }
-    tr { border-top: 1px solid #2a2a2e; }
-    td { padding: 8px 6px; vertical-align: middle; }
-    tr.sel td { background: rgba(10, 132, 255, 0.28); }
-    tr.sel td:first-child { border-radius: 8px 0 0 8px; } tr.sel td:last-child { border-radius: 0 8px 8px 0; }
-    tr.cut { opacity: 0.45; }
-    .check { width: 30px; text-align: center; }
-    .box { display: inline-block; width: 18px; height: 18px; border: 1.5px solid #666; border-radius: 5px; vertical-align: middle; }
-    .box.on { background: #0a84ff; border-color: #0a84ff; position: relative; }
-    .box.on::after { content: ''; position: absolute; left: 5px; top: 1px; width: 5px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
-    .icon { font-size: 24px; width: 40px; text-align: center; }
-    .name { color: #8ab4ff; font-weight: 500; overflow-wrap: anywhere; }
-    .name.dir { color: #eee; }
-    .meta { color: #888; font-size: 12px; margin-top: 3px; }
-    .actions { text-align: right; white-space: nowrap; }
-    .actions button { margin-left: 6px; }
-    .empty { color: #999; margin-top: 40px; text-align: center; }
-    .empty .big { font-size: 44px; margin-bottom: 10px; }
-    .empty .sub { margin: 8px auto 0; max-width: 420px; }
-    h3.found { font-size: 14px; color: #aaa; margin: 22px 0 6px; font-weight: 600; }
-    .selbar { display: flex; align-items: center; gap: 8px; background: #1f2a3a; border-radius: 9px; padding: 7px 10px; margin-bottom: 10px; }
-    .dl { background: #222226; border-radius: 9px; padding: 8px 12px; margin-bottom: 10px; font-size: 13px; }
-    .dl .track { height: 4px; background: #333; border-radius: 2px; margin-top: 6px; overflow: hidden; }
+    .searchwrap { position: relative; width: 154px; flex: none; }
+    .searchwrap svg { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); width: 12px; height: 12px;
+                      stroke: rgba(255,255,255,.5); fill: none; stroke-width: 2; pointer-events: none; }
+    #q { width: 100%; height: 26px; background: #2c2c2e; color: #f5f5f7; border: 0.5px solid rgba(255,255,255,.14);
+         border-radius: 7px; padding: 0 22px 0 25px; font: inherit; font-size: 12.5px; outline: none; }
+    #q:focus { border-color: #1668dc; }
+    .sclear { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; padding: 0;
+              border-radius: 8px; background: rgba(255,255,255,.14); color: rgba(255,255,255,.8); font-size: 11px;
+              line-height: 1; box-shadow: none; display: inline-flex; align-items: center; justify-content: center; }
+    button { background: #555559; color: #f5f5f7; border: 0; border-radius: 5px; height: 24px; padding: 0 10px;
+             font: inherit; font-size: 12px; font-weight: 450; white-space: nowrap; cursor: pointer;
+             box-shadow: inset 0 .5px 0 rgba(255,255,255,.15); }
+    button:hover { background: #626266; }
+    button.primary { background: #1668dc; color: #fff; box-shadow: inset 0 .5px 0 rgba(255,255,255,.22); }
+    button.primary:hover { background: #2277ef; }
+    .danger { color: #ff6961; }
+    .seg { display: inline-flex; gap: 1px; background: rgba(255,255,255,.07); border: .5px solid rgba(255,255,255,.09);
+           border-radius: 6px; padding: 2px; flex: none; }
+    .seg button { background: transparent; color: rgba(255,255,255,.72); height: 20px; padding: 0 7px; border-radius: 4.5px;
+                  box-shadow: none; display: inline-flex; align-items: center; justify-content: center; }
+    .seg button svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+    .seg button:hover { background: rgba(255,255,255,.07); color: #fff; }
+    .seg button.on { background: #5b5b60; color: #fff; font-weight: 500;
+                     box-shadow: inset 0 .5px 0 rgba(255,255,255,.24), 0 1px 2px rgba(0,0,0,.45); }
+    #content { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
+    .subbar { padding: 8px 14px 0; }
+    .selbar { display: flex; align-items: center; gap: 8px; background: rgba(10,132,255,.15);
+              border: 1px solid rgba(10,132,255,.28); border-radius: 7px; padding: 6px 10px; margin-bottom: 8px; font-size: 12.5px; }
+    .dl { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); border-radius: 7px;
+          padding: 7px 10px; margin-bottom: 8px; font-size: 12.5px; }
+    .dl .track { height: 4px; background: rgba(255,255,255,.12); border-radius: 2px; margin-top: 5px; overflow: hidden; }
     .dl .fill { height: 100%; background: #0a84ff; }
-    @media (max-width: 700px) {
-      #side { width: 148px; flex-basis: 148px; padding: 12px 8px; }
-      #side .loc { font-size: 13px; padding: 7px 8px; }
-      #main { padding: 14px 12px 28px; }
-      table, tbody, tr { display: block; }
-      tr { padding: 8px 4px; }
-      td { display: block; padding: 1px 4px; }
-      td.check, td.icon { display: inline-block; width: auto; vertical-align: middle; padding: 2px 4px; }
-      td.icon + td { display: inline-block; width: calc(100% - 92px); vertical-align: middle; }
-      td.actions { text-align: left; margin-top: 4px; white-space: normal; }
-      .actions button { margin: 0 6px 4px 0; }
+    .trashnote { padding: 8px 14px; font-size: 12px; color: rgba(255,255,255,.55); background: rgba(255,255,255,.03);
+                 border-bottom: 1px solid rgba(255,255,255,.06); display: flex; align-items: center; gap: 10px; }
+    /* Finder List View */
+    table { width: 100%; border-collapse: collapse; }
+    thead th { position: sticky; top: 0; background: #222224; border-bottom: 1px solid rgba(255,255,255,.09);
+               color: rgba(255,255,255,.55); font-size: 11px; font-weight: 600; text-align: left; height: 24px;
+               padding: 0 8px; z-index: 2; }
+    tbody tr { height: 32px; }
+    tbody tr:nth-child(even) td { background: rgba(255,255,255,.024); }
+    tbody tr:hover td { background: rgba(255,255,255,.055); }
+    tbody tr.sel td { background: #0058d0 !important; color: #fff; }
+    tbody tr.sel .meta { color: rgba(255,255,255,.78); }
+    td { padding: 3px 8px; vertical-align: middle; border: 0; }
+    .check { width: 28px; text-align: center; }
+    .box { display: inline-block; width: 15px; height: 15px; border: 1.5px solid rgba(255,255,255,.32); border-radius: 4px;
+           vertical-align: middle; opacity: 0; transition: opacity .1s; }
+    tr:hover .box, .gitem:hover .box, .box.on { opacity: 1; }
+    .box.on { background: #0a84ff; border-color: #0a84ff; position: relative; }
+    .box.on::after { content: ''; position: absolute; left: 4px; top: 1px; width: 4px; height: 8px; border: solid #fff;
+                     border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); }
+    .icon { width: 26px; text-align: center; }
+    .name { color: #f5f5f7; font-weight: 450; font-size: 13px; overflow-wrap: anywhere; }
+    .name.dir { font-weight: 500; }
+    .meta { color: rgba(255,255,255,.48); font-size: 12px; white-space: nowrap; }
+    .actions { text-align: right; white-space: nowrap; width: 1%; }
+    .actions button { height: 21px; padding: 0 8px; font-size: 11.5px; margin-left: 4px; opacity: 0; }
+    tr:hover .actions button, tr.sel .actions button { opacity: 1; }
+    tr.sel .actions button { background: rgba(255,255,255,.18); color: #fff; box-shadow: none; }
+    tr.sel .actions button.danger { color: #ffd0cc; }
+    /* Finder Icon Grid View (macOS Sequoia) */
+    .fgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 14px 12px; padding: 12px 22px; }
+    .gitem { position: relative; display: flex; flex-direction: column; align-items: center; padding: 6px; border-radius: 8px; cursor: default; }
+    .gitem:hover { background: rgba(255,255,255,.04); }
+    .gitem .gcheck { position: absolute; top: 6px; left: 6px; }
+    .gitem .gic { width: 72px; height: 64px; display: flex; align-items: center; justify-content: center; border-radius: 6px; margin-bottom: 5px; }
+    .gitem.sel .gic { background: rgba(255,255,255,.11); box-shadow: none; }
+    .gitem .gname { font-size: 12px; font-weight: 500; text-align: center; line-height: 1.25; padding: 2px 6px; border-radius: 4px;
+                    color: #f5f5f7; overflow-wrap: anywhere; max-width: 100%; }
+    .gitem.sel .gname { background: #1668dc; color: #fff; }
+    .empty { color: rgba(255,255,255,.5); margin-top: 56px; text-align: center; padding: 0 24px; }
+    .empty .big { margin-bottom: 12px; opacity: .75; }
+    .empty .sub { margin: 6px auto 0; max-width: 420px; font-size: 12.5px; color: rgba(255,255,255,.42); }
+    h3.found { font-size: 12px; color: rgba(255,255,255,.55); margin: 16px 12px 6px; font-weight: 600; }
+    /* Finder Path & Status Bar */
+    #statusbar { height: 24px; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+                 padding: 0 12px; background: #1b1b1d; border-top: 1px solid rgba(255,255,255,.08); font-size: 11.5px; color: rgba(255,255,255,.62); }
+    .crumbs { display: flex; align-items: center; gap: 4px; min-width: 0; overflow: hidden; }
+    .crumbs a { display: inline-flex; align-items: center; gap: 4px; color: rgba(255,255,255,.82); cursor: pointer;
+                text-decoration: none; padding: 1px 4px; border-radius: 4px; white-space: nowrap; }
+    .crumbs a:hover { background: rgba(255,255,255,.08); color: #fff; }
+    .crumbs span.sep { color: rgba(255,255,255,.35); }
+    input#edit { background: #1a1a1c; color: #f5f5f7; border: 1.5px solid #0a84ff; border-radius: 5px; padding: 3px 7px;
+                 font: inherit; font-size: 12.5px; width: 100%; max-width: 280px; outline: none; }
+    @media (max-width: 680px) {
+      #side { width: 146px; flex-basis: 146px; }
+      .searchwrap { width: 118px; }
+      .ftitle { display: none; }
     }
     """#
 
     private static let script = #"""
     let S = { folder: '', items: [], cut: 0, downloads: [] };
-    let sort = 'date', query = '', checked = new Set(), selected = null, editing = null, armed = null;
+    let sort = 'date', viewMode = 'grid', query = '', searchOpen = false, checked = new Set(), selected = null, editing = null, armed = null;
+    let navHist = [''], navIdx = 0;
     try { sort = localStorage.getItem('sort') || 'date'; } catch (_) {}
+    try { viewMode = localStorage.getItem('view') || 'grid'; } catch (_) {}
     function post(action, extra) { window.webkit.messageHandlers[BRIDGE].postMessage(Object.assign({ action: action }, extra || {})); }
     function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    function folderSvg(size) {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 32 32"><defs><linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6bd1ff"/><stop offset="0.55" stop-color="#44b9fa"/><stop offset="1" stop-color="#2d9ff0"/></linearGradient></defs><path d="M3 7.8A2.3 2.3 0 0 1 5.3 5.5h5.8c.7 0 1.3.3 1.7.8l1.6 1.8c.3.3.8.5 1.3.5h11A2.3 2.3 0 0 1 29 10.9V24.2a2.3 2.3 0 0 1-2.3 2.3H5.3A2.3 2.3 0 0 1 3 24.2V7.8z" fill="#2b8cd8"/><path d="M3 10.8A1.8 1.8 0 0 1 4.8 9h22.4a1.8 1.8 0 0 1 1.8 1.8v13.4a2.3 2.3 0 0 1-2.3 2.3H5.3A2.3 2.3 0 0 1 3 24.2V10.8z" fill="url(#fg)"/><path d="M4 9.5h24" stroke="rgba(255,255,255,0.45)" stroke-width="0.8"/></svg>`;
+    }
+    function fileSvg(item, size) {
+      if (item.linux) {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 32 32"><rect x="4" y="5" width="24" height="22" rx="4" fill="#2c2c31" stroke="#48484f" stroke-width="1.2"/><path d="M10 12l4 4-4 4M15.5 20h6" stroke="#32d74b" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      }
+      if (item.dir) return folderSvg(size);
+      const ext = (item.ext || '').toLowerCase();
+      let badge = ext ? ext.slice(0, 4).toUpperCase() : '';
+      let col = '#636366';
+      if (ext === 'ipa') col = '#1668dc';
+      else if (['zip', 'rar', '7z', 'gz'].includes(ext)) col = '#e88300';
+      else if (ext === 'pdf') col = '#d93829';
+      else if (['png', 'jpg', 'jpeg', 'gif', 'heic', 'webp'].includes(ext)) col = '#8b49cc';
+      else if (['mp4', 'mov', 'm4v', 'webm', 'mp3', 'm4a', 'wav', 'aac', 'flac'].includes(ext)) col = '#cf2b5c';
+      else if (['txt', 'md', 'csv', 'json', 'swift', 'js', 'html', 'py'].includes(ext)) col = '#55555a';
+      return `<svg width="${size}" height="${size}" viewBox="0 0 32 32"><path d="M6.5 3.5h12l7 7v16a1.5 1.5 0 0 1-1.5 1.5h-16A1.5 1.5 0 0 1 6.5 26.5v-23z" fill="#f2f2f5"/><path d="M18.5 3.5v5.5a1.5 1.5 0 0 0 1.5 1.5h5.5z" fill="#c7c7cf"/><path d="M9.5 10h6M9.5 13h12M9.5 16h12" stroke="rgba(0,0,0,0.22)" stroke-width="1" stroke-linecap="round"/>${badge ? `<text x="16" y="24.2" text-anchor="middle" font-size="5.8" font-weight="700" font-family="-apple-system,sans-serif" fill="${col}">${esc(badge)}</text>` : ''}</svg>`;
+    }
+    const sideIcons = {
+      files: '<path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>',
+      linux: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 9l3 3-3 3M12 15h5"/>',
+      trash: '<path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/>'
+    };
     function render(state) {
-      if (state.folder !== S.folder) { checked.clear(); selected = null; query = ''; }
+      if (state.folder !== S.folder) {
+        checked.clear(); selected = null; query = '';
+        if (navHist[navIdx] !== state.folder) {
+          navHist = navHist.slice(0, navIdx + 1);
+          navHist.push(state.folder);
+          navIdx = navHist.length - 1;
+        }
+      }
       S = state;
       for (const p of Array.from(checked)) if (!S.items.some(i => i.path === p)) checked.delete(p);
       draw();
+    }
+    function navGo(delta) {
+      const next = navIdx + delta;
+      if (next < 0 || next >= navHist.length) return;
+      navIdx = next;
+      go(navHist[navIdx]);
     }
     function visible() {
       const q = query.trim().toLowerCase();
@@ -370,40 +511,61 @@ enum FileStore {
       const keepQ = document.activeElement && document.activeElement.id === 'q';
       const parts = S.folder && !S.trash ? S.folder.split('/') : [];
       const inLinux = S.folder === 'Linux' || S.folder.startsWith('Linux/');
-      let h = `<div id="side"><div class="cap">Locations</div>`
-        + loc('', '📁', T.title, !S.trash && !inLinux, 0);
-      if (S.hasLinux) h += loc('Linux', '🐧', 'Linux', !S.trash && inLinux, 0);
-      h += `<div class="cap">System</div>`
-        + loc('.Trash', '🗑️', T.trash, S.trash, S.trashCount)
-        + `</div><div id="main">`;
-      h += S.trash
-        ? `<div class="head"><div class="grow"><h1>🗑️ ${esc(T.trash)}</h1><div class="sub">${esc(T.trashSub)}</div></div>
-           <button class="danger" onclick="del(this, null)">${esc(T.emptyTrash)}</button></div>`
-        : `<div class="head"><div class="grow"><h1>${esc(parts.length ? parts[parts.length - 1] : T.title)}</h1></div>
-        <button onclick="startNew('file')">${esc(T.newFile)}</button>
-        <button onclick="startNew('folder')">${esc(T.newFolder)}</button>
-        <button class="primary" onclick="post('import')">${esc(T.import)}</button></div>`;
-      h += `<div class="bar"><div class="crumbs grow">`;
-      if (parts.length) h += `<button onclick="go('${jsq(parts.slice(0, -1).join('/'))}')">↑ ${esc(T.up)}</button>`;
-      h += `<a onclick="go('')">${esc(T.title)}</a>`;
-      parts.forEach((p, i) => { h += `<span>›</span><a onclick="go('${jsq(parts.slice(0, i + 1).join('/'))}')">${esc(p)}</a>`; });
-      h += `</div><input id="q" placeholder="${esc(T.search)}" value="${esc(query)}" oninput="query = this.value; drawList(); askContents()">
-        <div class="seg">` + ['name', 'date', 'size'].map(k =>
-          `<button class="${sort === k ? 'on' : ''}" onclick="setSort('${k}')">${esc(T['sort' + k[0].toUpperCase() + k.slice(1)])}</button>`).join('') +
-        `</div></div>`;
-      S.downloads.forEach(d => {
-        h += `<div class="dl">${esc(T.downloading)} ${esc(d.name)} - ${d.percent}%<div class="track"><div class="fill" style="width:${d.percent}%"></div></div></div>`;
-      });
-      h += `<div id="selbar"></div><div id="list"></div></div>`;
+      const title = S.trash ? T.trash : (parts.length ? parts[parts.length - 1] : T.title);
+      const backTarget = parts.length ? parts.slice(0, -1).join('/') : '';
+      const sortLabel = sort === 'name' ? T.sortName : sort === 'size' ? T.sortSize : T.sortDate;
+      const canBack = navIdx > 0 || parts.length > 0;
+      const canFwd = navIdx < navHist.length - 1;
+      let h = `<div id="side"><div class="cap">${esc(T.favorites)}</div>`
+        + loc('', 'files', T.title, !S.trash && !inLinux, 0);
+      if (S.hasLinux) h += loc('Linux', 'linux', 'Linux', !S.trash && inLinux, 0);
+      h += `<div class="cap">${esc(T.locations)}</div>`
+        + loc('.Trash', 'trash', T.trash, S.trash, S.trashCount)
+        + `</div><div id="right"><div id="toolbar">`
+        + `<button class="navbtn" ${canBack ? '' : 'disabled'} onclick="${navIdx > 0 ? 'navGo(-1)' : `go('${jsq(backTarget)}')`}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>`
+        + `<button class="navbtn" ${canFwd ? '' : 'disabled'} onclick="navGo(1)"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>`
+        + `<div class="ftitle">${esc(title)}</div><div class="grow"></div>`
+        + `<button class="tbtn ${viewMode === 'grid' ? 'on' : ''}" onclick="setView('${viewMode === 'grid' ? 'list' : 'grid'}')" title="${viewMode === 'grid' ? 'List view' : 'Icon view'}">`
+        + (viewMode === 'grid'
+            ? `<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/></svg>`
+            : `<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>`)
+        + `</button>`
+        + `<button class="tbtn" onclick="cycleSort()" title="${esc(sortLabel)}">`
+        + `<svg viewBox="0 0 24 24"><path d="M4 7h10M4 12h7M4 17h5M17 6v12M14 15l3 3 3-3"/></svg></button>`;
+      if (S.trash) {
+        h += `<button class="danger" onclick="del(this, null)">${esc(T.emptyTrash)}</button>`;
+      } else {
+        h += `<button class="tbtn" onclick="startNew('folder')" title="${esc(T.newFolder)}"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="M12 10v6M9 13h6"/></svg></button>`
+          + `<button class="tbtn" onclick="startNew('file')" title="${esc(T.newFile)}"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 12v6M9 15h6"/></svg></button>`
+          + `<button class="tbtn" onclick="post('import')" title="${esc(T.import)}"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></button>`;
+      }
+      if (searchOpen || query) {
+        h += `<div class="searchwrap"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>`
+          + `<input id="q" placeholder="${esc(T.search)}" value="${esc(query)}" oninput="query = this.value; drawList(); askContents()" onblur="if(!query){searchOpen=false;draw();}">`
+          + (query ? `<button class="sclear" onclick="query='';searchOpen=false;draw();">×</button>` : '')
+          + `</div>`;
+      } else {
+        h += `<button class="tbtn" onclick="toggleSearch()" title="${esc(T.search)}"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></button>`;
+      }
+      h += `</div><div id="content">`;
+      if (S.trash) h += `<div class="trashnote">${esc(T.trashSub)}</div>`;
+      if (S.downloads.length) {
+        h += `<div class="subbar">` + S.downloads.map(d =>
+          `<div class="dl">${esc(T.downloading)} ${esc(d.name)} - ${d.percent}%<div class="track"><div class="fill" style="width:${d.percent}%"></div></div></div>`).join('') + `</div>`;
+      }
+      h += `<div id="selbar"></div><div id="list" style="flex:1"></div></div>`
+        + `<div id="statusbar"><div class="crumbs"><a onclick="go('')">${folderSvg(13)}${esc(T.title)}</a>`
+        + parts.map((p, i) => `<span class="sep">›</span><a onclick="go('${jsq(parts.slice(0, i + 1).join('/'))}')">${folderSvg(13)}${esc(p)}</a>`).join('')
+        + `</div><div id="statuscount"></div></div></div>`;
       root.innerHTML = h;
       drawList();
-      if (keepQ) { const q = document.getElementById('q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
+      if (keepQ || searchOpen) { const q = document.getElementById('q'); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }
     }
     function drawList() {
       const list = visible();
       let b = '';
       if (checked.size || S.cut) {
-        b = `<div class="selbar">`;
+        b = `<div class="subbar"><div class="selbar">`;
         if (checked.size) {
           b += `<span class="grow">${checked.size} ${esc(T.selected)}</span>` + (S.trash
             ? `<button onclick="post('restore', { paths: [...checked] }); checked.clear()">${esc(T.restore)}</button>
@@ -417,47 +579,67 @@ enum FileStore {
           b += `<span class="grow"></span>`;
         }
         if (S.cut) b += `<button class="primary" onclick="post('paste', { folder: S.folder })">${esc(T.paste)} (${S.cut})</button>`;
-        b += `</div>`;
+        b += `</div></div>`;
       }
       document.getElementById('selbar').innerHTML = b;
-      let r = '';
-      if (editing && editing.kind === 'new') {
-        r += editing.type === 'file'
-          ? `<tr><td class="check"></td><td class="icon">📝</td><td colspan="2"><input id="edit" placeholder="${esc(T.fileName)}" value="${esc(T.untitled)}"></td></tr>`
-          : `<tr><td class="check"></td><td class="icon">📁</td><td colspan="2"><input id="edit" placeholder="${esc(T.folderName)}"></td></tr>`;
-      }
-      list.forEach(i => {
-        const on = checked.has(i.path), sel = selected === i.path;
-        const nameCell = editing && editing.kind === 'rename' && editing.path === i.path
-          ? `<input id="edit" value="${esc(i.name)}">`
-          : `<div class="name ${i.dir ? 'dir' : ''}">${esc(i.name)}</div><div class="meta">${esc(i.meta)}${i.origin ? ' · ' + esc(T.from) + ' ' + esc(i.origin) : ''}</div>`;
-        if (S.trash) {
+      const sc = document.getElementById('statuscount');
+      if (sc) sc.textContent = `${list.length} ${T.itemsWord}` + (checked.size ? ` · ${checked.size} ${T.selected}` : '');
+      let out = '';
+      if (viewMode === 'grid' && !(editing && editing.kind === 'new')) {
+        if (list.length) {
+          out = `<div class="fgrid">` + list.map(i => {
+            const on = checked.has(i.path), sel = selected === i.path;
+            const label = editing && editing.kind === 'rename' && editing.path === i.path
+              ? `<input id="edit" value="${esc(i.name)}">`
+              : `<div class="gname">${esc(i.name)}</div>`;
+            return `<div data-path="${esc(i.path)}" class="gitem ${sel ? 'sel' : ''}">`
+              + `<span class="check gcheck" onclick="toggle(event, '${jsq(i.path)}')"><span class="box ${on ? 'on' : ''}"></span></span>`
+              + `<div class="gic">${fileSvg(i, 56)}</div>${label}</div>`;
+          }).join('') + `</div>`;
+        }
+      } else {
+        let r = '';
+        if (editing && editing.kind === 'new') {
+          r += editing.type === 'file'
+            ? `<tr><td class="check"></td><td class="icon">${fileSvg({ ext: 'txt' }, 18)}</td><td colspan="2"><input id="edit" placeholder="${esc(T.fileName)}" value="${esc(T.untitled)}"></td><td></td></tr>`
+            : `<tr><td class="check"></td><td class="icon">${folderSvg(18)}</td><td colspan="2"><input id="edit" placeholder="${esc(T.folderName)}"></td><td></td></tr>`;
+        }
+        list.forEach(i => {
+          const on = checked.has(i.path), sel = selected === i.path;
+          const nameCell = editing && editing.kind === 'rename' && editing.path === i.path
+            ? `<input id="edit" value="${esc(i.name)}">`
+            : `<div class="name ${i.dir ? 'dir' : ''}">${esc(i.name)}</div>`;
+          const metaCell = `<div class="meta">${esc(i.meta)}${i.origin ? ' · ' + esc(T.from) + ' ' + esc(i.origin) : ''}</div>`;
+          if (S.trash) {
+            r += `<tr data-path="${esc(i.path)}" class="${sel ? 'sel' : ''}">
+              <td class="check" onclick="toggle(event, '${jsq(i.path)}')"><span class="box ${on ? 'on' : ''}"></span></td>
+              <td class="icon">${fileSvg(i, 18)}</td><td>${nameCell}</td><td>${metaCell}</td><td class="actions">
+              <button onclick="post('restore', { paths: ['${jsq(i.path)}'] })">${esc(T.restore)}</button>
+              <button class="danger" onclick="del(this, ['${jsq(i.path)}'])">${esc(T.deleteForever)}</button></td></tr>`;
+            return;
+          }
           r += `<tr data-path="${esc(i.path)}" class="${sel ? 'sel' : ''}">
             <td class="check" onclick="toggle(event, '${jsq(i.path)}')"><span class="box ${on ? 'on' : ''}"></span></td>
-            <td class="icon">${i.icon}</td><td>${nameCell}</td><td class="actions">
-            <button onclick="post('restore', { paths: ['${jsq(i.path)}'] })">${esc(T.restore)}</button>
-            <button class="danger" onclick="del(this, ['${jsq(i.path)}'])">${esc(T.deleteForever)}</button></td></tr>`;
-          return;
-        }
-        r += `<tr data-path="${esc(i.path)}" class="${sel ? 'sel' : ''}">
-          <td class="check" onclick="toggle(event, '${jsq(i.path)}')"><span class="box ${on ? 'on' : ''}"></span></td>
-          <td class="icon">${i.icon}</td><td>${nameCell}</td><td class="actions">` +
-          (i.ipa ? `<button onclick="post('install', { path: '${jsq(i.path)}' })">${esc(T.install)}</button>` : '') +
-          (i.zip ? `<button onclick="post('unzip', { path: '${jsq(i.path)}' })">${esc(T.extract)}</button>` : '') +
-          `<button onclick="startRename('${jsq(i.path)}')">${esc(T.rename)}</button>` +
-          (i.dir ? '' : `<button onclick="post('share', { paths: ['${jsq(i.path)}'] })">${esc(T.share)}</button>`) +
-          `<button class="danger" onclick="del(this, ['${jsq(i.path)}'])">${esc(T.delete)}</button></td></tr>`;
-      });
-      let html = r ? `<table>${r}</table>` : '';
-      let out = html;
+            <td class="icon">${fileSvg(i, 18)}</td><td>${nameCell}</td><td>${metaCell}</td><td class="actions">` +
+            (i.ipa ? `<button onclick="post('install', { path: '${jsq(i.path)}' })">${esc(T.install)}</button>` : '') +
+            (i.zip ? `<button onclick="post('unzip', { path: '${jsq(i.path)}' })">${esc(T.extract)}</button>` : '') +
+            `<button onclick="startRename('${jsq(i.path)}')">${esc(T.rename)}</button>` +
+            (i.dir ? '' : `<button onclick="post('share', { paths: ['${jsq(i.path)}'] })">${esc(T.share)}</button>`) +
+            `<button class="danger" onclick="del(this, ['${jsq(i.path)}'])">${esc(T.delete)}</button></td></tr>`;
+        });
+        if (r) out = `<table><thead><tr><th></th><th></th><th>${esc(T.sortName)}</th><th>${esc(T.sortDate)} / ${esc(T.sortSize)}</th><th></th></tr></thead><tbody>${r}</tbody></table>`;
+      }
       if (!list.length && !(editing && editing.kind === 'new')) {
         const first = S.items.length ? '' : `<p class="sub">${esc(S.trash ? T.trashSub : T.sub)}</p>`;
-        out = `<div class="empty"><div class="big">${S.trash ? '🗑️' : '📂'}</div><p>${esc(S.items.length ? T.noMatch : S.trash ? T.trashEmpty : T.empty)}</p>${first}</div>`;
+        const emptyIc = S.trash
+          ? `<svg width="48" height="48" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.3"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/></svg>`
+          : folderSvg(52);
+        out = `<div class="empty"><div class="big">${emptyIc}</div><p>${esc(S.items.length ? T.noMatch : S.trash ? T.trashEmpty : T.empty)}</p>${first}</div>`;
       }
       if (contents.length && query.trim()) {
-        out += `<h3 class="found">${esc(T.inContents)}</h3><table>` + contents.map(c =>
-          `<tr data-path="${esc(c.path)}"><td class="check"></td><td class="icon">📝</td><td><div class="name">${esc(c.path)}</div>
-           <div class="meta">${esc(c.line)}</div></td><td></td></tr>`).join('') + `</table>`;
+        out += `<h3 class="found">${esc(T.inContents)}</h3><table><tbody>` + contents.map(c =>
+          `<tr data-path="${esc(c.path)}"><td class="check"></td><td class="icon">${fileSvg({ ext: 'txt' }, 18)}</td><td><div class="name">${esc(c.path)}</div></td>
+           <td><div class="meta">${esc(c.line)}</div></td><td></td></tr>`).join('') + `</tbody></table>`;
       }
       document.getElementById('list').innerHTML = out;
       const edit = document.getElementById('edit');
@@ -467,8 +649,8 @@ enum FileStore {
         edit.setSelectionRange(0, dot > 0 ? dot : edit.value.length);
       }
     }
-    function loc(folder, ic, name, on, cnt) {
-      return `<div class="loc ${on ? 'on' : ''}" onclick="go('${jsq(folder)}')"><span class="ic">${ic}</span><span class="n">${esc(name)}</span>${cnt ? `<span class="cnt">${cnt}</span>` : ''}</div>`;
+    function loc(folder, iconKey, name, on, cnt) {
+      return `<div class="loc ${on ? 'on' : ''}" onclick="go('${jsq(folder)}')"><span class="ic"><svg viewBox="0 0 24 24">${sideIcons[iconKey] || ''}</svg></span><span class="n">${esc(name)}</span>${cnt ? `<span class="cnt">${cnt}</span>` : ''}</div>`;
     }
     function jsq(s) { return esc(String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'")); }
     function go(folder) { editing = null; contents = []; post('go', { folder: folder }); }
@@ -480,6 +662,9 @@ enum FileStore {
     }
     window.ideskContents = (q, found) => { if (q === query.trim()) { contents = found; drawList(); } };
     function setSort(k) { sort = k; try { localStorage.setItem('sort', k); } catch (_) {} draw(); }
+    function cycleSort() { const order = ['name', 'date', 'size']; setSort(order[(order.indexOf(sort) + 1) % order.length]); }
+    function toggleSearch() { searchOpen = true; draw(); }
+    function setView(v) { viewMode = v; try { localStorage.setItem('view', v); } catch (_) {} draw(); }
     function toggle(e, path) { e.stopPropagation(); checked.has(path) ? checked.delete(path) : checked.add(path); drawList(); }
     function del(button, paths) {
       if (armed !== button) {
@@ -504,8 +689,8 @@ enum FileStore {
     }
     function select(path, tell) {
       selected = path;
-      document.querySelectorAll('tr.sel').forEach(r => r.classList.remove('sel'));
-      const row = Array.from(document.querySelectorAll('tr[data-path]')).find(r => r.dataset.path === path);
+      document.querySelectorAll('.sel').forEach(r => r.classList.remove('sel'));
+      const row = Array.from(document.querySelectorAll('[data-path]')).find(r => r.dataset.path === path);
       if (row) { row.classList.add('sel'); row.scrollIntoView({ block: 'nearest' }); }
       if (tell && path) post('select', { path: path });
     }
@@ -519,12 +704,12 @@ enum FileStore {
     };
     document.addEventListener('click', e => {
       if (e.target.closest('button, input, .check, .crumbs')) return;
-      const row = e.target.closest('tr[data-path]');
+      const row = e.target.closest('[data-path]');
       if (editing && !e.target.closest('#edit')) commitEdit();
       select(row ? row.dataset.path : null, !!row);
     });
     document.addEventListener('dblclick', e => {
-      const row = e.target.closest('tr[data-path]');
+      const row = e.target.closest('[data-path]');
       if (row && !e.target.closest('button, input, .check')) post('open', { path: row.dataset.path });
     });
     document.addEventListener('keydown', e => {
@@ -534,11 +719,11 @@ enum FileStore {
         return;
       }
       if (e.target.tagName === 'INPUT') return;
-      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-      const rows = Array.from(document.querySelectorAll('tr[data-path]'));
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const rows = Array.from(document.querySelectorAll('[data-path]'));
       if (!rows.length) return;
       let i = rows.findIndex(r => r.dataset.path === selected);
-      i = e.key === 'ArrowDown' ? Math.min(rows.length - 1, i + 1) : Math.max(0, i - 1);
+      i = (e.key === 'ArrowDown' || e.key === 'ArrowRight') ? Math.min(rows.length - 1, i + 1) : Math.max(0, i - 1);
       select(rows[i].dataset.path, true);
       e.preventDefault();
     });

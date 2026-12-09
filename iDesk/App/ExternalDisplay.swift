@@ -9,6 +9,44 @@ enum ExternalDisplay {
     private(set) static weak var screen: UIScreen?
     private static let modeKey = "iDesk.displayMode"        // "1920x1080", or absent for the display's own choice
     private static let overscanKey = "iDesk.overscan"       // true: shrink the picture to fit a TV's visible area
+    private static let scaleKey = "iDesk.uiScale"
+    private static let refreshRateKey = "iDesk.refreshRate" // 0: Automatic
+    static let scales: [Double] = [0.8, 1, 1.25, 1.5, 1.75, 2]
+    static let scaleChanged = Notification.Name("iDeskUIScale")
+    static let refreshRateChanged = Notification.Name("iDeskRefreshRate")
+
+    /// Maximum refresh rate supported by the active screen (at least 60 Hz).
+    static var maxRefreshRate: Int {
+        max(60, screen?.maximumFramesPerSecond ?? UIScreen.main.maximumFramesPerSecond)
+    }
+
+    /// Selectable display/stream refresh rates.
+    static var refreshRates: [Int] {
+        maxRefreshRate >= 120 ? [30, 60, 120] : [30, 60]
+    }
+
+    /// Preferred refresh rate in Hz (0 means automatic).
+    static var preferredRefreshRate: Int {
+        get { UserDefaults.standard.integer(forKey: refreshRateKey) }
+        set {
+            UserDefaults.standard.set(newValue, forKey: refreshRateKey)
+            NotificationCenter.default.post(name: refreshRateChanged, object: nil)
+        }
+    }
+
+    /// How large iDesk draws its desktop, apart from the resolution (1: as is; less: more room).
+    static var uiScale: Double {
+        get { UserDefaults.standard.object(forKey: scaleKey) as? Double ?? 1 }
+        set {
+            UserDefaults.standard.set(newValue, forKey: scaleKey)
+            NotificationCenter.default.post(name: scaleChanged, object: nil)
+        }
+    }
+
+    /// The scale used on a screen this wide: never so large that the desktop gets narrower than 960 points.
+    static func effectiveScale(forWidth width: CGFloat) -> CGFloat {
+        min(CGFloat(uiScale), max(1, width / 960))
+    }
 
     static func connected(_ screen: UIScreen) {
         self.screen = screen

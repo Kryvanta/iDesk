@@ -28,7 +28,13 @@ final class DeskWindow: NSObject, ObservableObject, Identifiable, WKUIDelegate, 
     /// Floating video (MediaModes.swift): where the window was before it became a small player.
     @Published var floatingRestore: (frame: CGRect, maximized: Bool, snapped: Bool, keepOnTop: Bool)?
     var showsTabs: Bool { isBrowser && (!isWebApp || tabs.count > 1) }
+    var showsTabStrip: Bool { showsAddressBar && tabs.count > 1 }
+    var bookmarksTopOffset: CGFloat {
+        showsAddressBar ? Layout.safariBar + (showsTabStrip ? Layout.safariTabBar : 0) : Layout.titleBar + Layout.addressBar
+    }
     var systemPage: DesktopPage? { if case let .system(page) = kind { return page } else { return nil } }
+    /// Settings keeps a fixed macOS-style width and only resizes vertically.
+    var fixedWidth: CGFloat? { systemPage == .settings ? DesktopPage.settings.windowSize.width : nil }
     /// The symbol for the taskbar, the switcher and Recent apps when there is no app icon.
     var symbol: String {
         switch kind {
@@ -164,11 +170,56 @@ final class DeskWindow: NSObject, ObservableObject, Identifiable, WKUIDelegate, 
     }
     private let pageBridge = PageBridge()
     private let gamepadBridge = GamepadBridge()
+    private let volumeBridge = VolumeBridge()
+
+    var usesUnifiedHeader: Bool {
+        systemPage == .settings || systemPage == .files || systemPage == .calendar
+    }
 
     /// Height of what is above the content: the title bar (with the tabs of a browser), plus a browser's address bar.
-    /// None in fullscreen. Clicks, hover and scrolling are placed in the content from it (DesktopModel.localPoint).
+    /// None in fullscreen or for unified-header system apps. Clicks, hover and scrolling are placed in the content from it (DesktopModel.localPoint).
     var chromeHeight: CGFloat {
-        isFullscreen ? 0 : Layout.titleBar + (showsAddressBar ? Layout.addressBar : 0) + (showsBookmarksBar ? Layout.bookmarksBar : 0)
+        if isFullscreen || usesUnifiedHeader { return 0 }
+        if showsAddressBar {
+            return Layout.safariBar + (showsTabStrip ? Layout.safariTabBar : 0) + (showsBookmarksBar ? Layout.bookmarksBar : 0)
+        }
+        return Layout.titleBar
+    }
+
+    func isTitleBarDragPoint(_ p: CGPoint) -> Bool {
+        guard !isFullscreen, frame.contains(p) else { return false }
+        let unified = usesUnifiedHeader || showsAddressBar
+        if Layout.titleButtons(in: frame, unified: unified).contains(p) { return false }
+        if showsAddressBar {
+            guard p.y < frame.minY + Layout.safariBar else { return false }
+            let controls = [
+                Layout.backButton(in: frame),
+                Layout.forwardButton(in: frame),
+                Layout.addressField(in: frame),
+                Layout.bookmarkButton(in: frame),
+                Layout.safariNewTabButton(in: frame),
+                Layout.browserMenuButton(in: frame),
+            ]
+            return !controls.contains { $0.contains(p) }
+        }
+        if !unified { return p.y < frame.minY + Layout.titleBar }
+        let localY = p.y - frame.minY
+        guard localY < 52 else { return false }
+        let localX = p.x - frame.minX
+        switch systemPage {
+        case .settings:
+            if frame.width <= 480 { return localX >= 76 }
+            let sideW: CGFloat = frame.width <= 640 ? 184 : 220
+            return localX >= 76 && !(localX >= sideW && localX <= sideW + 72)
+        case .files:
+            let sideW: CGFloat = frame.width <= 680 ? 146 : 200
+            let rightReserved: CGFloat = frame.width <= 680 ? 220 : 260
+            return (localX >= 76 && localX <= max(76, sideW - 16)) || (localX >= sideW + 32 && localX <= max(sideW + 32, frame.width - rightReserved))
+        case .calendar:
+            return localX >= 76 && localX <= frame.width - 178
+        default:
+            return false
+        }
     }
 
     // Address bar
@@ -206,7 +257,7 @@ final class DeskWindow: NSObject, ObservableObject, Identifiable, WKUIDelegate, 
     /// The address to keep for a tab: iDesk's pages by their name (Files is a local file), except the text editor,
     /// the reader and the office viewer, whose addresses name the file they show.
     private static func savedURL(_ url: URL) -> URL {
-        guard let page = DesktopPage(url), page != .editor, page != .reader, page != .office else { return url }
+        guard let page = DesktopPage(url), page != .editor, page != .reader, page != .office, page != .pdf else { return url }
         return page.url
     }
 
@@ -303,7 +354,7 @@ final class DeskWindow: NSObject, ObservableObject, Identifiable, WKUIDelegate, 
         self.guestApp = nil
         self.guestWindow = nil
         self.terminal = nil
-        self.kind = system ? DesktopPage(url).map(Kind.system) ?? .browser : .browser
+        self.kind = system ? DesktopPage(url).map { $0.opensInBrowserTab ? .browser : Kind.system($0) } ?? .browser : .browser
         super.init()
         if let page = systemPage { title = page.windowTitle(for: url) }
         fullscreenBridge.window = self
@@ -315,6 +366,7 @@ final class DeskWindow: NSObject, ObservableObject, Identifiable, WKUIDelegate, 
         for tab in tabs {
             PageZoom.forget(tab)
             ControllerInput.forget(tab)
+            PDFReader.forget(tab)
             discarded[ObjectIdentifier(tab)] = nil
             Self.detachAll(tab)
         }
@@ -336,6 +388,7 @@ final class DeskWindow: NSObject, ObservableObject, Identifiable, WKUIDelegate, 
         ContentBlocker.apply(to: config.userContentController)
         config.userContentController.addUserScript(DarkPages.script())
         config.userContentController.addUserScript(WebVolume.script)
+        config.userContentController.add(volumeBridge, name: WebVolume.messageName)
         config.userContentController.addUserScript(ControllerInput.pageScript)
         config.userContentController.add(gamepadBridge, name: ControllerInput.messageName)
         // Auto keyboard: pages report text-field focus, the phone desktop opens/closes the keyboard.
@@ -406,6 +459,7 @@ final class DeskWindow: NSObject, ObservableObject, Identifiable, WKUIDelegate, 
         tab.stopLoading()
         PageZoom.forget(tab)
         ControllerInput.forget(tab)
+        PDFReader.forget(tab)
         discarded[ObjectIdentifier(tab)] = nil
         detach(tab)
         tabs.remove(at: i)
@@ -485,6 +539,7 @@ final class DeskWindow: NSObject, ObservableObject, Identifiable, WKUIDelegate, 
         tab.configuration.userContentController.removeScriptMessageHandler(forName: DesktopPages.messageName)
         tab.configuration.userContentController.removeScriptMessageHandler(forName: ControllerInput.messageName)
         tab.configuration.userContentController.removeScriptMessageHandler(forName: TypingFocus.messageName)
+        tab.configuration.userContentController.removeScriptMessageHandler(forName: WebVolume.messageName)
     }
 
     /// Opens an address in the tab shown; "idesk://files" is the Files page.
@@ -534,8 +589,10 @@ final class DeskWindow: NSObject, ObservableObject, Identifiable, WKUIDelegate, 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         if let url = webView.url { Browsing.shared.record(url, title: webView.title) }
         PageZoom.apply(to: webView)
+        MediaControl.shared.applyWebVolume(to: webView)
         if webView === self.webView { updateFavicon(webView) }
         if let url = webView.url, FileStore.isFilesPage(url) { refreshFilesPages() }
+        if let url = webView.url, let page = DesktopPage(url) { DesktopPages.refresh(only: page) }
     }
 
     // Navigating while in fullscreen: the new page is no longer fullscreen.
@@ -571,7 +628,11 @@ final class DeskWindow: NSObject, ObservableObject, Identifiable, WKUIDelegate, 
         // A link to one of iDesk's pages (loading one of them also passes here, as "other": let it through).
         if navigationAction.navigationType == .linkActivated, let url = navigationAction.request.url, url.scheme == "idesk" {
             decisionHandler(.cancel)
-            DesktopModel.shared.openWindow(url)
+            if isBrowser, !isWebApp, let page = DesktopPage(url), page.opensInBrowserTab {
+                page.load(in: webView, address: url)
+            } else {
+                DesktopModel.shared.openWindow(url)
+            }
             return
         }
         // A link in one of iDesk's apps (a file in Files, a page in History) opens in a browser window: the app's

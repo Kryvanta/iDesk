@@ -12,8 +12,10 @@ enum QuickLook {
         switch url.pathExtension.lowercased() {
         case "png", "jpg", "jpeg", "gif", "heic", "heif", "webp", "bmp", "tif", "tiff": return .image
         case "pdf": return .pdf
-        case "mp4", "mov", "m4v", "mp3", "m4a", "wav", "aac", "aiff", "caf": return .media
-        case "txt", "md", "csv", "json", "log", "xml", "yml", "yaml", "plist", "strings": return .text
+        case "mp4", "mov", "m4v", "webm", "mp3", "m4a", "wav", "aac", "flac", "ogg", "aiff", "caf": return .media
+        case "txt", "md", "csv", "json", "log", "xml", "yml", "yaml", "plist", "strings",
+             "swift", "py", "js", "mjs", "jsx", "ts", "tsx", "html", "htm", "css", "sh", "bash", "zsh",
+             "c", "h", "cpp", "hpp", "m", "sql", "toml", "ini", "conf": return .text
         default: return .other
         }
     }
@@ -114,7 +116,7 @@ struct QuickLookView: View {
 
     private var size: String {
         let bytes = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
-        return ByteCountFormatter().string(fromByteCount: Int64(bytes))
+        return FileStore.sizeFormatter.string(fromByteCount: Int64(bytes))
     }
 }
 

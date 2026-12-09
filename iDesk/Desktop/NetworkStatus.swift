@@ -32,6 +32,37 @@ final class NetworkStatus: ObservableObject {
         case .offline: return "wifi.slash"
         }
     }
+
+    var statusLabel: String {
+        switch kind {
+        case .wifi: return String(localized: "Wi-Fi: Connected")
+        case .cellular: return String(localized: "Cellular: Connected")
+        case .wired: return String(localized: "Ethernet: Connected")
+        case .other: return String(localized: "Network: Connected")
+        case .offline: return String(localized: "Network: Offline")
+        }
+    }
+}
+
+enum SystemStatus {
+    static var batteryStateLabel: String {
+        switch UIDevice.current.batteryState {
+        case .charging: return String(localized: "Charging")
+        case .full: return String(localized: "Charged")
+        case .unplugged: return String(localized: "On Battery")
+        default: return String(localized: "Power Source")
+        }
+    }
+
+    static var thermalStatus: (code: String, label: String) {
+        switch ProcessInfo.processInfo.thermalState {
+        case .nominal: return ("fine", String(localized: "Normal"))
+        case .fair: return ("low", String(localized: "Warm"))
+        case .serious: return ("critical", String(localized: "Hot"))
+        case .critical: return ("critical", String(localized: "Critical"))
+        @unknown default: return ("fine", String(localized: "Normal"))
+        }
+    }
 }
 
 /// Memory used by iDesk, guest apps included (they all run in its process), and what iOS still allows before it

@@ -100,18 +100,38 @@ struct LockScreenView: View {
                 Color.black          // nothing of the desktop shows through the blur's edges
                 WallpaperView(index: model.wallpaper, image: model.customWallpaper, watermark: false)
                     .blur(radius: 40, opaque: true)
-                    .overlay(Color.black.opacity(0.35))
-                VStack(spacing: 10) {
-                    Image(systemName: "lock.fill").font(.system(size: 34))
-                    Text(ctx.date.formatted(date: .omitted, time: .shortened))
-                        .font(.system(size: 110, weight: .semibold, design: .rounded).monospacedDigit())
-                    Text(ctx.date.formatted(.dateTime.weekday(.wide).day().month(.wide)))
-                        .font(.system(size: 24, weight: .medium)).foregroundStyle(.white.opacity(0.75))
-                    Text(verbatim: Device.words(String(localized: "Unlock on the iPhone with \(LockSettings.biometryName)")))
-                        .font(.system(size: 18, weight: .medium))
-                        .padding(.horizontal, 20).padding(.vertical, 10)
-                        .background(.ultraThinMaterial, in: Capsule())
-                        .padding(.top, 30)
+                    .overlay(Color.black.opacity(0.32))
+                VStack(spacing: 0) {
+                    VStack(spacing: 4) {
+                        Text(ctx.date.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+                            .font(.system(size: 24, weight: .semibold))
+                            .foregroundStyle(.white.opacity(0.85))
+                        Text(ctx.date.formatted(date: .omitted, time: .shortened))
+                            .font(.system(size: 96, weight: .bold, design: .rounded).monospacedDigit())
+                            .shadow(color: .black.opacity(0.28), radius: 12, y: 4)
+                    }
+                    .padding(.top, max(56, size.height * 0.11))
+                    Spacer()
+                    VStack(spacing: 10) {
+                        Image(systemName: "person.crop.circle.fill")
+                            .font(.system(size: 52))
+                            .foregroundStyle(.white.opacity(0.92))
+                            .shadow(color: .black.opacity(0.35), radius: 8, y: 3)
+                        Text(verbatim: "iDesk")
+                            .font(.system(size: 16, weight: .semibold))
+                        Text(verbatim: Device.words(String(localized: "Unlock on the iPhone with \(LockSettings.biometryName)")))
+                            .font(.system(size: 14, weight: .medium))
+                            .padding(.horizontal, 18).padding(.vertical, 8)
+                            .background {
+                                ZStack {
+                                    Capsule().fill(.regularMaterial)
+                                    Capsule().fill(Color(red: 0.10, green: 0.10, blue: 0.13).opacity(0.38))
+                                }
+                            }
+                            .overlay(Capsule().stroke(Color.white.opacity(0.18), lineWidth: 0.75))
+                            .padding(.top, 4)
+                    }
+                    .padding(.bottom, max(44, size.height * 0.08))
                 }
                 .foregroundStyle(.white)
             }

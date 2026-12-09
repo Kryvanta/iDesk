@@ -32,7 +32,7 @@ enum WidgetKind: String, CaseIterable, Codable {
     static let width: CGFloat = 236
     var height: CGFloat {
         switch self {
-        case .clock: return 86
+        case .clock: return 108
         case .calendar: return 212
         case .weather: return 112
         case .events: return 156
@@ -201,7 +201,8 @@ final class WidgetStore: NSObject, ObservableObject, CLLocationManagerDelegate {
             case .notDetermined:
                 store.requestFullAccessToEvents { [weak self] _, _ in DispatchQueue.main.async { self?.loadCalendar() } }
             case .fullAccess:
-                let now = Date(), end = Calendar.current.date(byAdding: .day, value: 7, to: now)!
+                let now = Date()
+                let end = Calendar.current.date(byAdding: .day, value: 7, to: now) ?? now.addingTimeInterval(7 * 86400)
                 let found = store.events(matching: store.predicateForEvents(withStart: now, end: end, calendars: nil))
                     .sorted { $0.startDate < $1.startDate }.prefix(4)
                 events = found.map { Event(title: $0.title ?? "", start: $0.startDate, allDay: $0.isAllDay, color: $0.calendar.cgColor) }
@@ -277,20 +278,20 @@ final class WidgetStore: NSObject, ObservableObject, CLLocationManagerDelegate {
 // MARK: - Layout and input
 
 extension DesktopModel {
-    /// Where a widget is: where it was dragged, else in a column at the top right.
+    /// Where a widget is: where it was dragged, else in a column at the top left (desktop icons fill from the right).
     func widgetRect(_ k: WidgetKind) -> CGRect {
         let store = WidgetStore.shared
         let size = CGSize(width: WidgetKind.width, height: k.height)
         if let p = store.positions[k] {
-            let x = min(max(0, p.x), screenSize.width - size.width), y = min(max(0, p.y), desktopArea.maxY - size.height)
+            let x = min(max(0, p.x), screenSize.width - size.width), y = min(max(desktopArea.minY, p.y), desktopArea.maxY - size.height)
             return CGRect(origin: CGPoint(x: x, y: y), size: size)
         }
-        var y: CGFloat = 24
+        var y = Layout.menuBar + 16
         for other in store.enabled where store.positions[other] == nil {
             if other == k { break }
             y += other.height + 12
         }
-        return CGRect(x: screenSize.width - size.width - 24, y: y, width: size.width, height: size.height)
+        return CGRect(x: 24, y: y, width: size.width, height: size.height)
     }
 
     /// The shown widget under the pointer (widgets lie on the desktop, under the windows).
@@ -344,7 +345,7 @@ extension DesktopModel {
 struct DesktopWidgetsView: View {
     @ObservedObject var model: DesktopModel
     @ObservedObject var store = WidgetStore.shared
-    @ObservedObject var cursor: CursorModel
+    let cursor: CursorModel
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -353,7 +354,16 @@ struct DesktopWidgetsView: View {
                 content(k)
                     .padding(14)
                     .frame(width: r.width, height: r.height, alignment: .topLeading)
-                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .background {
+                        ZStack {
+                            RoundedRectangle(cornerRadius: 22, style: .continuous).fill(.regularMaterial)
+                            RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Color(red: 0.10, green: 0.10, blue: 0.13).opacity(0.28))
+                        }
+                    }
+                    .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        .stroke(LinearGradient(colors: [Color.white.opacity(0.24), Color.white.opacity(0.08)],
+                                               startPoint: .top, endPoint: .bottom), lineWidth: 0.75))
+                    .shadow(color: .black.opacity(0.32), radius: 14, y: 6)
                     .offset(x: r.minX, y: r.minY)
             }
         }
@@ -397,40 +407,65 @@ struct DesktopWidgetsView: View {
     }
 
     private func clock(_ date: Date) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(date.formatted(date: .omitted, time: .shortened))
-                .font(.system(size: 40, weight: .semibold, design: .rounded).monospacedDigit())
-            Text(date.formatted(.dateTime.weekday(.wide).day().month(.wide)))
-                .font(.system(size: 13, weight: .medium)).foregroundStyle(.white.opacity(0.75))
+        let cal = Calendar.current
+        let comp = cal.dateComponents([.hour, .minute, .second], from: date)
+        let sec = Double(comp.second ?? 0)
+        let min = Double(comp.minute ?? 0) + sec / 60
+        let hr = Double((comp.hour ?? 0) % 12) + min / 60
+        let orange = Color(red: 1.0, green: 0.62, blue: 0.04)
+        return HStack(spacing: 14) {
+            ZStack {
+                Circle()
+                    .fill(Color.black.opacity(0.35))
+                    .overlay(Circle().stroke(Color.white.opacity(0.18), lineWidth: 0.5))
+                ForEach(0..<12, id: \.self) { i in
+                    Rectangle()
+                        .fill(Color.white.opacity(i % 3 == 0 ? 0.75 : 0.36))
+                        .frame(width: i % 3 == 0 ? 1.5 : 1, height: i % 3 == 0 ? 5.5 : 3.5)
+                        .offset(y: -27)
+                        .rotationEffect(.degrees(Double(i) * 30))
+                }
+                // Hour hand
+                Capsule()
+                    .fill(.white)
+                    .frame(width: 2.6, height: 18)
+                    .offset(y: -8)
+                    .rotationEffect(.degrees(hr * 30))
+                // Minute hand
+                Capsule()
+                    .fill(.white)
+                    .frame(width: 2.0, height: 25)
+                    .offset(y: -11.5)
+                    .rotationEffect(.degrees(min * 6))
+                // Second hand
+                Rectangle()
+                    .fill(orange)
+                    .frame(width: 1.1, height: 29)
+                    .offset(y: -10.5)
+                    .rotationEffect(.degrees(sec * 6))
+                Circle().fill(orange).frame(width: 4.5, height: 4.5)
+                Circle().fill(.black).frame(width: 1.8, height: 1.8)
+            }
+            .frame(width: 68, height: 68)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(date.formatted(date: .omitted, time: .shortened))
+                    .font(.system(size: 26, weight: .bold, design: .rounded).monospacedDigit())
+                    .lineLimit(1)
+                Text(date.formatted(.dateTime.weekday(.wide)))
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.82))
+                Text(date.formatted(.dateTime.day().month(.abbreviated)))
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.55))
+            }
+            Spacer(minLength: 0)
         }
+        .frame(maxHeight: .infinity)
     }
 
     private func month(_ date: Date) -> some View {
-        let cal = Calendar.current
-        let month = cal.dateInterval(of: .month, for: date)!
-        let days = cal.range(of: .day, in: .month, for: date)!.count
-        let lead = (cal.component(.weekday, from: month.start) - cal.firstWeekday + 7) % 7
-        let today = cal.component(.day, from: date)
-        let symbols = (0..<7).map { cal.veryShortStandaloneWeekdaySymbols[($0 + cal.firstWeekday - 1) % 7] }
-        let cells: [Int?] = Array(repeating: nil, count: lead) + (1...days).map { $0 }
-        return VStack(alignment: .leading, spacing: 6) {
-            Text(date.formatted(.dateTime.month(.wide).year())).font(.system(size: 14, weight: .semibold))
-            LazyVGrid(columns: Array(repeating: GridItem(.fixed(26), spacing: 3), count: 7), spacing: 3) {
-                ForEach(symbols.indices, id: \.self) { i in
-                    Text(symbols[i]).font(.system(size: 10, weight: .semibold)).foregroundStyle(.white.opacity(0.55))
-                }
-                ForEach(cells.indices, id: \.self) { i in
-                    if let d = cells[i] {
-                        Text(verbatim: "\(d)")
-                            .font(.system(size: 11, weight: d == today ? .bold : .regular).monospacedDigit())
-                            .frame(width: 24, height: 21)
-                            .background(Circle().fill(d == today ? Color.accentColor : .clear))
-                    } else {
-                        Color.clear.frame(width: 24, height: 21)
-                    }
-                }
-            }
-        }
+        MonthCalendarGrid(date: date, cellWidth: 26, gridSpacing: 3, daySize: 22, dayHeight: 21, titleSize: 11.5)
     }
 
     private var weather: some View {
@@ -496,10 +531,20 @@ struct DesktopWidgetsView: View {
                     .foregroundStyle(store.phase == .focus ? Color.orange : Color.green)
             }
             Spacer(minLength: 0)
-            HStack(spacing: 8) {
-                button(store.isRunning ? "Pause" : "Start", 0, primary: true)
-                button("Reset", 1, primary: false)
-            }
+            PomodoroControlsView(model: model, cursor: cursor, isRunning: store.isRunning)
+        }
+    }
+}
+
+private struct PomodoroControlsView: View {
+    let model: DesktopModel
+    @ObservedObject var cursor: CursorModel
+    let isRunning: Bool
+
+    var body: some View {
+        HStack(spacing: 8) {
+            button(isRunning ? "Pause" : "Start", 0, primary: true)
+            button("Reset", 1, primary: false)
         }
     }
 
@@ -509,5 +554,54 @@ struct DesktopWidgetsView: View {
             .frame(width: 68, height: 28)
             .background(RoundedRectangle(cornerRadius: 8).fill(primary ? Color.accentColor.opacity(hovered ? 1 : 0.8)
                                                                        : Color.white.opacity(hovered ? 0.22 : 0.12)))
+    }
+}
+
+struct MonthCalendarGrid: View {
+    let date: Date
+    var cellWidth: CGFloat? = nil
+    var gridSpacing: CGFloat = 3
+    var daySize: CGFloat = 20
+    var dayHeight: CGFloat = 20
+    var titleSize: CGFloat = 11
+
+    var body: some View {
+        let cal = Calendar.current
+        let monthStart = cal.date(from: cal.dateComponents([.year, .month], from: date)) ?? date
+        let days = cal.range(of: .day, in: .month, for: date)?.count ?? 30
+        let lead = (cal.component(.weekday, from: monthStart) - cal.firstWeekday + 7) % 7
+        let today = cal.component(.day, from: date)
+        let baseSymbols = cal.veryShortStandaloneWeekdaySymbols
+        let startIdx = max(0, min(max(0, baseSymbols.count - 1), cal.firstWeekday - 1))
+        let symbols = baseSymbols.isEmpty ? [] : Array(baseSymbols[startIdx...]) + Array(baseSymbols[..<startIdx])
+        let cells: [Int?] = Array(repeating: nil, count: lead) + (1...days).map { Optional($0) }
+        let calendarRed = Color(red: 1.0, green: 0.27, blue: 0.23)
+        let cols = Array(repeating: cellWidth.map { GridItem(.fixed($0), spacing: gridSpacing) } ?? GridItem(.flexible(), spacing: 0), count: 7)
+
+        VStack(alignment: .leading, spacing: 6) {
+            Text(verbatim: date.formatted(.dateTime.month(.wide).year()).uppercased())
+                .font(.system(size: titleSize, weight: .bold))
+                .tracking(cellWidth != nil ? 0.5 : 0)
+                .foregroundStyle(calendarRed)
+            LazyVGrid(columns: cols, spacing: cellWidth != nil ? gridSpacing : 4) {
+                ForEach(symbols.indices, id: \.self) { i in
+                    Text(symbols[i])
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.5))
+                }
+                ForEach(cells.indices, id: \.self) { i in
+                    if let d = cells[i] {
+                        let isToday = d == today
+                        Text(verbatim: "\(d)")
+                            .font(.system(size: cellWidth != nil ? 11 : 11.5, weight: isToday ? .bold : .medium).monospacedDigit())
+                            .foregroundStyle(isToday ? .white : .white.opacity(0.92))
+                            .frame(width: daySize, height: dayHeight)
+                            .background(Circle().fill(isToday ? calendarRed : .clear))
+                    } else {
+                        Color.clear.frame(width: daySize, height: dayHeight)
+                    }
+                }
+            }
+        }
     }
 }

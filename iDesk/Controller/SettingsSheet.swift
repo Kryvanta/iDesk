@@ -48,7 +48,9 @@ struct SettingsSheet: View {
     @AppStorage(InputSettings.alwaysShowMouseModeKey) private var alwaysShowMouseMode = false
     @AppStorage(InputSettings.autoKeyboardKey) private var autoKeyboard = true
     @State private var displayMode = ExternalDisplay.resolution.map { ExternalDisplay.name(of: $0) } ?? "auto"
+    @State private var refreshRate = ExternalDisplay.preferredRefreshRate
     @State private var fitsOverscan = ExternalDisplay.fitsOverscan
+    @State private var uiScale = ExternalDisplay.uiScale
     @State private var ownProcess = DesktopModel.appsInOwnProcess
 
     /// What the connected display offers, plus the usual TV/monitor modes for choosing ahead of time.
@@ -94,6 +96,17 @@ struct SettingsSheet: View {
                     } label: {
                         Label("Display resolution", systemImage: "rectangle.expand.vertical")
                     }
+                    Picker(selection: $refreshRate) {
+                        Text("Automatic").tag(0)
+                        ForEach(ExternalDisplay.refreshRates, id: \.self) { Text(verbatim: "\($0) Hz").tag($0) }
+                    } label: {
+                        Label("Refresh rate", systemImage: "gauge.with.dots.needle.67percent")
+                    }
+                    Picker(selection: $uiScale) {
+                        ForEach(ExternalDisplay.scales, id: \.self) { Text(verbatim: "\(Int(($0 * 100).rounded())) %").tag($0) }
+                    } label: {
+                        Label("Scaling", systemImage: "plus.magnifyingglass")
+                    }
                     Toggle(isOn: $fitsOverscan) {
                         Label("Fit a TV's visible area (overscan)", systemImage: "tv")
                     }
@@ -106,7 +119,9 @@ struct SettingsSheet: View {
                     guard tag != "auto" else { ExternalDisplay.resolution = nil; return }
                     if let size = ExternalDisplay.parseResolution(tag) { ExternalDisplay.resolution = size }
                 }
+                .onChange(of: refreshRate) { _, v in ExternalDisplay.preferredRefreshRate = v }
                 .onChange(of: fitsOverscan) { _, v in ExternalDisplay.fitsOverscan = v }
+                .onChange(of: uiScale) { _, v in ExternalDisplay.uiScale = v }
 
                 Section {
                     Toggle(isOn: $autoKeyboard) {

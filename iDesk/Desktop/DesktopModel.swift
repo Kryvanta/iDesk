@@ -9,54 +9,80 @@ import Photos
 
 enum Layout {
     static let titleBar: CGFloat = 34
-    static let addressBar: CGFloat = 38            // web windows: back, forward, reload, address field
-    static let bookmarksBar: CGFloat = 30          // under it, when there are bookmarks (Browsing.showsBookmarksBar)
-    static let taskbar: CGFloat = 56
+    static let safariBar: CGFloat = 44             // unified Safari toolbar: traffic lights, nav, centered pill, tools
+    static let safariTabBar: CGFloat = 28          // tab strip under Safari toolbar when multiple tabs are open
+    static let addressBar: CGFloat = 38            // fallback web toolbar height
+    static let bookmarksBar: CGFloat = 30          // under toolbar/tabs when bookmarks are shown
+    static let menuBar: CGFloat = 26               // top: system menu, app/file/edit/view/window menus, status items
+    static let taskbar: CGFloat = 76               // bottom strip the Dock floats in
     static let resizeGrip: CGFloat = 18       // corner grab
     static let edgeGrab: CGFloat = 6          // how far outside a window's edge it can still be grabbed to resize
     static let minWindowSize = CGSize(width: 360, height: 260)
 
     // Title bar buttons (close / minimize / maximize), relative to the window frame.
-    static func closeButton(in f: CGRect) -> CGRect { CGRect(x: f.minX + 12, y: f.minY + 9, width: 16, height: 16) }
-    static func minimizeButton(in f: CGRect) -> CGRect { CGRect(x: f.minX + 34, y: f.minY + 9, width: 16, height: 16) }
-    static func maximizeButton(in f: CGRect) -> CGRect { CGRect(x: f.minX + 56, y: f.minY + 9, width: 16, height: 16) }
-    static func titleButtons(in f: CGRect) -> CGRect { CGRect(x: f.minX + 8, y: f.minY + 5, width: 70, height: 24) }
+    static func closeButton(in f: CGRect, unified: Bool = false) -> CGRect {
+        CGRect(x: f.minX + (unified ? 14 : 10), y: f.minY + (unified ? 16 : 9), width: 16, height: 16)
+    }
+    static func minimizeButton(in f: CGRect, unified: Bool = false) -> CGRect {
+        CGRect(x: f.minX + (unified ? 34 : 30), y: f.minY + (unified ? 16 : 9), width: 16, height: 16)
+    }
+    static func maximizeButton(in f: CGRect, unified: Bool = false) -> CGRect {
+        CGRect(x: f.minX + (unified ? 54 : 50), y: f.minY + (unified ? 16 : 9), width: 16, height: 16)
+    }
+    static func titleButtons(in f: CGRect, unified: Bool = false) -> CGRect {
+        CGRect(x: f.minX + (unified ? 12 : 8), y: f.minY + (unified ? 12 : 5), width: 62, height: 24)
+    }
 
-    // Tabs of a web window, in its title bar after the three buttons, then a "+" for a new tab.
+    // Tabs of a web window, in its title bar (web apps) or dedicated strip below the unified Safari toolbar.
     static let tabsX: CGFloat = 84
-    static func tabRect(_ i: Int, count: Int, in f: CGRect) -> CGRect {
-        let avail = f.width - tabsX - 44
-        let w = max(44, min(200, avail / CGFloat(max(1, count))))
-        return CGRect(x: f.minX + tabsX + CGFloat(i) * w, y: f.minY + 4, width: w - 4, height: titleBar - 6)
+    static func safariTabRow(in f: CGRect) -> CGRect { CGRect(x: f.minX, y: f.minY + safariBar, width: f.width, height: safariTabBar) }
+    static func tabRect(_ i: Int, count: Int, in f: CGRect, belowSafariBar: Bool = false) -> CGRect {
+        let startX = belowSafariBar ? CGFloat(8) : tabsX
+        let avail = max(44, f.width - startX - (belowSafariBar ? 38 : 44))
+        let w = belowSafariBar ? max(44, avail / CGFloat(max(1, count))) : max(44, min(200, avail / CGFloat(max(1, count))))
+        let y = belowSafariBar ? f.minY + safariBar + 2 : f.minY + 4
+        let h = belowSafariBar ? safariTabBar - 4 : titleBar - 6
+        return CGRect(x: f.minX + startX + CGFloat(i) * w, y: y, width: w - 4, height: h)
     }
-    static func tabCloseRect(_ i: Int, count: Int, in f: CGRect) -> CGRect {
-        let t = tabRect(i, count: count, in: f)
-        return CGRect(x: t.maxX - 22, y: t.midY - 8, width: 16, height: 16)
+    static func tabCloseRect(_ i: Int, count: Int, in f: CGRect, belowSafariBar: Bool = false) -> CGRect {
+        let t = tabRect(i, count: count, in: f, belowSafariBar: belowSafariBar)
+        return CGRect(x: belowSafariBar ? t.minX + 6 : t.maxX - 22, y: t.midY - 8, width: 16, height: 16)
     }
-    static func newTabRect(count: Int, in f: CGRect) -> CGRect {
-        let last = tabRect(count - 1, count: count, in: f)
-        return CGRect(x: min(last.maxX + 6, f.maxX - 32), y: f.minY + 5, width: 24, height: 24)
+    static func newTabRect(count: Int, in f: CGRect, belowSafariBar: Bool = false) -> CGRect {
+        let last = tabRect(count - 1, count: count, in: f, belowSafariBar: belowSafariBar)
+        let y = belowSafariBar ? f.minY + safariBar + 3 : f.minY + 5
+        let h: CGFloat = belowSafariBar ? 22 : 24
+        let x = belowSafariBar ? f.maxX - 30 : min(last.maxX + 6, f.maxX - 32)
+        return CGRect(x: x, y: y, width: 24, height: h)
     }
 
-    // Address bar of a web window, below the title bar.
-    static func addressRow(in f: CGRect) -> CGRect { CGRect(x: f.minX, y: f.minY + titleBar, width: f.width, height: addressBar) }
-    static func backButton(in f: CGRect) -> CGRect { CGRect(x: f.minX + 8, y: f.minY + titleBar + 5, width: 28, height: 28) }
-    static func forwardButton(in f: CGRect) -> CGRect { CGRect(x: f.minX + 40, y: f.minY + titleBar + 5, width: 28, height: 28) }
-    static func reloadButton(in f: CGRect) -> CGRect { CGRect(x: f.minX + 72, y: f.minY + titleBar + 5, width: 28, height: 28) }
+    // Unified macOS Safari toolbar (44pt): traffic lights | < > | [ centered pill + reload ] | star + ...
+    static func safariBarRow(in f: CGRect) -> CGRect { CGRect(x: f.minX, y: f.minY, width: f.width, height: safariBar) }
+    static func backButton(in f: CGRect) -> CGRect { CGRect(x: f.minX + 86, y: f.minY + 8, width: 28, height: 28) }
+    static func forwardButton(in f: CGRect) -> CGRect { CGRect(x: f.minX + 116, y: f.minY + 8, width: 28, height: 28) }
     static func addressField(in f: CGRect) -> CGRect {
-        CGRect(x: f.minX + 108, y: f.minY + titleBar + 5, width: max(0, f.width - 180), height: 28)
+        if f.width >= 540 {
+            let w = min(440, f.width - 310)
+            return CGRect(x: floor(f.midX - w / 2), y: f.minY + 8, width: w, height: 28)
+        }
+        return CGRect(x: f.minX + 150, y: f.minY + 8, width: max(80, f.width - 258), height: 28)
     }
-    static func bookmarkButton(in f: CGRect) -> CGRect { CGRect(x: f.maxX - 68, y: f.minY + titleBar + 5, width: 28, height: 28) }
+    static func reloadButton(in f: CGRect) -> CGRect {
+        let af = addressField(in: f)
+        return CGRect(x: af.maxX - 28, y: af.minY, width: 28, height: 28)
+    }
+    static func bookmarkButton(in f: CGRect) -> CGRect { CGRect(x: f.maxX - 100, y: f.minY + 8, width: 28, height: 28) }
+    static func safariNewTabButton(in f: CGRect) -> CGRect { CGRect(x: f.maxX - 68, y: f.minY + 8, width: 28, height: 28) }
     /// Browser menu (new tab, history, bookmarks bar, browser settings, etc.).
-    static func browserMenuButton(in f: CGRect) -> CGRect { CGRect(x: f.maxX - 36, y: f.minY + titleBar + 5, width: 28, height: 28) }
+    static func browserMenuButton(in f: CGRect) -> CGRect { CGRect(x: f.maxX - 36, y: f.minY + 8, width: 28, height: 28) }
 
-    // Bookmarks bar, under the address bar: one button per bookmark while they fit, then >> for the others.
-    static func bookmarksRow(in f: CGRect) -> CGRect {
-        CGRect(x: f.minX, y: f.minY + titleBar + addressBar, width: f.width, height: bookmarksBar)
+    // Bookmarks bar, under the toolbar/tabs: one button per bookmark while they fit, then >> for the others.
+    static func bookmarksRow(in f: CGRect, topOffset: CGFloat) -> CGRect {
+        CGRect(x: f.minX, y: f.minY + topOffset, width: f.width, height: bookmarksBar)
     }
     static let bookmarkFont = UIFont.systemFont(ofSize: 12)
-    static func bookmarkItems(_ titles: [String], in f: CGRect) -> (items: [CGRect], more: CGRect?) {
-        let y = f.minY + titleBar + addressBar + 3, h = bookmarksBar - 6
+    static func bookmarkItems(_ titles: [String], in f: CGRect, topOffset: CGFloat) -> (items: [CGRect], more: CGRect?) {
+        let y = f.minY + topOffset + 3, h = bookmarksBar - 6
         var x = f.minX + 8, rects: [CGRect] = []
         let moreRect = CGRect(x: f.maxX - 34, y: y, width: 26, height: h)
         for (i, t) in titles.enumerated() {
@@ -70,28 +96,21 @@ enum Layout {
         return (rects, nil)
     }
 
-    // Taskbar layout: application and system controls share one bottom bar.
-    static let dockHeight = taskbar
-    static let dockPad: CGFloat = 10              // padding inside the pill
-    static let dockGap: CGFloat = 10              // between slots
-    static let dockIcon: CGFloat = 34             // slot width; shrinks to dockIconMin when crowded
-    static let dockIconMin: CGFloat = 26
-    static let dockDivider: CGFloat = 12          // the hairline between the buttons and the apps, with its room
+    // The Dock: a centered pill with the apps; status items live in the menu bar.
+    static let dockHeight: CGFloat = 62           // the pill
+    static let dockMargin: CGFloat = 6            // under the pill
+    static let dockPad: CGFloat = 8               // padding inside the pill
+    static let dockGap: CGFloat = 6               // between slots
+    static let dockIcon: CGFloat = 48             // slot width; shrinks to dockIconMin when crowded
+    static let dockIconMin: CGFloat = 30
+    static let dockDivider: CGFloat = 16          // the hairline before Recent apps and Trash, with its room
     static let workspaceCell: CGFloat = 20
-    static let buttonHeight: CGFloat = 40         // a dock slot's height
-    /// Full tray on a display, compact on the phone in portrait, so window icons still fit in
-    /// the dock (0.9.17 - a fixed 290 tray used to push every window button off the bar).
-    static func trayWidth(for screenWidth: CGFloat) -> CGFloat { screenWidth >= 700 ? 290 : 156 }
-    static let showDesktopWidth: CGFloat = 10
+    static let buttonHeight: CGFloat = 56         // a dock slot's height
 
-    // App menu (grid)
-    static let launcherColumns = 3
-    static let launcherTile = CGSize(width: 104, height: 88)
-    static let launcherGap: CGFloat = 6
-    static let launcherPadding: CGFloat = 14
-    static let launcherHeader: CGFloat = 76        // title + search field
-    static let launcherSectionTitle: CGFloat = 24  // "Recent", "All apps"
-    static let launcherFooter: CGFloat = 40        // "No iOS apps yet": the way to add them
+    // Launchpad (full-screen macOS grid)
+    static let launcherMaxColumns = 7
+    static let launcherMaxRows = 5
+    static let launcherSearchHeight: CGFloat = 30
 
     // Desktop icons
     /// A desktop icon's cell, at the size chosen in Settings (small, medium, large).
@@ -100,7 +119,7 @@ enum Layout {
         return CGSize(width: (92 * s).rounded(), height: (92 * s).rounded())
     }
     static let iconGap: CGFloat = 6
-    static let iconOrigin = CGPoint(x: 16, y: 16)
+    static let iconOrigin = CGPoint(x: 16, y: menuBar + 10)   // x counts from the right edge
 
     // Recent apps
     static let recentsTile = CGSize(width: 300, height: 230)
@@ -108,10 +127,10 @@ enum Layout {
     static let recentsTitle: CGFloat = 34          // icon + name above the thumbnail
 
     // Context menu
-    static let menuWidth: CGFloat = 250
-    static let menuItemHeight: CGFloat = 32
+    static let menuWidth: CGFloat = 244
+    static let menuItemHeight: CGFloat = 26
     static let menuSeparatorHeight: CGFloat = 9
-    static let menuPadding: CGFloat = 6
+    static let menuPadding: CGFloat = 5
 }
 
 struct Shortcut {
@@ -149,20 +168,23 @@ struct ResizeEdges: OptionSet {
 struct MenuItem {
     let title: String
     let symbol: String?
+    let shortcut: String?
     let enabled: Bool
     let action: (() -> Void)?
 
     /// A title that is not translated (a page's name).
-    init(verbatim title: String, _ symbol: String?, action: (() -> Void)?) {
+    init(verbatim title: String, _ symbol: String?, shortcut: String? = nil, enabled: Bool = true, action: (() -> Void)?) {
         self.title = title
         self.symbol = symbol
-        self.enabled = true
+        self.shortcut = shortcut
+        self.enabled = enabled
         self.action = action
     }
 
-    init(_ title: String.LocalizationValue, _ symbol: String?, enabled: Bool = true, action: (() -> Void)?) {
+    init(_ title: String.LocalizationValue, _ symbol: String?, shortcut: String? = nil, enabled: Bool = true, action: (() -> Void)?) {
         self.title = String(localized: title)
         self.symbol = symbol
+        self.shortcut = shortcut
         self.enabled = enabled
         self.action = action
     }
@@ -256,13 +278,18 @@ final class DesktopModel: ObservableObject {
     static let shared = DesktopModel()
 
     static let shortcuts: [Shortcut] = [
-        Shortcut(name: String(localized: "Browser"), symbol: "globe", url: "https://www.google.com", hue: 0.60),
+        Shortcut(name: String(localized: "Browser"), symbol: "globe", url: "https://www.google.com", hue: 0.58),
         Shortcut(name: String(localized: "Files"), symbol: "folder.fill", url: DesktopPage.files.url.absoluteString, hue: 0.57),
-        Shortcut(name: String(localized: "Settings"), symbol: "gearshape.fill", url: DesktopPage.settings.url.absoluteString, hue: 0.0),
-        Shortcut(name: String(localized: "Calendar"), symbol: "calendar", url: DesktopPage.calendar.url.absoluteString, hue: 0.05),
-        Shortcut(name: String(localized: "SFTP"), symbol: "externaldrive.connected.to.line.below", url: DesktopPage.sftp.url.absoluteString, hue: 0.52),
-        Shortcut(name: String(localized: "Terminal"), symbol: "apple.terminal.fill", url: terminalURL, hue: 0.35),
-        Shortcut(name: String(localized: "Trash"), symbol: "trash.fill", url: trashURL, hue: 0.0),
+        Shortcut(name: String(localized: "Notes"), symbol: "note.text", url: DesktopPage.notes.url.absoluteString, hue: 0.13),
+        Shortcut(name: String(localized: "Calculator"), symbol: "plus.forwardslash.minus", url: DesktopPage.calculator.url.absoluteString, hue: 0.08),
+        Shortcut(name: String(localized: "Photos"), symbol: "photo.on.rectangle.angled", url: DesktopPage.photos.url.absoluteString, hue: 0.54),
+        Shortcut(name: String(localized: "Media Player"), symbol: "play.rectangle.fill", url: DesktopPage.media.url.absoluteString, hue: 0.78),
+        Shortcut(name: String(localized: "Activity Monitor"), symbol: "waveform.path.ecg", url: DesktopPage.monitor.url.absoluteString, hue: 0.36),
+        Shortcut(name: String(localized: "Apps"), symbol: "shippingbox.fill", url: DesktopPage.apps.url.absoluteString, hue: 0.59),
+        Shortcut(name: String(localized: "Settings"), symbol: "gearshape.fill", url: DesktopPage.settings.url.absoluteString, hue: 0.62),
+        Shortcut(name: String(localized: "Calendar"), symbol: "calendar", url: DesktopPage.calendar.url.absoluteString, hue: 0.02),
+        Shortcut(name: String(localized: "SFTP"), symbol: "externaldrive.connected.to.line.below", url: DesktopPage.sftp.url.absoluteString, hue: 0.63),
+        Shortcut(name: String(localized: "Terminal"), symbol: "apple.terminal.fill", url: terminalURL, hue: 0.58),
     ]
     /// The Trash's desktop icon opens Files at the Trash (FilesExtras.swift).
     static let trashURL = "idesk-trash:"
@@ -295,18 +322,29 @@ final class DesktopModel: ObservableObject {
         }
     }
     @Published var isExternalConnected = false
-    @Published var launcherScroll: CGFloat = 0
+    @Published var launcherPage = 0
     @Published var showLauncher = false {
         didSet {
-            if !showLauncher { launcherQuery = ""; launcherScroll = 0 }
+            if !showLauncher { launcherQuery = ""; launcherPage = 0 }
             if showLauncher != oldValue { Self.typingTargetChanged() }
         }
     }
-    /// Typed while the app menu is open: filters the apps.
-    @Published var launcherQuery = ""
+    /// Typed while Launchpad is open: filters the apps.
+    @Published var launcherQuery = "" {
+        didSet {
+            if launcherQuery != oldValue { launcherPage = 0 }
+        }
+    }
+    static let defaultPinnedKeys: [String] = [
+        DesktopPage.files.url.absoluteString,
+        "https://www.google.com",
+        DesktopPage.calendar.url.absoluteString,
+        terminalURL,
+        DesktopPage.settings.url.absoluteString,
+    ]
     /// Apps pinned to the taskbar (keys: app bundle id or web address), in order.
     @Published private(set) var pinnedKeys: [String] = UserDefaults.standard.stringArray(forKey: Keys.pinned)
-        ?? ["https://www.google.com"] {
+        ?? DesktopModel.defaultPinnedKeys {
         didSet { UserDefaults.standard.set(pinnedKeys, forKey: Keys.pinned) }
     }
     /// The Alt+Tab switcher while it is shown: windows from most to least recent, and the one selected.
@@ -317,7 +355,8 @@ final class DesktopModel: ObservableObject {
     @Published private(set) var thumbnails: [UUID: UIImage] = [:]
     /// Asks the iPhone screen to show one of its sheets (from the desktop's right-click menu).
     @Published var phoneSheet: PhoneSheet?
-    @Published var contextMenu: ContextMenu?
+    @Published var contextMenu: ContextMenu? { didSet { if contextMenu == nil { activeMenuBarItem = nil } } }
+    @Published var activeMenuBarItem: MenuBarItem?
     @Published var snapPreview: CGRect?
     /// Spotlight (Spotlight.swift): open, what is typed, the result selected, and the files it searches.
     @Published var showSpotlight = false {
@@ -428,9 +467,32 @@ final class DesktopModel: ObservableObject {
     /// A picture of the window under the pointer on the taskbar.
     @Published private(set) var taskPreview: TaskPreview?
     private var taskPreviewWork: DispatchWorkItem?
-    /// Quick panel (click the clock): quick toggles, brightness, notifications.
+    /// Quick panel (Control Center): quick toggles, brightness, sound, media.
     @Published var showQuickPanel = false {
-        didSet { if showQuickPanel { showLauncher = false; contextMenu = nil; banner = nil } }
+        didSet {
+            if showQuickPanel {
+                showLauncher = false; contextMenu = nil; banner = nil
+                showNotificationCenter = false; showAbout = false
+            }
+        }
+    }
+    /// Notification Center and mini calendar (click the menu bar date and time).
+    @Published var showNotificationCenter = false {
+        didSet {
+            if showNotificationCenter {
+                showLauncher = false; contextMenu = nil; banner = nil
+                showQuickPanel = false; showAbout = false
+            }
+        }
+    }
+    /// About This iDesk modal window.
+    @Published var showAbout = false {
+        didSet {
+            if showAbout {
+                showLauncher = false; contextMenu = nil; banner = nil
+                showQuickPanel = false; showNotificationCenter = false
+            }
+        }
     }
     @Published private(set) var notifications: [DeskNotification] = []
     /// The newest notification, shown for a few seconds at the top right.
@@ -536,6 +598,7 @@ final class DesktopModel: ObservableObject {
         static let hotCorners = "iDesk.hotCorners"
         static let workspaceWallpapers = "iDesk.workspaceWallpapers"
         static let presets = "iDesk.workspacePresets.v1"
+        static let macDockMigrated = "iDesk.macDockMigrated"
     }
 
     private enum Drag {
@@ -549,6 +612,7 @@ final class DesktopModel: ObservableObject {
         case filePending(from: CGPoint)      // pressed in Files: waiting for the page to say which file is there
         case sticky(UUID, offset: CGPoint)   // moving a sticky note by its top strip
         case widget(WidgetKind, offset: CGPoint)   // moving a desktop widget
+        case quickSlider(Bool)   // dragging a Control Center slider (true = brightness, false = sound)
     }
     enum Snap {
         case left, right, maximize, topLeft, topRight, bottomLeft, bottomRight
@@ -562,7 +626,10 @@ final class DesktopModel: ObservableObject {
         let image: UIImage?
         let anchor: CGRect
     }
-    enum NavButton: CaseIterable { case search, recents, home, back, keyboard }
+    enum NavButton: CaseIterable { case search, recents, keyboard }
+    enum MenuBarItem: Equatable, CaseIterable {
+        case system, app, file, edit, view, history, bookmarks, go, window, help, wifi, battery
+    }
 
     struct Switcher {
         var ids: [UUID]
@@ -583,11 +650,26 @@ final class DesktopModel: ObservableObject {
     }
 
     /// One tappable slot in the dock: a system button, a workspace cell, or an app/window icon (0.9.18).
-    struct DockSlot {
-        enum Kind: Equatable { case launcher, search, recents, home, back, keyboard, workspace(Int) }
+    struct DockSlot: Identifiable {
+        enum Kind: Equatable { case launcher, recents, trash, workspace(Int) }
         let kind: Kind?
         let entry: TaskEntry?
         let rect: CGRect
+
+        var id: String {
+            switch kind {
+            case .launcher: return "sys:launcher"
+            case .recents: return "sys:recents"
+            case .trash: return "sys:trash"
+            case let .workspace(n): return "sys:ws:\(n)"
+            case nil:
+                switch entry {
+                case let .pinned(s, _): return "pin:\(s.name)|\(s.app?.bundleURL.path ?? s.file ?? s.url)"
+                case let .window(w): return "win:\(w.id.uuidString)"
+                case nil: return "empty"
+                }
+            }
+        }
     }
 
     private var drag: Drag = .none
@@ -667,6 +749,12 @@ final class DesktopModel: ObservableObject {
             notice = problemApp.map { String(localized: "iDesk closed unexpectedly last time, while \($0) was open.") }
                 ?? String(localized: "iDesk closed unexpectedly last time.")
         }
+        if !UserDefaults.standard.bool(forKey: Keys.macDockMigrated) {
+            UserDefaults.standard.set(true, forKey: Keys.macDockMigrated)
+            if pinnedKeys == ["https://www.google.com"] {
+                pinnedKeys = Self.defaultPinnedKeys
+            }
+        }
     }
 
     /// Everything that can be opened from the desktop / app menu: web shortcuts + installed apps.
@@ -714,6 +802,9 @@ final class DesktopModel: ObservableObject {
             if let w = windows.last(where: { $0.systemPage == .files }) { w.showFolder(path) }
             return
         }
+        if PDFReader.canShow(url) { openWindow(PDFReader.url(for: path)); return }
+        if MediaPlayerApp.canPlay(url) { MediaPlayerApp.play(path: path); return }
+        if PhotosApp.canShow(url) { PhotosApp.show(path: path); return }
         if EpubReader.isBook(url) { openWindow(EpubReader.url(for: path)); return }
         if OfficeViewer.canShow(url) { openWindow(OfficeViewer.url(for: path)); return }
         if TextEditor.canEdit(url) { openWindow(TextEditor.url(for: path)); return }
@@ -756,7 +847,10 @@ final class DesktopModel: ObservableObject {
     @Published private(set) var iconDrag: Shortcut?
     @Published private(set) var iconDropSlot: Int?
 
-    /// What is on the desktop: the app menu's items minus the apps taken off it, plus the files put on it.
+    private static let builtInShortcutURLs: Set<String> = Set(shortcuts.map(\.url))
+
+    /// What is on the desktop: user desktop links, web apps, non-hidden iOS apps, and desktop files.
+    /// Built-in iDesk apps live in the Dock and Launchpad, keeping the desktop clean like macOS.
     var desktopItems: [Shortcut] {
         let hidden = Set(desktopHiddenApps)
         let files = desktopFiles.compactMap { name -> Shortcut? in
@@ -764,7 +858,10 @@ final class DesktopModel: ObservableObject {
             let symbol = FileStore.isFolder(url) ? "folder.fill" : FileStore.iconSymbol(for: url.pathExtension)
             return Shortcut(name: url.lastPathComponent, symbol: symbol, url: url.absoluteString, hue: 0.6, file: name)
         }
-        return items.filter { $0.app.map { !hidden.contains($0.id) } ?? true } + files
+        return items.filter { item in
+            if let app = item.app { return !hidden.contains(app.id) }
+            return !Self.builtInShortcutURLs.contains(item.url)
+        } + files
     }
 
     /// Each desktop icon with its cell.
@@ -797,11 +894,11 @@ final class DesktopModel: ObservableObject {
         max(1, Int((screenSize.width - Layout.iconOrigin.x) / (Layout.iconCell.width + Layout.iconGap)))
     }
 
-    /// The desktop cell under a point, if the point is on the desktop itself (not over a window or the taskbar).
+    /// The desktop cell under a point, if the point is on the desktop itself (not over a window, menu bar, or Dock).
     private func dropSlot(at p: CGPoint) -> Int? {
-        guard p.y < taskbarHitTop, topWindow(at: p) == nil else { return nil }
+        guard p.y >= menuBarHitBottom, p.y < taskbarHitTop, topWindow(at: p) == nil else { return nil }
         let c = Layout.iconCell, g = Layout.iconGap, o = Layout.iconOrigin
-        let col = Int(floor((p.x - o.x + g / 2) / (c.width + g))), row = Int(floor((p.y - o.y + g / 2) / (c.height + g)))
+        let col = Int(floor((screenSize.width - o.x - p.x + g / 2) / (c.width + g))), row = Int(floor((p.y - o.y + g / 2) / (c.height + g)))
         guard col >= 0, row >= 0, col < iconColumns, row < iconsPerColumn else { return nil }
         return col * 1000 + row
     }
@@ -852,8 +949,9 @@ final class DesktopModel: ObservableObject {
     private var quickLookWindow: UUID?
 
     var quickLookRect: CGRect {
-        let w = min(1100, screenSize.width * 0.72), h = min(820, taskbarTop * 0.84)
-        return CGRect(x: (screenSize.width - w) / 2, y: (taskbarTop - h) / 2, width: w, height: h).integral
+        let area = desktopArea
+        let w = min(1100, screenSize.width * 0.72), h = min(820, area.height * 0.84)
+        return CGRect(x: (screenSize.width - w) / 2, y: area.minY + (area.height - h) / 2, width: w, height: h).integral
     }
 
     /// Space in Files: previews the selected file (a folder opens); Space again closes it.
@@ -900,12 +998,46 @@ final class DesktopModel: ObservableObject {
         if let i = pinnedKeys.firstIndex(of: key) { pinnedKeys.remove(at: i) } else { pinnedKeys.append(key) }
     }
 
-    /// Pinned apps first (an open app shows its window there, as in a dock), then the other windows.
+    /// Matches a pinned Dock shortcut to an open window so pinned apps never duplicate as extra slots.
+    private func matchingWindow(for item: Shortcut) -> DeskWindow? {
+        let candidates: [DeskWindow]
+        if let app = item.app {
+            candidates = windows.filter { $0.guestApp == app }
+        } else if item.url == Self.terminalURL {
+            candidates = windows.filter { $0.terminal != nil }
+        } else if item.url == "https://www.google.com" {
+            candidates = windows.filter { $0.isBrowser && !$0.isWebApp }
+        } else if let page = DesktopPage(URL(string: item.url)) {
+            candidates = windows.filter { $0.systemPage == page }
+        } else if item.webApp {
+            candidates = windows.filter { $0.isWebApp && $0.initialURL.absoluteString == item.url }
+        } else {
+            return nil
+        }
+        if let focusedWin = candidates.first(where: { $0.id == focusedID }) { return focusedWin }
+        return candidates.last
+    }
+
+    /// Pinned apps first (an open app attaches its active window to its pinned Dock slot), then any unpinned windows.
     var taskEntries: [TaskEntry] {
         var shown = Set<UUID>()
         var entries: [TaskEntry] = pinnedItems.map { item in
-            let w = item.app.flatMap { app in windows.first { $0.guestApp == app } }
-            if let w { shown.insert(w.id) }
+            let w = matchingWindow(for: item)
+            if let w {
+                shown.insert(w.id)
+                // Keep all windows of the same pinned built-in app merged into its Dock icon (Safari clicks toggle/focus active window).
+                if item.app == nil {
+                    for cw in windows {
+                        let sameBuiltIn: Bool
+                        if item.url == Self.terminalURL { sameBuiltIn = cw.terminal != nil }
+                        else if item.url == "https://www.google.com" { sameBuiltIn = cw.isBrowser && !cw.isWebApp }
+                        else if let page = DesktopPage(URL(string: item.url)) { sameBuiltIn = cw.systemPage == page }
+                        else if item.webApp { sameBuiltIn = cw.isWebApp && cw.initialURL.absoluteString == item.url }
+                        else { sameBuiltIn = false }
+                        if sameBuiltIn { shown.insert(cw.id) }
+                    }
+                }
+            }
             return .pinned(item, w)
         }
         entries += deskWindows.filter { !shown.contains($0.id) }.map { .window($0) }
@@ -920,38 +1052,73 @@ final class DesktopModel: ObservableObject {
         openWindow(q)
     }
 
-    /// The "Search the web" row shown in the app menu when no app matches.
-    /// The app menu ends with how to add iOS apps while there are none (and nothing is typed).
-    var launcherShowsAppsHint: Bool { apps.isEmpty && launcherQuery.isEmpty }
-
-    var launcherAppsHintRect: CGRect {
-        let r = launcherRect
-        return CGRect(x: r.minX + Layout.launcherPadding, y: r.maxY - Layout.launcherPadding - Layout.launcherFooter + 6,
-                      width: r.width - Layout.launcherPadding * 2, height: Layout.launcherFooter - 6)
+    var launcherSearchFieldRect: CGRect {
+        let w = min(264, max(180, screenSize.width - 80))
+        return CGRect(x: ((screenSize.width - w) / 2).rounded(), y: 34, width: w, height: Layout.launcherSearchHeight)
     }
 
     var launcherSearchRect: CGRect {
-        let r = launcherRect
-        return CGRect(x: r.minX + Layout.launcherPadding, y: r.minY + Layout.launcherPadding + Layout.launcherHeader + 22,
-                      width: r.width - Layout.launcherPadding * 2, height: 32)
+        let w = min(360, max(220, screenSize.width - 80))
+        return CGRect(x: ((screenSize.width - w) / 2).rounded(), y: launcherSearchFieldRect.maxY + 48, width: w, height: 38)
     }
 
-    /// The app menu: the recently opened row (when nothing is typed), then the apps, filtered by what was typed.
+    /// Full list of Launchpad items sorted alphabetically, filtered by typed query.
     var launcherItems: [Shortcut] {
+        let sorted = items.sorted {
+            $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending
+        }
         let q = launcherQuery.trimmingCharacters(in: .whitespaces)
-        guard !q.isEmpty else { return launcherRecents + items }
-        return items.filter { $0.name.localizedCaseInsensitiveContains(q) }
+        guard !q.isEmpty else { return sorted }
+        return sorted.filter { $0.name.localizedCaseInsensitiveContains(q) }
     }
 
-    /// Apps and pages opened last (one row of the app menu), most recent first.
+    /// Apps and pages opened last (used by Spotlight).
     @Published private(set) var recentKeys: [String] = UserDefaults.standard.stringArray(forKey: Keys.recentItems) ?? [] {
         didSet { UserDefaults.standard.set(recentKeys, forKey: Keys.recentItems) }
+    }
+
+    var launcherColumns: Int {
+        if screenSize.width >= 1050 { return Layout.launcherMaxColumns }
+        if screenSize.width >= 780 { return 6 }
+        return max(4, Int((screenSize.width - 64) / 128))
+    }
+
+    var launcherRows: Int {
+        screenSize.height >= 680 ? Layout.launcherMaxRows : 4
+    }
+
+    var launcherPerPage: Int { max(1, launcherColumns * launcherRows) }
+
+    var launcherPageCount: Int {
+        max(1, (launcherItems.count + launcherPerPage - 1) / launcherPerPage)
+    }
+
+    var launcherEffectivePage: Int {
+        min(max(0, launcherPage), launcherPageCount - 1)
+    }
+
+    var launcherPageItems: [Shortcut] {
+        let all = launcherItems
+        let per = launcherPerPage
+        let page = launcherEffectivePage
+        let start = page * per
+        guard start < all.count else { return [] }
+        return Array(all[start..<min(all.count, start + per)])
+    }
+
+    func launcherPageDotRect(_ page: Int) -> CGRect {
+        let count = launcherPageCount
+        let spacing: CGFloat = 18
+        let totalW = CGFloat(max(0, count - 1)) * spacing
+        let cx = screenSize.width / 2 - totalW / 2 + CGFloat(page) * spacing
+        let cy = taskbarTop - 26
+        return CGRect(x: cx - 9, y: cy - 9, width: 18, height: 18)
     }
 
     var launcherRecents: [Shortcut] {
         guard launcherQuery.trimmingCharacters(in: .whitespaces).isEmpty else { return [] }
         let all = items
-        return Array(recentKeys.compactMap { key in all.first { Self.key(of: $0) == key } }.prefix(Layout.launcherColumns))
+        return Array(recentKeys.compactMap { key in all.first { Self.key(of: $0) == key } }.prefix(launcherColumns))
     }
 
     private func noteRecent(_ item: Shortcut) {
@@ -994,9 +1161,10 @@ final class DesktopModel: ObservableObject {
 
     var focused: DeskWindow? { windows.first { $0.id == focusedID } }
     var taskbarTop: CGFloat { screenSize.height - Layout.taskbar }
-    /// Where windows go: above the taskbar, or the whole screen when the taskbar hides itself.
+    /// Where windows go: between the menu bar and the Dock, or down to the bottom when the Dock hides itself.
     var desktopArea: CGRect {
-        CGRect(x: 0, y: 0, width: screenSize.width, height: max(0, autoHideTaskbar ? screenSize.height : taskbarTop))
+        CGRect(x: 0, y: Layout.menuBar, width: screenSize.width,
+               height: max(0, (autoHideTaskbar ? screenSize.height : taskbarTop) - Layout.menuBar))
     }
     private var maximizedFrame: CGRect { desktopArea.insetBy(dx: 4, dy: 4) }
 
@@ -1104,7 +1272,7 @@ final class DesktopModel: ObservableObject {
         let step = windows.isEmpty ? 0 : CGFloat(windows.count % 8) * 24
         let origin = CGPoint(x: min(cx + step, max(0, area.width - size.width)),
                              y: min(cy + step, max(0, area.height - size.height)))
-        let w = DeskWindow(terminalSession: CGRect(origin: origin, size: size))
+        let w = DeskWindow(terminalSession: CGRect(origin: origin, size: size).offsetBy(dx: 0, dy: area.minY))
         add(w)
         focusedID = w.id
         scheduleSave()
@@ -1117,9 +1285,24 @@ final class DesktopModel: ObservableObject {
         // iDesk's own pages (Files, Settings, Apps): one window each, brought to the front if already open;
         // they are light, so the window limit does not apply to them.
         // (The editor, reader, and document viewer: one window per file.)
+        if let page, page.opensInBrowserTab {
+            if let existing = windows.first(where: { $0.isBrowser && !$0.isWebApp && $0.tab(showing: page) != nil }),
+               let idx = existing.tab(showing: page) {
+                existing.selectTab(idx)
+                focus(existing)
+                return
+            }
+            if let target = (focused?.isBrowser == true && focused?.isWebApp == false ? focused : nil)
+                ?? windows.last(where: { $0.isBrowser && !$0.isWebApp }) {
+                target.newTab(page.url)
+                focus(target)
+                scheduleSave()
+                return
+            }
+        }
         if let page, let w = windows.first(where: { w in w.tab(showing: page) != nil &&
-            (page != .editor && page != .reader && page != .office || w.tabs.contains { $0.url == url }) }),
-           let i = (page == .editor || page == .reader || page == .office) ? w.tabs.firstIndex(where: { $0.url == url }) : w.tab(showing: page) {
+            (page != .editor && page != .reader && page != .office && page != .pdf || w.tabs.contains { $0.url == url }) }),
+           let i = (page == .editor || page == .reader || page == .office || page == .pdf) ? w.tabs.firstIndex(where: { $0.url == url }) : w.tab(showing: page) {
             w.selectTab(i)
             focus(w)
             return
@@ -1134,7 +1317,7 @@ final class DesktopModel: ObservableObject {
         let step = windows.isEmpty ? 0 : CGFloat(windows.count % 8) * 24
         let origin = CGPoint(x: min(cx + step, max(0, area.width - size.width)),
                              y: min(cy + step, max(0, area.height - size.height)))
-        let w = DeskWindow(url: url, frame: CGRect(origin: origin, size: size))
+        let w = DeskWindow(url: url, frame: CGRect(origin: origin, size: size).offsetBy(dx: 0, dy: area.minY))
         w.isWebApp = webApp
         add(w)
         focusedID = w.id
@@ -1148,11 +1331,18 @@ final class DesktopModel: ObservableObject {
         guard area.width > 100, area.height > 100 else { return }
         for w in windows {
             if w.isFullscreen { w.frame = CGRect(origin: .zero, size: screenSize); continue }
-            if w.isMaximized { w.frame = maximizedFrame; continue }
-            if w.isSnapped, let s = w.snap { w.frame = snapRect(s); continue }
+            if w.isMaximized {
+                let target = w.fixedWidth != nil
+                    ? CGRect(x: w.frame.minX, y: maximizedFrame.minY, width: w.frame.width, height: maximizedFrame.height)
+                    : maximizedFrame
+                w.frame = constrainedFrame(target, for: w, in: maximizedFrame)
+                continue
+            }
+            if w.isSnapped, let s = w.snap { w.frame = constrainedFrame(snapRect(s), for: w, in: maximizedFrame, snap: s); continue }
             var f = w.frame
             f.size.width = min(f.width, area.width)
             f.size.height = min(f.height, area.height)
+            f = constrainedFrame(f, for: w, in: area)
             f.origin.x = min(max(area.minX, f.minX), area.maxX - f.width)
             f.origin.y = min(max(area.minY, f.minY), area.maxY - f.height)
             if f != w.frame { w.frame = f }
@@ -1160,7 +1350,7 @@ final class DesktopModel: ObservableObject {
         stickies = stickies.map { n in
             var n = n
             n.x = min(max(0, n.x), Double(screenSize.width) - 60)
-            n.y = min(max(0, n.y), Double(taskbarTop) - Double(StickyNote.header))
+            n.y = min(max(Double(Layout.menuBar), n.y), Double(taskbarTop) - Double(StickyNote.header))
             return n
         }
     }
@@ -1248,7 +1438,7 @@ final class DesktopModel: ObservableObject {
                           height: min(800 + Layout.titleBar, area.height - 16))
         let step = CGFloat(windows.count % 8) * 32
         let origin = CGPoint(x: min(max(8, area.width - size.width - 48 - step), area.width - size.width),
-                             y: max(8, min(24 + step, area.height - size.height)))
+                             y: area.minY + max(8, min(24 + step, area.height - size.height)))
         return rememberedFrame(of: app) ?? CGRect(origin: origin, size: size)
     }
 
@@ -1504,17 +1694,21 @@ final class DesktopModel: ObservableObject {
         updateHover(cursor.position)
     }
 
-    /// Whether any window is fullscreen (the taskbar is hidden).
+    /// Whether any window is fullscreen (the menu bar and Dock are hidden).
     var hasFullscreen: Bool { windows.contains { $0.isFullscreen && $0.isShown } }
 
-    /// Top edge of the taskbar's hit area; none while a window is fullscreen and the taskbar is hidden.
+    /// The menu bar hides under a fullscreen window.
+    var menuBarVisible: Bool { !hasFullscreen }
+    private var menuBarHitBottom: CGFloat { menuBarVisible ? Layout.menuBar : 0 }
+
+    /// Top edge of the Dock's auto-hide zone; none while a window is fullscreen.
     private var taskbarHitTop: CGFloat { taskbarVisible ? taskbarTop : .infinity }
 
     /// Hidden while a window is fullscreen; with auto-hide, shown only when the pointer is at the bottom edge or
     /// something that belongs to it is open.
     var taskbarVisible: Bool {
-        !hasFullscreen && (!autoHideTaskbar || taskbarRevealed || showLauncher || showQuickPanel || recents != nil
-                           || contextMenu != nil)
+        !hasFullscreen && (!autoHideTaskbar || taskbarRevealed || showLauncher || showQuickPanel
+                           || showNotificationCenter || recents != nil || contextMenu != nil)
     }
 
     private func updateTaskbarReveal(_ p: CGPoint) {
@@ -1523,15 +1717,34 @@ final class DesktopModel: ObservableObject {
         if reveal != taskbarRevealed { withAnimation(.easeOut(duration: 0.18)) { taskbarRevealed = reveal } }
     }
 
+    private func constrainedFrame(_ proposed: CGRect, for w: DeskWindow, in area: CGRect, snap: Snap? = nil) -> CGRect {
+        guard let fw = w.fixedWidth else { return proposed }
+        let width = min(fw, max(Layout.minWindowSize.width, area.width - 16))
+        var x: CGFloat
+        switch snap {
+        case .left, .topLeft, .bottomLeft, .leftThird, .leftTwoThirds:
+            x = area.minX
+        case .right, .topRight, .bottomRight, .rightThird, .rightTwoThirds:
+            x = area.maxX - width
+        default:
+            x = proposed.minX
+        }
+        x = min(max(area.minX, x), area.maxX - width)
+        return CGRect(x: x, y: proposed.minY, width: width, height: proposed.height)
+    }
+
     func toggleMaximize(_ w: DeskWindow) {
         Self.hapticTap()
         withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
             if w.isMaximized {
-                w.frame = w.restoreFrame ?? w.frame
+                w.frame = constrainedFrame(w.restoreFrame ?? w.frame, for: w, in: desktopArea)
                 w.isMaximized = false
             } else {
                 if !w.isSnapped { w.restoreFrame = w.frame }
-                w.frame = maximizedFrame
+                let target = w.fixedWidth != nil
+                    ? CGRect(x: w.frame.minX, y: maximizedFrame.minY, width: w.frame.width, height: maximizedFrame.height)
+                    : maximizedFrame
+                w.frame = constrainedFrame(target, for: w, in: maximizedFrame)
                 w.isMaximized = true
             }
             w.isSnapped = false
@@ -1548,7 +1761,7 @@ final class DesktopModel: ObservableObject {
         Self.hapticTap()
         withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
             if !w.isMaximized && !w.isSnapped { w.restoreFrame = w.frame }
-            w.frame = snapRect(s)
+            w.frame = constrainedFrame(snapRect(s), for: w, in: maximizedFrame, snap: s)
             w.isMaximized = false
             w.isSnapped = true
             w.snap = s
@@ -1619,7 +1832,8 @@ final class DesktopModel: ObservableObject {
         let ch = (a.height - gap * CGFloat(rows - 1)) / CGFloat(rows)
         for (i, w) in visible.enumerated() {
             let c = i % cols, r = i / cols
-            w.frame = CGRect(x: a.minX + CGFloat(c) * (cw + gap), y: a.minY + CGFloat(r) * (ch + gap), width: cw, height: ch)
+            let rect = CGRect(x: a.minX + CGFloat(c) * (cw + gap), y: a.minY + CGFloat(r) * (ch + gap), width: cw, height: ch)
+            w.frame = constrainedFrame(rect, for: w, in: a)
             w.isMaximized = false
             w.isSnapped = false
         }
@@ -1632,7 +1846,7 @@ final class DesktopModel: ObservableObject {
         let size = CGSize(width: min(1000, a.width * 0.6), height: min(700, a.height * 0.7))
         for (i, w) in windows.filter({ $0.isShown }).enumerated() {
             let step = CGFloat(i % 10) * 36
-            w.frame = CGRect(origin: CGPoint(x: a.minX + 24 + step, y: a.minY + 24 + step), size: size)
+            w.frame = constrainedFrame(CGRect(origin: CGPoint(x: a.minX + 24 + step, y: a.minY + 24 + step), size: size), for: w, in: a)
             w.isMaximized = false
             w.isSnapped = false
         }
@@ -1752,10 +1966,15 @@ final class DesktopModel: ObservableObject {
         guard !w.isMaximized, !w.isFullscreen else { return [] }
         let f = w.frame, g = Layout.edgeGrab
         guard f.insetBy(dx: -g, dy: -g).contains(p) else { return [] }
-        if p.x > f.maxX - Layout.resizeGrip && p.y > f.maxY - Layout.resizeGrip { return [.right, .bottom] }
+        let verticalOnly = w.fixedWidth != nil
+        if p.x > f.maxX - Layout.resizeGrip && p.y > f.maxY - Layout.resizeGrip {
+            return verticalOnly ? [.bottom] : [.right, .bottom]
+        }
         var e: ResizeEdges = []
-        if p.x < f.minX + g { e.insert(.left) }
-        if p.x > f.maxX - g { e.insert(.right) }
+        if !verticalOnly {
+            if p.x < f.minX + g { e.insert(.left) }
+            if p.x > f.maxX - g { e.insert(.right) }
+        }
         if p.y < f.minY + 3 { e.insert(.top) }
         if p.y > f.maxY - g { e.insert(.bottom) }
         return e
@@ -1767,96 +1986,615 @@ final class DesktopModel: ObservableObject {
 
     // MARK: Dock layout (0.9.18)
 
-    /// Available space before the recording, download, and system controls.
-    var dockArea: CGRect {
-        var right = trayRect.minX
-        if let r = downloadsButtonRect { right = r.minX }
-        if let r = recordButtonRect { right = r.minX }
-        return CGRect(x: 8, y: taskbarTop,
-                      width: max(0, right - 8 - 8), height: Layout.dockHeight)
-    }
-
     private var dockCells: Int { workspacesEnabled ? Self.workspaceCount : 0 }
 
-    /// Slot width: 34, shrinking towards 26 when the dock is crowded (as a dock does).
+    /// Slot width: 50, shrinking towards 30 when the dock is crowded.
     private var dockIconSize: CGFloat {
-        let apps = taskEntries.count, count = 6 + dockCells + apps
-        var fixed = Layout.dockPad * 2 + Layout.dockGap * CGFloat(count - 1)
+        let apps = taskEntries.count, count = 3 + dockCells + apps
+        let fixed = Layout.dockPad * 2 + Layout.dockGap * CGFloat(max(0, count - 2)) + Layout.dockDivider
             + CGFloat(dockCells) * Layout.workspaceCell
-        if apps > 0 { fixed += Layout.dockDivider - Layout.dockGap }   // the divider replaces one gap
-        let per = (dockArea.width - fixed) / CGFloat(6 + apps)
+        let per = (screenSize.width - 16 - fixed) / CGFloat(3 + apps)
         return min(Layout.dockIcon, max(Layout.dockIconMin, per.rounded(.down)))
     }
 
-    /// Every slot in the dock, in order: the system buttons, the workspace cells when on, then the
-    /// apps (pinned first). Apps that do not fit are left out - Recent apps and ⌘+Tab reach them -
-    /// rather than running under the tray.
+    /// Every slot in the dock, in order: the app menu, the apps (pinned first), then Recent apps, Trash, and the
+    /// workspace cells when on. Apps that do not fit are left out: Recent apps and ⌘+Tab reach them.
     var dockSlots: [DockSlot] {
-        let s = dockIconSize
-        var items: [DockSlot] = [DockSlot(kind: .launcher, entry: nil, rect: .zero),
-                                 DockSlot(kind: .search, entry: nil, rect: .zero),
-                                 DockSlot(kind: .recents, entry: nil, rect: .zero),
-                                 DockSlot(kind: .home, entry: nil, rect: .zero),
-                                 DockSlot(kind: .back, entry: nil, rect: .zero),
-                                 DockSlot(kind: .keyboard, entry: nil, rect: .zero)]
-        for n in 0..<dockCells { items.append(DockSlot(kind: .workspace(n), entry: nil, rect: .zero)) }
-        for e in taskEntries { items.append(DockSlot(kind: nil, entry: e, rect: .zero)) }
-        let limit = dockArea.maxX - Layout.dockPad
-        var x = dockArea.minX + Layout.dockPad
+        let s = dockIconSize, gap = Layout.dockGap
+        func system(_ kind: DockSlot.Kind) -> DockSlot { DockSlot(kind: kind, entry: nil, rect: .zero) }
+        var tail = [system(.recents), system(.trash)]
+        for n in 0..<dockCells { tail.append(system(.workspace(n))) }
+        func width(_ slot: DockSlot) -> CGFloat {
+            if case .workspace? = slot.kind { return Layout.workspaceCell }
+            return s
+        }
+        let tailWidth = tail.reduce(0) { $0 + width($1) } + gap * CGFloat(max(0, tail.count - 1))
+        let room = screenSize.width - 16 - Layout.dockPad * 2 - s - tailWidth - Layout.dockDivider
+        let fit = max(0, Int(room / (s + gap)))
+        var entries = taskEntries.prefix(fit).map { DockSlot(kind: nil, entry: $0, rect: .zero) }
+        var items: [DockSlot] = []
+        if let finderIndex = entries.firstIndex(where: {
+            if case let .pinned(s, _)? = $0.entry { return s.url == DesktopPage.files.url.absoluteString }
+            return false
+        }) {
+            items.append(entries.remove(at: finderIndex))
+            items.append(system(.launcher))
+            items += entries
+        } else {
+            items.append(system(.launcher))
+            items += entries
+        }
+        let divided = items.count               // the divider goes before this one
+        items += tail
+        let total = items.reduce(0) { $0 + width($1) } + gap * CGFloat(max(0, items.count - 2)) + Layout.dockDivider
+            + Layout.dockPad * 2
+        var x = ((screenSize.width - total) / 2).rounded() + Layout.dockPad
+        let y = screenSize.height - Layout.dockMargin - Layout.dockHeight + (Layout.dockHeight - Layout.buttonHeight) / 2
         var slots: [DockSlot] = []
-        let y = dockArea.minY + (Layout.dockHeight - Layout.buttonHeight) / 2
         for (i, item) in items.enumerated() {
-            let w = item.kind == nil ? s : (item.kind.map { if case .workspace = $0 { return Layout.workspaceCell } else { return s } } ?? s)
-            guard x + w <= limit else { break }   // left out: Recent apps and ⌘+Tab reach it
+            let w = width(item)
             slots.append(DockSlot(kind: item.kind, entry: item.entry,
                                   rect: CGRect(x: x, y: y, width: w, height: Layout.buttonHeight)))
-            x += w
-            if i < items.count - 1 {
-                x += items[i + 1].entry != nil && item.entry == nil ? Layout.dockDivider : Layout.dockGap
-            }
+            x += w + (i + 1 == divided ? Layout.dockDivider : gap)
         }
         return slots
     }
 
-    /// The hairline in the dock between the buttons and the apps (nil when there are no apps).
-    var dockDividerRect: CGRect? {
-        guard let first = dockSlots.firstIndex(where: { $0.entry != nil }), first > 0 else { return nil }
-        let mid = (dockSlots[first - 1].rect.maxX + dockSlots[first].rect.minX) / 2
-        return CGRect(x: mid - 0.5, y: dockArea.minY + 12, width: 1, height: Layout.dockHeight - 24)
+    /// The Dock's pill, around its slots.
+    var dockRect: CGRect {
+        let slots = dockSlots
+        guard let first = slots.first, let last = slots.last else { return .zero }
+        return CGRect(x: first.rect.minX - Layout.dockPad, y: screenSize.height - Layout.dockMargin - Layout.dockHeight,
+                      width: last.rect.maxX - first.rect.minX + Layout.dockPad * 2, height: Layout.dockHeight)
     }
+
+    private func isOverDock(_ p: CGPoint) -> Bool {
+        taskbarVisible && dockRect.insetBy(dx: -4, dy: -6).contains(p)
+    }
+
+    /// The hairline in the dock before Recent apps and Trash.
+    var dockDividerRect: CGRect? {
+        let slots = dockSlots
+        guard let i = slots.firstIndex(where: { $0.kind == .recents }), i > 0 else { return nil }
+        let mid = (slots[i - 1].rect.maxX + slots[i].rect.minX) / 2
+        return CGRect(x: mid - 0.5, y: dockRect.minY + 12, width: 1, height: Layout.dockHeight - 24)
+    }
+
+    var trashSlotRect: CGRect { dockSlots.first { $0.kind == .trash }?.rect ?? .zero }
 
     var startButtonRect: CGRect { dockSlots.first { $0.kind == .launcher }?.rect ?? .zero }
 
+    var showsKeyboardButton: Bool { !MouseInput.shared.keyboardConnected || isSoftKeyboardVisible }
+
     func navButtonRect(_ b: NavButton) -> CGRect {
-        let kind: DockSlot.Kind
         switch b {
-        case .search: kind = .search
-        case .recents: kind = .recents
-        case .home: kind = .home
-        case .back: kind = .back
-        case .keyboard: kind = .keyboard
+        case .search: return CGRect(x: controlCenterRect.minX - 2 - 28, y: 0, width: 28, height: Layout.menuBar)
+        case .keyboard:
+            let rightAnchor = healthStatusRect?.minX ?? batteryStatusRect?.minX ?? wifiStatusRect.minX
+            return showsKeyboardButton
+                ? CGRect(x: rightAnchor - 2 - 28, y: 0, width: 28, height: Layout.menuBar)
+                : CGRect(x: rightAnchor, y: 0, width: 0, height: Layout.menuBar)
+        case .recents: return dockSlots.first { $0.kind == .recents }?.rect ?? .zero
         }
-        return dockSlots.first { $0.kind == kind }?.rect ?? .zero
     }
 
-    /// System status at the right end of the taskbar.
-    var trayRect: CGRect {
-        let w = Layout.trayWidth(for: screenSize.width)
-        return CGRect(x: screenSize.width - Layout.showDesktopWidth - w,
-                      y: taskbarTop,
-                      width: w, height: Layout.dockHeight).integral
+    // MARK: Menu bar
+
+    var systemMenuRect: CGRect { CGRect(x: 8, y: 0, width: 30, height: Layout.menuBar) }
+
+    /// The name next to the system menu: the active application's name (never a raw page URL).
+    var appMenuTitle: String {
+        guard let w = focused, w.isShown else { return "iDesk" }
+        if let name = w.guestApp?.name { return name }
+        if w.terminal != nil { return String(localized: "Terminal") }
+        if let page = w.systemPage { return page.title }
+        if w.isWebApp { return w.title }
+        if w.isBrowser { return String(localized: "Browser") }
+        return w.title
     }
 
-    /// Where a minimized window shrinks to: its taskbar button, or - when the button does not fit
+    private func menuTitleRect(after prev: CGRect, title: String, bold: Bool = false, maxWidth: CGFloat = 190) -> CGRect {
+        let font = UIFont.systemFont(ofSize: 13, weight: bold ? .bold : .medium)
+        let w = min(maxWidth, ceil((title as NSString).size(withAttributes: [.font: font]).width) + 16)
+        return CGRect(x: prev.maxX + 1, y: 0, width: w, height: Layout.menuBar)
+    }
+
+    private var menuBarRightBoundary: CGFloat {
+        (recordButtonRect?.minX ?? downloadsButtonRect?.minX ?? navButtonRect(.keyboard).minX) - 10
+    }
+
+    var showsBrowserMenus: Bool {
+        guard let w = focused, w.isShown else { return false }
+        return w.isBrowser && !w.isWebApp
+    }
+
+    var appMenuRect: CGRect {
+        let r = menuTitleRect(after: systemMenuRect, title: appMenuTitle, bold: true, maxWidth: 160)
+        return CGRect(x: r.minX, y: 0, width: min(r.width, max(60, menuBarRightBoundary - r.minX)), height: Layout.menuBar)
+    }
+
+    var fileMenuTitle: String { String(localized: "File") }
+    var editMenuTitle: String { String(localized: "Edit") }
+    var viewMenuTitle: String { String(localized: "View") }
+    var historyMenuTitle: String { String(localized: "History") }
+    var bookmarksMenuTitle: String { String(localized: "Bookmarks") }
+    var goMenuTitle: String { String(localized: "Go") }
+    var windowMenuTitle: String { String(localized: "Window") }
+    var helpMenuTitle: String { String(localized: "Help") }
+
+    var fileMenuRect: CGRect? {
+        guard screenSize.width >= 680 else { return nil }
+        let r = menuTitleRect(after: appMenuRect, title: fileMenuTitle)
+        return r.maxX <= menuBarRightBoundary ? r : nil
+    }
+
+    var editMenuRect: CGRect? {
+        guard let f = fileMenuRect else { return nil }
+        let r = menuTitleRect(after: f, title: editMenuTitle)
+        return r.maxX <= menuBarRightBoundary ? r : nil
+    }
+
+    var viewMenuRect: CGRect? {
+        guard let e = editMenuRect else { return nil }
+        let r = menuTitleRect(after: e, title: viewMenuTitle)
+        return r.maxX <= menuBarRightBoundary ? r : nil
+    }
+
+    var historyMenuRect: CGRect? {
+        guard showsBrowserMenus, let v = viewMenuRect else { return nil }
+        let r = menuTitleRect(after: v, title: historyMenuTitle)
+        return r.maxX <= menuBarRightBoundary ? r : nil
+    }
+
+    var bookmarksMenuRect: CGRect? {
+        guard showsBrowserMenus, let h = historyMenuRect else { return nil }
+        let r = menuTitleRect(after: h, title: bookmarksMenuTitle)
+        return r.maxX <= menuBarRightBoundary ? r : nil
+    }
+
+    var goMenuRect: CGRect? {
+        guard !showsBrowserMenus, let v = viewMenuRect else { return nil }
+        let r = menuTitleRect(after: v, title: goMenuTitle)
+        return r.maxX <= menuBarRightBoundary ? r : nil
+    }
+
+    var windowMenuRect: CGRect? {
+        guard screenSize.width >= 680 else { return nil }
+        let anchor = bookmarksMenuRect ?? goMenuRect ?? historyMenuRect ?? viewMenuRect ?? editMenuRect ?? fileMenuRect ?? appMenuRect
+        let r = menuTitleRect(after: anchor, title: windowMenuTitle)
+        return r.maxX <= menuBarRightBoundary ? r : nil
+    }
+
+    var helpMenuRect: CGRect? {
+        guard let w = windowMenuRect else { return nil }
+        let r = menuTitleRect(after: w, title: helpMenuTitle)
+        return r.maxX <= menuBarRightBoundary ? r : nil
+    }
+
+    func rect(for item: MenuBarItem) -> CGRect? {
+        switch item {
+        case .system: return systemMenuRect
+        case .app: return appMenuRect
+        case .file: return fileMenuRect
+        case .edit: return editMenuRect
+        case .view: return viewMenuRect
+        case .history: return historyMenuRect
+        case .bookmarks: return bookmarksMenuRect
+        case .go: return goMenuRect
+        case .window: return windowMenuRect
+        case .help: return helpMenuRect
+        case .wifi: return wifiStatusRect
+        case .battery: return batteryStatusRect ?? healthStatusRect
+        }
+    }
+
+    func menuBarItem(at p: CGPoint) -> MenuBarItem? {
+        guard p.y < menuBarHitBottom else { return nil }
+        for item in MenuBarItem.allCases {
+            if let r = rect(for: item), r.contains(p) { return item }
+        }
+        return nil
+    }
+
+    func openMenuBarItem(_ item: MenuBarItem) {
+        guard let r = rect(for: item) else { return }
+        closePanels()
+        activeMenuBarItem = item
+        let anchorX: CGFloat
+        switch item {
+        case .wifi, .battery: anchorX = max(8, r.maxX - Layout.menuWidth)
+        default: anchorX = r.minX
+        }
+        presentMenu(menuBarItems(for: item), at: CGPoint(x: anchorX, y: Layout.menuBar))
+    }
+
+    private func menuBarItems(for item: MenuBarItem) -> [MenuItem] {
+        let w = focused?.isShown == true ? focused : nil
+        let anyVisible = windows.contains { $0.isShown }
+        let anyMinimized = windows.contains { $0.isMinimized }
+        switch item {
+        case .system:
+            return [
+                MenuItem("About This iDesk", "macwindow") { [weak self] in
+                    self?.closePanels()
+                    self?.showAbout = true
+                },
+                .separator,
+                MenuItem("System Settings…", "gearshape", shortcut: "⌘,") { [weak self] in self?.openPage(.settings) },
+                MenuItem("Apps…", "square.grid.2x2") { [weak self] in self?.openPage(.apps) },
+                MenuItem("Launchpad", "square.grid.3x3.fill") { [weak self] in self?.toggleLauncher() },
+                .separator,
+                MenuItem("Mission Control", "square.stack.3d.up", shortcut: "⌘Tab") { [weak self] in self?.toggleRecents() },
+                MenuItem("Clipboard History", "list.clipboard", shortcut: "⇧⌘V") { [weak self] in self?.toggleClipboard() },
+                .separator,
+                MenuItem("Force Quit \(appMenuTitle)", "xmark.octagon", enabled: w != nil) { [weak self] in
+                    guard let self, let w else { return }
+                    if let app = w.guestApp { self.quitAppCompletely(app) } else { self.close(w) }
+                },
+                MenuItem("Close All Windows", "xmark.rectangle", enabled: !windows.isEmpty) { [weak self] in
+                    guard let self else { return }
+                    for win in self.windows { self.close(win) }
+                },
+                .separator,
+                MenuItem("Sleep Display", "moon.zzz") { [weak self] in self?.showScreenSaver = true },
+                MenuItem("Lock Screen", "lock", shortcut: "⌃⌘Q") { [weak self] in self?.lockDesktop(force: true) },
+            ]
+        case .app:
+            return [
+                MenuItem("About \(appMenuTitle)", "info.circle") { [weak self] in
+                    self?.closePanels()
+                    self?.showAbout = true
+                },
+                .separator,
+                MenuItem(w?.isBrowser == true ? "Browser Settings…" : "Settings…", "gearshape", shortcut: "⌘,") { [weak self] in
+                    self?.openPage(w?.isBrowser == true ? .browser : .settings)
+                },
+                .separator,
+                MenuItem("Hide \(appMenuTitle)", "eye.slash", shortcut: "⌘H", enabled: w != nil) { [weak self] in
+                    if let w { self?.minimize(w) }
+                },
+                MenuItem("Hide Others", "eye.slash.fill", shortcut: "⌥⌘H", enabled: windows.count > 1) { [weak self] in
+                    guard let self else { return }
+                    for other in self.windows where other.id != w?.id && other.isShown { self.minimize(other) }
+                },
+                MenuItem("Show All", "macwindow.on.rectangle", enabled: anyMinimized) { [weak self] in
+                    guard let self else { return }
+                    for win in self.windows where win.isMinimized { win.isMinimized = false }
+                },
+                MenuItem("Keep on Top", w?.keepOnTop == true ? "checkmark" : "pin", enabled: w != nil) { [weak self] in
+                    if let w { self?.toggleKeepOnTop(w) }
+                },
+                .separator,
+                MenuItem("Quit \(appMenuTitle)", "power", shortcut: "⌘Q", enabled: w != nil) { [weak self] in
+                    if let w { self?.close(w) }
+                },
+            ]
+        case .file:
+            let multiTab = w?.isBrowser == true && (w?.tabs.count ?? 0) > 1
+            return [
+                MenuItem("New Browser Window", "plus.rectangle.on.rectangle", shortcut: "⌘N") { [weak self] in self?.newBrowserWindow() },
+                MenuItem("New Tab", "plus.square", shortcut: "⌘T", enabled: w?.isBrowser == true) { [weak self] in
+                    if let w { self?.newTab(in: w) }
+                },
+                MenuItem("New Terminal", "terminal") { [weak self] in self?.openTerminal() },
+                MenuItem("New Sticky Note", "note.text.badge.plus") { [weak self] in self?.newSticky() },
+                MenuItem("Open Files…", "folder") { [weak self] in self?.openPage(.files) },
+                .separator,
+                MenuItem("Reopen Closed", "arrow.uturn.backward", shortcut: "⇧⌘T", enabled: canReopenClosed) { [weak self] in
+                    self?.reopenClosed()
+                },
+                MenuItem(multiTab ? "Close Tab" : "Close Window", "xmark", shortcut: "⌘W", enabled: w != nil) { [weak self] in
+                    if let w {
+                        if multiTab { self?.closeTab(w.activeTab, of: w) } else { self?.close(w) }
+                    }
+                },
+                .separator,
+                MenuItem("Take Screenshot", "camera", shortcut: "⇧⌘3") { [weak self] in self?.takeScreenshot() },
+                MenuItem("Screenshot Area…", "camera.viewfinder", shortcut: "⇧⌘4") { [weak self] in self?.startAreaCapture() },
+                MenuItem(ScreenRecorder.shared.isRecording ? "Stop Screen Recording" : "Start Screen Recording",
+                         ScreenRecorder.shared.isRecording ? "stop.circle" : "record.circle", shortcut: "⇧⌘5") {
+                    ScreenRecorder.shared.toggle()
+                },
+            ]
+        case .edit:
+            return [
+                MenuItem("Undo", "arrow.uturn.backward", shortcut: "⌘Z", enabled: w?.webView != nil) { [weak self] in
+                    self?.focused?.webView?.evaluateJavaScript("document.execCommand('undo')") { _, _ in }
+                },
+                MenuItem("Redo", "arrow.uturn.forward", shortcut: "⇧⌘Z", enabled: w?.webView != nil) { [weak self] in
+                    self?.focused?.webView?.evaluateJavaScript("document.execCommand('redo')") { _, _ in }
+                },
+                .separator,
+                MenuItem("Cut", "scissors", shortcut: "⌘X") { [weak self] in self?.cutSelection() },
+                MenuItem("Copy", "doc.on.doc", shortcut: "⌘C") { [weak self] in self?.copySelection() },
+                MenuItem("Paste", "doc.on.clipboard", shortcut: "⌘V") { [weak self] in self?.paste() },
+                MenuItem("Select All", "selection.pin.in.out", shortcut: "⌘A", enabled: w?.webView != nil) { [weak self] in
+                    self?.focused?.webView?.evaluateJavaScript("document.execCommand('selectAll')") { _, _ in }
+                },
+                .separator,
+                MenuItem("Find…", "magnifyingglass", shortcut: "⌘F", enabled: w?.isBrowser == true) { [weak self] in self?.findInPage() },
+                MenuItem("Clipboard History", "list.clipboard", shortcut: "⇧⌘V") { [weak self] in self?.toggleClipboard() },
+                MenuItem("Emoji & Symbols", "face.smiling", shortcut: "⌃⌘Space") { [weak self] in
+                    self?.closePanels()
+                    self?.showEmoji = true
+                },
+            ]
+        case .view:
+            var items: [MenuItem] = []
+            if let w, w.isBrowser {
+                items += [
+                    MenuItem("Reload Page", "arrow.clockwise", shortcut: "⌘R") { [weak self] in self?.reload() },
+                    MenuItem("Actual Size", "1.magnifyingglass", shortcut: "⌘0") { [weak self] in self?.zoom(0) },
+                    MenuItem("Zoom In", "plus.magnifyingglass", shortcut: "⌘+") { [weak self] in self?.zoom(1) },
+                    MenuItem("Zoom Out", "minus.magnifyingglass", shortcut: "⌘-") { [weak self] in self?.zoom(-1) },
+                    .separator,
+                    MenuItem("Bookmarks Bar", Browsing.shared.showsBookmarksBar ? "checkmark" : "bookmark") {
+                        Browsing.shared.showsBookmarksBar.toggle()
+                    },
+                    MenuItem("Dark Pages", DarkPages.isEnabled ? "checkmark" : "moon.stars") {
+                        DarkPages.isEnabled.toggle()
+                    },
+                    MenuItem("Block Ads", ContentBlocker.isEnabled ? "checkmark" : "shield") {
+                        ContentBlocker.isEnabled.toggle()
+                    },
+                    .separator,
+                ]
+            }
+            items += [
+                MenuItem("Desktop Widgets", showWidgets ? "checkmark" : "square.grid.2x2") { [weak self] in self?.showWidgets.toggle() },
+                MenuItem("Auto-hide Dock", autoHideTaskbar ? "checkmark" : "dock.arrow.down.rectangle") { [weak self] in
+                    self?.autoHideTaskbar.toggle()
+                },
+                MenuItem("Workspaces", workspacesEnabled ? "checkmark" : "rectangle.3.group") { [weak self] in
+                    self?.workspacesEnabled.toggle()
+                },
+                MenuItem("Night Shift", NightFilter.mode != .off ? "checkmark" : "sun.horizon") { [weak self] in
+                    NightFilter.mode = (NightFilter.mode == .off) ? .always : .off
+                    self?.objectWillChange.send()
+                },
+                MenuItem("Next Wallpaper", "photo") { [weak self] in self?.nextWallpaper() },
+            ]
+            if let w {
+                items += [
+                    .separator,
+                    MenuItem(w.isFullscreen ? "Exit Full Screen" : "Enter Full Screen",
+                             w.isFullscreen ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right") { [weak self] in
+                        self?.setFullscreen(w, !w.isFullscreen)
+                    },
+                ]
+            }
+            return items
+        case .history:
+            var items: [MenuItem] = [
+                MenuItem("Back", "chevron.left", shortcut: "⌘[", enabled: w?.webView?.canGoBack == true) { [weak self] in
+                    self?.focused?.webView?.goBack()
+                },
+                MenuItem("Forward", "chevron.right", shortcut: "⌘]", enabled: w?.webView?.canGoForward == true) { [weak self] in
+                    self?.focused?.webView?.goForward()
+                },
+                MenuItem("Reopen Last Closed", "arrow.uturn.backward", shortcut: "⇧⌘T", enabled: canReopenClosed) { [weak self] in
+                    self?.reopenClosed()
+                },
+                MenuItem("Show All History", "clock", shortcut: "⌘Y") { [weak self] in self?.openPage(.history) },
+            ]
+            let recents = Array(Browsing.shared.history.prefix(6))
+            if !recents.isEmpty {
+                items.append(.separator)
+                for entry in recents {
+                    let label = entry.title.isEmpty ? entry.url : entry.title
+                    items.append(MenuItem(verbatim: label, "globe") { [weak self] in
+                        guard let self, let url = URL(string: entry.url) else { return }
+                        if let w = self.focused, w.isBrowser, !w.isWebApp { self.newTab(in: w, url: url) } else { self.openWindow(url) }
+                    })
+                }
+            }
+            return items
+        case .bookmarks:
+            let currentURL = w?.currentURL
+            let isWeb = Browsing.isWebPage(currentURL)
+            let isSaved = currentURL.map { Browsing.shared.isBookmarked($0) } ?? false
+            var items: [MenuItem] = [
+                MenuItem(isSaved ? "Remove Bookmark" : "Add Bookmark…", isSaved ? "star.fill" : "star",
+                         shortcut: "⌘D", enabled: isWeb) { [weak self] in
+                    if let w { self?.toggleBookmark(w) }
+                },
+                MenuItem("Bookmarks Bar", Browsing.shared.showsBookmarksBar ? "checkmark" : "bookmark") {
+                    Browsing.shared.showsBookmarksBar.toggle()
+                },
+                MenuItem("Show All Bookmarks", "book", shortcut: "⌘Y") { [weak self] in self?.openPage(.history) },
+            ]
+            let marks = Array(Browsing.shared.bookmarks.prefix(8))
+            if !marks.isEmpty {
+                items.append(.separator)
+                for entry in marks {
+                    let label = entry.title.isEmpty ? entry.url : entry.title
+                    items.append(MenuItem(verbatim: label, "star.fill") { [weak self] in
+                        guard let self, let url = URL(string: entry.url) else { return }
+                        if let w = self.focused, w.isBrowser, !w.isWebApp { self.newTab(in: w, url: url) } else { self.openWindow(url) }
+                    })
+                }
+            }
+            return items
+        case .go:
+            return [
+                MenuItem("Files", "folder") { [weak self] in self?.openPage(.files) },
+                MenuItem("Trash", "trash") { [weak self] in self?.openFile(Trash.folder) },
+                MenuItem("Downloads", "arrow.down.circle") { [weak self] in
+                    guard let self else { return }
+                    if !Downloads.shared.items.isEmpty { self.closePanels(); self.showDownloads = true }
+                    else { self.openPage(.files) }
+                },
+                .separator,
+                MenuItem("Browser", "safari") { [weak self] in self?.newBrowserWindow() },
+                MenuItem("Terminal", "terminal") { [weak self] in self?.openTerminal() },
+                MenuItem("Notes", "note.text") { [weak self] in self?.openPage(.notes) },
+                MenuItem("Calculator", "plus.forwardslash.minus") { [weak self] in self?.openPage(.calculator) },
+                MenuItem("Photos", "photo.on.rectangle.angled") { [weak self] in self?.openPage(.photos) },
+                MenuItem("Media Player", "play.rectangle.fill") { [weak self] in self?.openPage(.media) },
+                MenuItem("Activity Monitor", "waveform.path.ecg") { [weak self] in self?.openPage(.monitor) },
+                MenuItem("SFTP", "externaldrive.connected.to.line.below") { [weak self] in self?.openPage(.sftp) },
+                MenuItem("Calendar", "calendar") { [weak self] in self?.openPage(.calendar) },
+                MenuItem("Apps", "square.grid.2x2") { [weak self] in self?.openPage(.apps) },
+                MenuItem("Launchpad", "square.grid.3x3.fill") { [weak self] in self?.toggleLauncher() },
+                .separator,
+                MenuItem("System Settings…", "gearshape", shortcut: "⌘,") { [weak self] in self?.openPage(.settings) },
+            ]
+        case .window:
+            var items: [MenuItem] = []
+            if let w {
+                items += [
+                    MenuItem("Minimize", "minus", shortcut: "⌘M") { [weak self] in self?.minimize(w) },
+                    MenuItem("Zoom", w.isMaximized ? "checkmark" : "arrow.up.left.and.arrow.down.right") { [weak self] in
+                        self?.toggleMaximize(w)
+                    },
+                    .separator,
+                    MenuItem("Tile Left", "rectangle.lefthalf.filled", shortcut: "⌘←") { [weak self] in self?.snapWindow(w, .left) },
+                    MenuItem("Tile Right", "rectangle.righthalf.filled", shortcut: "⌘→") { [weak self] in self?.snapWindow(w, .right) },
+                    .separator,
+                ]
+            }
+            items += [
+                MenuItem("Tile All Windows", "rectangle.split.2x2", enabled: anyVisible) { [weak self] in self?.tileWindows() },
+                MenuItem("Cascade Windows", "square.stack", enabled: anyVisible) { [weak self] in self?.cascadeWindows() },
+                MenuItem("Bring All to Front", "rectangle.stack", enabled: anyMinimized) { [weak self] in
+                    guard let self else { return }
+                    for win in self.windows where win.isMinimized { win.isMinimized = false }
+                },
+                .separator,
+                MenuItem("Show Desktop", "menubar.dock.rectangle", shortcut: "⌘D", enabled: !windows.isEmpty) { [weak self] in
+                    self?.toggleShowDesktop()
+                },
+                MenuItem("Mission Control", "square.stack.3d.up", shortcut: "⌘Tab") { [weak self] in self?.toggleRecents() },
+            ]
+            if !windows.isEmpty {
+                items.append(.separator)
+                for win in windows.prefix(10) {
+                    let isFocused = win.id == focused?.id && win.isShown
+                    let sym = isFocused ? "checkmark" : (win.isMinimized ? "minus.circle" : "macwindow")
+                    let title = win.title.isEmpty ? "Window" : win.title
+                    items.append(MenuItem(verbatim: title, sym) { [weak self] in self?.focus(win) })
+                }
+            }
+            return items
+        case .help:
+            return [
+                MenuItem("Keyboard Shortcuts", "keyboard", shortcut: "⌘/") { [weak self] in
+                    self?.closePanels()
+                    self?.showShortcuts = true
+                },
+                MenuItem("Setup Guide on iPhone", "iphone") { [weak self] in
+                    self?.phoneSheet = .welcome
+                    self?.showToast(String(localized: "The guide is open on the iPhone."))
+                },
+                MenuItem("Check for Updates…", "arrow.triangle.2.circlepath") { [weak self] in
+                    UpdateChecker.shared.check(userAsked: true)
+                    self?.showToast(String(localized: "Checking for updates…"))
+                },
+                .separator,
+                MenuItem("About iDesk", "info.circle") { [weak self] in
+                    self?.closePanels()
+                    self?.showAbout = true
+                },
+            ]
+        case .wifi:
+            let netLabel = NetworkStatus.shared.statusLabel
+            let remote = RemoteDisplay.shared
+            var items: [MenuItem] = [
+                MenuItem(verbatim: netLabel, NetworkStatus.shared.symbol, enabled: false, action: nil),
+                .separator,
+            ]
+            if remote.isOn {
+                let addr = remote.address ?? "127.0.0.1:8080"
+                items.append(MenuItem("Laptop Mode: \(addr)", "laptopcomputer", enabled: false, action: nil))
+                items.append(MenuItem("Copy Laptop Mode URL", "doc.on.doc") { [weak self] in
+                    ClipboardHistory.shared.copy(addr)
+                    self?.showToast(String(localized: "Copied \(addr)"))
+                })
+            } else {
+                items.append(MenuItem("Start Laptop Mode", "laptopcomputer") { [weak self] in
+                    RemoteDisplay.shared.start()
+                    self?.showToast(RemoteDisplay.shared.address ?? String(localized: "Laptop Mode started"))
+                })
+            }
+            items += [
+                .separator,
+                MenuItem("Network & System Settings…", "gearshape") { [weak self] in self?.openPage(.settings) },
+            ]
+            return items
+        case .battery:
+            let level = UIDevice.current.batteryLevel
+            let pct = level >= 0 ? "\(Int((level * 100).rounded()))%" : "--"
+            let stateText = SystemStatus.batteryStateLabel
+            let thermalText = SystemStatus.thermalStatus.label
+            var items: [MenuItem] = [
+                MenuItem("Battery: \(pct) - \(stateText)", "battery.100", enabled: false, action: nil),
+            ]
+            if ProcessInfo.processInfo.isLowPowerModeEnabled {
+                items.append(MenuItem("Low Power Mode: On", "bolt.circle", enabled: false, action: nil))
+            }
+            items += [
+                MenuItem("Memory: \(MemoryStatus.format(MemoryStatus.used))", "memorychip", enabled: false, action: nil),
+                MenuItem("Thermal: \(thermalText)", "thermometer.medium", enabled: false, action: nil),
+                .separator,
+                MenuItem("System Settings…", "gearshape") { [weak self] in self?.openPage(.settings) },
+            ]
+            return items
+        }
+    }
+
+    var clockStatusRect: CGRect {
+        let compact = screenSize.width < 700
+        let now = Date()
+        let timeStr = now.formatted(date: .omitted, time: .shortened)
+        let dateStr = compact ? "" : now.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
+        let font = UIFont.systemFont(ofSize: 13, weight: .medium)
+        let mono = UIFont.monospacedDigitSystemFont(ofSize: 13, weight: .medium)
+        let dateW = dateStr.isEmpty ? 0 : ceil((dateStr as NSString).size(withAttributes: [.font: font]).width) + 6
+        let timeW = ceil((timeStr as NSString).size(withAttributes: [.font: mono]).width)
+        let w = max(56, ceil(dateW + timeW + 16))
+        return CGRect(x: screenSize.width - 8 - w, y: 0, width: w, height: Layout.menuBar).integral
+    }
+
+    var controlCenterRect: CGRect {
+        CGRect(x: clockStatusRect.minX - 2 - 28, y: 0, width: 28, height: Layout.menuBar)
+    }
+
+    var wifiStatusRect: CGRect {
+        CGRect(x: navButtonRect(.search).minX - 2 - 28, y: 0, width: 28, height: Layout.menuBar)
+    }
+
+    var batteryStatusRect: CGRect? {
+        let level = UIDevice.current.batteryLevel
+        guard level >= 0 else { return nil }
+        let compact = screenSize.width < 700
+        let pctW = (!compact || MemoryStatus.level == .fine)
+            ? ceil(("\(Int((level * 100).rounded()))%" as NSString).size(withAttributes: [.font: UIFont.monospacedDigitSystemFont(ofSize: 11.5, weight: .regular)]).width) + 4
+            : 0
+        let w = ceil(pctW + 25 + 12)
+        return CGRect(x: wifiStatusRect.minX - 2 - w, y: 0, width: w, height: Layout.menuBar).integral
+    }
+
+    var healthStatusRect: CGRect? {
+        let memory = MemoryStatus.level
+        let heat = ProcessInfo.processInfo.thermalState
+        let hasMemory = memory != .fine
+        let hasHeat = heat == .serious || heat == .critical
+        guard hasMemory || hasHeat else { return nil }
+        let compact = screenSize.width < 700
+        var w: CGFloat = 10
+        if hasMemory {
+            let memW = compact ? 0 : ceil((MemoryStatus.format(MemoryStatus.used) as NSString).size(withAttributes: [.font: UIFont.monospacedDigitSystemFont(ofSize: 12, weight: .regular)]).width) + 4
+            w += 16 + memW
+        }
+        if hasHeat { w += (hasMemory ? 6 : 0) + 16 }
+        let anchor = batteryStatusRect?.minX ?? wifiStatusRect.minX
+        return CGRect(x: anchor - 2 - ceil(w), y: 0, width: ceil(w), height: Layout.menuBar).integral
+    }
+
+    /// Where a minimized window shrinks to: its dock button, or - when the button does not fit
     /// on a narrow screen - the Recent apps button, which still reaches it (0.9.17).
     func minimizeTarget(for id: UUID) -> CGRect {
         taskLayout.first { $0.entry.window?.id == id }?.rect ?? navButtonRect(.recents)
-    }
-
-    var showDesktopRect: CGRect {
-        CGRect(x: screenSize.width - Layout.showDesktopWidth,
-               y: taskbarTop,
-               width: Layout.showDesktopWidth, height: Layout.dockHeight)
     }
 
     /// The dock's app slots (pinned first), icon-only, for clicks, hover previews and the minimize
@@ -1865,49 +2603,34 @@ final class DesktopModel: ObservableObject {
         dockSlots.compactMap { slot in slot.entry.map { ($0, slot.rect) } }
     }
 
-    /// Full height of the app menu's content before it is clamped to the screen (0.9.20: the menu
-    /// can hold many iPhone apps, so it scrolls instead of growing past the top edge).
-    private var launcherContentHeight: CGFloat {
-        let cols = Layout.launcherColumns, recents = launcherRecents.count, count = launcherItems.count
-        let rows = CGFloat(max(1, recents > 0 ? 1 + (count - recents + cols - 1) / cols : (count + cols - 1) / cols))
-        let t = Layout.launcherTile, g = Layout.launcherGap, pad = Layout.launcherPadding
-        let titles = recents > 0 ? Layout.launcherSectionTitle * 2 : 0
-        let footer = launcherShowsAppsHint ? Layout.launcherFooter : 0
-        return pad * 2 + Layout.launcherHeader + titles + rows * t.height + max(0, rows - 1) * g + footer
-    }
-
     var launcherRect: CGRect {
-        let cols = Layout.launcherColumns
-        let t = Layout.launcherTile, g = Layout.launcherGap, pad = Layout.launcherPadding
-        let w = pad * 2 + CGFloat(cols) * t.width + CGFloat(cols - 1) * g
-        let h = min(launcherContentHeight, taskbarTop - 16)
-        return CGRect(x: 8, y: taskbarTop - h - 8, width: w, height: h)
+        CGRect(origin: .zero, size: screenSize)
     }
-
-    /// How far the app menu's content can scroll; zero while everything fits.
-    var launcherMaxScroll: CGFloat { max(0, launcherContentHeight - launcherRect.height) }
-
-    /// launcherScroll clamped to what the current content allows (typing shrinks the list).
-    var launcherEffectiveScroll: CGFloat { min(max(0, launcherScroll), launcherMaxScroll) }
 
     func launcherItemRect(_ i: Int) -> CGRect {
-        let r = launcherRect, t = Layout.launcherTile, g = Layout.launcherGap, pad = Layout.launcherPadding
-        let cols = Layout.launcherColumns, recents = launcherRecents.count
-        var row = i / cols, col = i % cols, titles: CGFloat = 0
-        if recents > 0 {
-            titles = Layout.launcherSectionTitle
-            if i < recents { row = 0; col = i }
-            else { row = 1 + (i - recents) / cols; col = (i - recents) % cols; titles += Layout.launcherSectionTitle }
-        }
-        return CGRect(x: r.minX + pad + CGFloat(col) * (t.width + g),
-                      y: r.minY + pad + Layout.launcherHeader + titles + CGFloat(row) * (t.height + g) - launcherEffectiveScroll,
-                      width: t.width, height: t.height)
+        let cols = launcherColumns
+        let rows = launcherRows
+        let hPad = max(48, (screenSize.width * 0.08).rounded())
+        let gridTop = launcherSearchFieldRect.maxY + 34
+        let gridBottom = max(gridTop + 120, taskbarTop - 48)
+        let gridW = max(120, screenSize.width - hPad * 2)
+        let gridH = gridBottom - gridTop
+        let colW = gridW / CGFloat(cols)
+        let rowH = min(132, gridH / CGFloat(rows))
+        let tileW = min(124, colW - 8)
+        let tileH = min(114, rowH - 6)
+        let col = i % cols
+        let row = i / cols
+        let x = hPad + CGFloat(col) * colW + ((colW - tileW) / 2).rounded()
+        let y = gridTop + CGFloat(row) * rowH + ((rowH - tileH) / 2).rounded()
+        return CGRect(x: x, y: y, width: tileW, height: tileH)
     }
 
     func iconRect(_ i: Int) -> CGRect {
         let c = Layout.iconCell, g = Layout.iconGap, o = Layout.iconOrigin
         let col = CGFloat(i / 1000), row = CGFloat(i % 1000)
-        return CGRect(x: o.x + col * (c.width + g), y: o.y + row * (c.height + g), width: c.width, height: c.height)
+        return CGRect(x: screenSize.width - o.x - c.width - col * (c.width + g), y: o.y + row * (c.height + g),
+                      width: c.width, height: c.height)
     }
 
     // MARK: Pointer & mouse
@@ -1941,22 +2664,23 @@ final class DesktopModel: ObservableObject {
             let keep: CGFloat = 120
             var mf = w.frame
             mf.origin = CGPoint(x: min(max(p.x - offset.x, keep - w.frame.width), screenSize.width - keep),
-                                y: max(0, min(p.y - offset.y, taskbarTop - Layout.titleBar)))
+                                y: max(Layout.menuBar, min(p.y - offset.y, taskbarTop - Layout.titleBar)))
             setWindowFrame(w, mf)
             // Dragged to the left/right edge: half the screen; near a corner of it: a quarter.
             // To the top edge: maximize.
-            let top = p.y < desktopArea.height * 0.2, bottom = p.y > desktopArea.height * 0.8
+            let top = p.y < desktopArea.minY + desktopArea.height * 0.2, bottom = p.y > desktopArea.minY + desktopArea.height * 0.8
             let edge: CGFloat = 6       // the pointer stops at the screen edge; a touch in preview mode lands near it
+            let topEdge = menuBarHitBottom + edge
             // At the top edge the layouts show; the pointer then moves down onto one of their zones.
-            if p.y <= edge, !showTilePicker { withAnimation(.easeOut(duration: 0.15)) { showTilePicker = true } }
+            if p.y <= topEdge, !showTilePicker { withAnimation(.easeOut(duration: 0.15)) { showTilePicker = true } }
             let zone = showTilePicker ? tileZone(at: p) : nil
             if zone != tileHover { tileHover = zone }
             if let zone { snapTarget = zone.snap }
             else if p.x <= edge { snapTarget = top ? .topLeft : bottom ? .bottomLeft : .left }
             else if p.x >= screenSize.width - 1 - edge { snapTarget = top ? .topRight : bottom ? .bottomRight : .right }
-            else if p.y <= edge { snapTarget = .maximize }
+            else if p.y <= topEdge { snapTarget = .maximize }
             else { snapTarget = nil }
-            if showTilePicker, p.y > edge, !tilePickerRect.insetBy(dx: -40, dy: -60).contains(p) {
+            if showTilePicker, p.y > topEdge, !tilePickerRect.insetBy(dx: -40, dy: -60).contains(p) {
                 withAnimation(.easeOut(duration: 0.15)) { showTilePicker = false }
             }
             let preview = snapTarget.map(snapRect)
@@ -1966,16 +2690,18 @@ final class DesktopModel: ObservableObject {
             let dx = p.x - start.x, dy = p.y - start.y
             let minW = Layout.minWindowSize.width, minH = Layout.minWindowSize.height
             var f = sf
-            if edges.contains(.right) { f.size.width = max(minW, sf.width + dx) }
-            if edges.contains(.left) {
-                let nw = max(minW, sf.width - dx)
-                f.origin.x = sf.maxX - nw
-                f.size.width = nw
+            if w.fixedWidth == nil {
+                if edges.contains(.right) { f.size.width = max(minW, sf.width + dx) }
+                if edges.contains(.left) {
+                    let nw = max(minW, sf.width - dx)
+                    f.origin.x = sf.maxX - nw
+                    f.size.width = nw
+                }
             }
             if edges.contains(.bottom) { f.size.height = max(minH, sf.height + dy) }
             if edges.contains(.top) {
                 let nh = max(minH, sf.height - dy)
-                f.origin.y = max(0, sf.maxY - nh)
+                f.origin.y = max(Layout.menuBar, sf.maxY - nh)
                 f.size.height = sf.maxY - f.origin.y
             }
             // Through the same 30 Hz coalescing as window drags and pinch (0.9.14): resizing a live web
@@ -2011,17 +2737,26 @@ final class DesktopModel: ObservableObject {
         case let .sticky(id, offset):
             guard let i = stickies.firstIndex(where: { $0.id == id }) else { return }
             stickies[i].x = Double(min(max(0, p.x - offset.x), screenSize.width - 60))
-            stickies[i].y = Double(min(max(0, p.y - offset.y), taskbarTop - StickyNote.header))
+            stickies[i].y = Double(min(max(Layout.menuBar, p.y - offset.y), taskbarTop - StickyNote.header))
+        case let .quickSlider(isBrightness):
+            updateQuickSlider(brightness: isBrightness, at: p)
         }
     }
 
     /// Updates the pointer shape and sends hover events to the page under the pointer.
     private func updateHover(_ p: CGPoint) {
         updateTaskPreview(p)
-        if quickLook != nil || contextMenu != nil || recents != nil || (showLauncher && launcherRect.contains(p)) || p.y >= taskbarHitTop
+        if let active = activeMenuBarItem, p.y < menuBarHitBottom, let hovered = menuBarItem(at: p), hovered != active {
+            openMenuBarItem(hovered)
+        }
+        if quickLook != nil || contextMenu != nil || recents != nil || (showLauncher && launcherRect.contains(p)) || isOverDock(p)
+            || p.y < menuBarHitBottom
             || showSpotlight || showClipboard || showEmoji || (showDownloads && downloadsRect.contains(p)) || fillSuggestion.map({ fillArea($0).contains(p) }) == true
             || stickyIndex(at: p) != nil
-            || (showQuickPanel && quickPanelRect.contains(p)) || (banner != nil && bannerRect.contains(p)) {
+            || (showQuickPanel && quickPanelRect.contains(p))
+            || (showNotificationCenter && notificationCenterRect.contains(p))
+            || (showAbout && aboutRect.contains(p))
+            || (banner != nil && bannerRect.contains(p)) {
             cursor.setStyle(.arrow); return
         }
         guard let w = pointerWindow(at: p) else { cursor.setStyle(.arrow); return }
@@ -2049,7 +2784,7 @@ final class DesktopModel: ObservableObject {
 
     /// Hovering a window's button on the taskbar for a moment shows a picture of the window above it.
     private func updateTaskPreview(_ p: CGPoint) {
-        let item = (p.y >= taskbarHitTop && contextMenu == nil && recents == nil && !showLauncher)
+        let item = (isOverDock(p) && contextMenu == nil && recents == nil && !showLauncher)
             ? taskLayout.first(where: { $0.rect.contains(p) && $0.entry.window != nil }) : nil
         guard let item, let w = item.entry.window else {
             taskPreviewWork?.cancel()
@@ -2086,10 +2821,10 @@ final class DesktopModel: ObservableObject {
         cursor.isPressed = true
         let p = cursor.position
         if capture != nil { capture = CaptureState(start: p, rect: CGRect(origin: p, size: .zero)); return }
-        if showSpotlight || showClipboard { return }
+        if showSpotlight || showClipboard || p.y < menuBarHitBottom || isOverDock(p) { return }
         if let f = fillSuggestion, !fillArea(f).contains(p) { fillSuggestion = nil }
         // A widget (not on the timer's buttons): dragging moves it.
-        if p.y < taskbarHitTop, pointerWindow(at: p) == nil, stickyIndex(at: p) == nil, let k = widget(at: p),
+        if pointerWindow(at: p) == nil, stickyIndex(at: p) == nil, let k = widget(at: p),
            !(k == .pomodoro && (pomodoroButtonRect(0).contains(p) || pomodoroButtonRect(1).contains(p))) {
             let r = widgetRect(k)
             drag = .widget(k, offset: CGPoint(x: p.x - r.minX, y: p.y - r.minY))
@@ -2105,19 +2840,34 @@ final class DesktopModel: ObservableObject {
             cursor.setStyle(.grab)
             return
         }
-        if quickLook != nil || contextMenu != nil || recents != nil || (showQuickPanel && quickPanelRect.contains(p)) { return }
-        // An app in the app menu: dragging it puts it on the desktop.
-        if showLauncher, launcherRect.contains(p) {
-            let all = launcherItems
-            if let i = all.indices.first(where: { launcherItemRect($0).contains(p) }) { drag = .icon(all[i], from: p) }
+        if showQuickPanel && quickPanelRect.contains(p) {
+            if brightnessBarRect.insetBy(dx: -4, dy: -6).contains(p) {
+                drag = .quickSlider(true)
+                updateQuickSlider(brightness: true, at: p)
+                return
+            }
+            if soundBarRect.insetBy(dx: -4, dy: -6).contains(p) {
+                drag = .quickSlider(false)
+                updateQuickSlider(brightness: false, at: p)
+                return
+            }
+        }
+        if quickLook != nil || contextMenu != nil || recents != nil
+            || (showQuickPanel && quickPanelRect.contains(p))
+            || (showNotificationCenter && notificationCenterRect.contains(p))
+            || (showAbout && aboutRect.contains(p)) { return }
+        // An app in Launchpad: dragging it puts it on the desktop.
+        if showLauncher, !isOverDock(p) {
+            let pageItems = launcherPageItems
+            if let i = pageItems.indices.first(where: { launcherItemRect($0).contains(p) }) { drag = .icon(pageItems[i], from: p) }
             return
         }
         // An icon on the desktop: dragging it moves it.
-        if p.y < taskbarHitTop, pointerWindow(at: p) == nil, let hit = desktopIcon(at: p) {
+        if pointerWindow(at: p) == nil, let hit = desktopIcon(at: p) {
             drag = .icon(hit.item, from: p)
             return
         }
-        guard p.y < taskbarHitTop, let w = pointerWindow(at: p) else { return }
+        guard let w = pointerWindow(at: p) else { return }
         focus(w)
         let edges = resizeEdges(w, at: p)
         if !edges.isEmpty {
@@ -2125,8 +2875,7 @@ final class DesktopModel: ObservableObject {
             w.isSnapped = false
             drag = .resize(w.id, edges: edges, start: p, startFrame: w.frame)
             cursor.setStyle(edges.cursorStyle)
-        } else if w.frame.contains(p), !w.isFullscreen, p.y < w.frame.minY + Layout.titleBar,
-                  !Layout.titleButtons(in: w.frame).contains(p) {
+        } else if w.isTitleBarDragPoint(p) {
             if w.isMaximized || w.isSnapped, let r = w.restoreFrame {
                 // Dragging a maximized/snapped window: restore its size, keeping the pointer at the same spot on the title bar.
                 let rx = (p.x - w.frame.minX) / max(1, w.frame.width)
@@ -2225,8 +2974,10 @@ final class DesktopModel: ObservableObject {
     func physicalRelease() {
         let moved = pressPoint.map { hypot($0.x - cursor.position.x, $0.y - cursor.position.y) > 4 } ?? true
         let wasGuest = isGuestDrag      // the guest app already received the whole touch (down + up)
+        let wasQuickSlider: Bool
+        if case .quickSlider = drag { wasQuickSlider = true } else { wasQuickSlider = false }
         mouseUp()
-        if !moved && !wasGuest { click() }
+        if !moved && !wasGuest && !wasQuickSlider { click() }
         pressPoint = nil
     }
 
@@ -2250,10 +3001,16 @@ final class DesktopModel: ObservableObject {
         lastClickPoint = p
 
         if let menu = contextMenu {
+            if let item = menuBarItem(at: p) {
+                if item == activeMenuBarItem { contextMenu = nil } else { openMenuBarItem(item) }
+                return
+            }
             contextMenu = nil
             if let i = menu.items.indices.first(where: { menu.itemRect($0).contains(p) }),
                menu.items[i].enabled, let action = menu.items[i].action {
                 action()
+            } else if p.y < menuBarHitBottom {
+                clickMenuBar(p)
             }
             return
         }
@@ -2282,25 +3039,43 @@ final class DesktopModel: ObservableObject {
             if fillArea(f).contains(p) { return }
         }
         if showShortcuts { showShortcuts = false; return }
+        if showAbout { clickAbout(at: p); return }
         if let r = recents { clickRecents(r, at: p); return }
         if showQuickPanel { clickQuickPanel(at: p); return }
+        if showNotificationCenter { clickNotificationCenter(at: p); return }
         if let b = banner, bannerRect.contains(p) { openNotification(b); return }
 
         if showLauncher {
-            let all = launcherItems
-            for i in all.indices where launcherItemRect(i).contains(p) {
+            let pageItems = launcherPageItems
+            for i in pageItems.indices where launcherItemRect(i).contains(p) {
                 showLauncher = false
-                open(all[i])
+                open(pageItems[i])
                 return
             }
-            if all.isEmpty, launcherSearchRect.contains(p) { searchWebFromLauncher(); return }
-            if launcherShowsAppsHint, launcherAppsHintRect.contains(p) { showLauncher = false; openPage(.apps); return }
-            if launcherRect.contains(p) { return }
+            if launcherPageCount > 1 {
+                for pg in 0..<launcherPageCount where launcherPageDotRect(pg).contains(p) {
+                    launcherPage = pg
+                    return
+                }
+            }
+            if launcherSearchFieldRect.contains(p) {
+                if !launcherQuery.isEmpty && p.x > launcherSearchFieldRect.maxX - 28 {
+                    launcherQuery = ""
+                }
+                return
+            }
+            if launcherItems.isEmpty, launcherSearchRect.contains(p) { searchWebFromLauncher(); return }
+            if isOverDock(p) {
+                showLauncher = false
+                if !startButtonRect.contains(p) { clickTaskbar(p) }
+                return
+            }
             showLauncher = false
-            if startButtonRect.contains(p) { return }
+            return
         }
 
-        if p.y >= taskbarHitTop { clickTaskbar(p); return }
+        if p.y < menuBarHitBottom { clickMenuBar(p); return }
+        if isOverDock(p) { clickTaskbar(p); return }
 
         // A sticky note: its × deletes it, anywhere else starts typing in it.
         if let i = stickyIndex(at: p) {
@@ -2325,23 +3100,29 @@ final class DesktopModel: ObservableObject {
             focus(w)
             let f = w.frame
             if !w.isFullscreen {   // fullscreen: no title bar, the top-left corner is page content
-                if Layout.closeButton(in: f).insetBy(dx: -4, dy: -4).contains(p) { close(w); return }
-                if Layout.minimizeButton(in: f).insetBy(dx: -4, dy: -4).contains(p) { minimize(w); return }
-                if Layout.maximizeButton(in: f).insetBy(dx: -4, dy: -4).contains(p) {
+                let unified = w.usesUnifiedHeader || w.showsAddressBar
+                if Layout.closeButton(in: f, unified: unified).insetBy(dx: -4, dy: -4).contains(p) { close(w); return }
+                if Layout.minimizeButton(in: f, unified: unified).insetBy(dx: -4, dy: -4).contains(p) { minimize(w); return }
+                if Layout.maximizeButton(in: f, unified: unified).insetBy(dx: -4, dy: -4).contains(p) {
                     if w.floatingRestore != nil { toggleFloatingVideo(w) } else { toggleMaximize(w) }
                     return
                 }
             }
-            if !w.isFullscreen, p.y < f.minY + Layout.titleBar {
-                if w.showsTabs, clickTabs(w, at: p) { return }
-                if isDouble { toggleMaximize(w) }   // double click on the title bar = maximize / restore
-                return
-            }
-            if w.showsAddressBar, let web = w.webView, !w.isFullscreen, Layout.addressRow(in: f).contains(p) {
+            if w.showsAddressBar, let web = w.webView, !w.isFullscreen, !w.isTitleBarDragPoint(p), Layout.safariBarRow(in: f).contains(p) {
                 clickAddressBar(w, web, at: p)
                 return
             }
-            if w.showsBookmarksBar, !w.isFullscreen, Layout.bookmarksRow(in: f).contains(p) {
+            if w.isTitleBarDragPoint(p) {
+                if !w.showsAddressBar, w.showsTabs, clickTabs(w, at: p) { return }
+                if isDouble { toggleMaximize(w) }   // double click on the title bar = maximize / restore
+                return
+            }
+            if w.showsTabStrip, !w.isFullscreen, Layout.safariTabRow(in: f).contains(p) {
+                if clickTabs(w, at: p) { return }
+                if isDouble { toggleMaximize(w) }
+                return
+            }
+            if w.showsBookmarksBar, !w.isFullscreen, Layout.bookmarksRow(in: f, topOffset: w.bookmarksTopOffset).contains(p) {
                 clickBookmarksBar(w, at: p)
                 return
             }
@@ -2437,15 +3218,8 @@ final class DesktopModel: ObservableObject {
         taskPreviewWork?.cancel()
         taskPreview = nil
         if startButtonRect.contains(p) { showLauncher.toggle(); return }
-        if showDesktopRect.contains(p) { toggleShowDesktop(); return }
-        if navButtonRect(.search).contains(p) { toggleSpotlight(); return }
         if navButtonRect(.recents).contains(p) { toggleRecents(); return }
-        if let r = recordButtonRect, r.contains(p) { ScreenRecorder.shared.stop(); return }
-        if let r = downloadsButtonRect, r.contains(p) { let open = !showDownloads; closePanels(); showDownloads = open; return }
-        if trayRect.contains(p) { showQuickPanel = true; return }
-        if navButtonRect(.home).contains(p) { goHome(); return }
-        if navButtonRect(.back).contains(p) { goBack(); return }
-        if navButtonRect(.keyboard).contains(p) { toggleKeyboard(); return }
+        if trashSlotRect.contains(p) { openFile(Trash.folder); return }
         if workspacesEnabled, let n = (0..<Self.workspaceCount).first(where: { workspaceCellRect($0).contains(p) }) { setWorkspace(n); return }
         switch taskEntry(at: p) {
         case let .pinned(item, nil)?: open(item)
@@ -2456,23 +3230,51 @@ final class DesktopModel: ObservableObject {
         }
     }
 
+    private func clickMenuBar(_ p: CGPoint) {
+        if let item = menuBarItem(at: p) {
+            if activeMenuBarItem == item { contextMenu = nil } else { openMenuBarItem(item) }
+        } else if let r = recordButtonRect, r.contains(p) {
+            ScreenRecorder.shared.stop()
+        } else if let r = downloadsButtonRect, r.contains(p) {
+            let open = !showDownloads
+            closePanels()
+            showDownloads = open
+        } else if navButtonRect(.keyboard).contains(p) {
+            toggleKeyboard()
+        } else if navButtonRect(.search).contains(p) {
+            toggleSpotlight()
+        } else if let r = healthStatusRect, r.contains(p) {
+            closePanels()
+            openPage(.monitor)
+        } else if controlCenterRect.contains(p) {
+            let open = !showQuickPanel
+            closePanels()
+            showQuickPanel = open
+        } else if clockStatusRect.contains(p) {
+            let open = !showNotificationCenter
+            closePanels()
+            showNotificationCenter = open
+        }
+    }
+
     // MARK: Middle click
 
     /// Middle button, as in a desktop browser: on a tab it closes the tab, on a link it opens it in a background tab;
-    /// on a window's taskbar button it closes the window.
+    /// on a window's dock button it closes the window.
     func middleClick() {
         if isLocked || showScreenSaver { noteInput(); return }
         let p = cursor.position
         flashPress()
-        guard quickLook == nil, contextMenu == nil, recents == nil, !showQuickPanel else { return }
-        if p.y >= taskbarHitTop {
+        guard quickLook == nil, contextMenu == nil, recents == nil, !showQuickPanel, !showNotificationCenter, !showAbout, p.y >= menuBarHitBottom else { return }
+        if isOverDock(p) {
             if let w = taskEntry(at: p)?.window { close(w) }
             return
         }
         guard let w = topWindow(at: p), !w.isFullscreen else { return }
-        if w.showsTabs, p.y < w.frame.minY + Layout.titleBar {
+        let overTabs = w.showsTabStrip ? Layout.safariTabRow(in: w.frame).contains(p) : (w.showsTabs && p.y < w.frame.minY + Layout.titleBar)
+        if overTabs {
             let n = w.tabs.count
-            if let i = (0..<n).first(where: { Layout.tabRect($0, count: n, in: w.frame).contains(p) }) { closeTab(i, of: w) }
+            if let i = (0..<n).first(where: { Layout.tabRect($0, count: n, in: w.frame, belowSafariBar: w.showsAddressBar).contains(p) }) { closeTab(i, of: w) }
             return
         }
         guard let web = w.webView, isOverContent(p, of: w) else { return }
@@ -2497,16 +3299,19 @@ final class DesktopModel: ObservableObject {
         fillSuggestion = nil
         if recents != nil { closeRecents(); return }
         if showQuickPanel { showQuickPanel = false; return }
+        if showNotificationCenter { showNotificationCenter = false; return }
+        if showAbout { showAbout = false; return }
 
-        // App menu: an app's menu (open, pin), the menu stays open behind it.
-        if showLauncher, launcherRect.contains(p) {
-            let all = launcherItems
-            if let i = all.indices.first(where: { launcherItemRect($0).contains(p) }) { presentMenu(itemMenu(all[i]), at: p) }
+        // Launchpad item context menu (Open / Pin / Add to desktop).
+        if showLauncher, !isOverDock(p) {
+            let pageItems = launcherPageItems
+            if let i = pageItems.indices.first(where: { launcherItemRect($0).contains(p) }) { presentMenu(itemMenu(pageItems[i]), at: p) }
             return
         }
         showLauncher = false
+        if p.y < menuBarHitBottom { return }
 
-        if p.y >= taskbarHitTop {
+        if isOverDock(p) {
             guard let entry = taskEntry(at: p) else { presentMenu(desktopMenuItems(), at: p); return }
             var menu: [MenuItem] = []
             if let w = entry.window {
@@ -2547,11 +3352,11 @@ final class DesktopModel: ObservableObject {
         }
         if let w = topWindow(at: p) {
             focus(w)
-            if w.showsBookmarksBar, !w.isFullscreen, Layout.bookmarksRow(in: w.frame).contains(p) {
+            if w.showsBookmarksBar, !w.isFullscreen, Layout.bookmarksRow(in: w.frame, topOffset: w.bookmarksTopOffset).contains(p) {
                 presentMenu(bookmarksBarMenu(w, at: p), at: p)
                 return
             }
-            if p.y < w.frame.minY + w.chromeHeight {
+            if w.isTitleBarDragPoint(p) || p.y < w.frame.minY + w.chromeHeight {
                 presentMenu(windowMenuItems(w), at: p)
                 return
             }
@@ -2601,9 +3406,11 @@ final class DesktopModel: ObservableObject {
         let h = items.reduce(Layout.menuPadding * 2) { $0 + $1.height }
         let w = Layout.menuWidth
         var x = p.x, y = p.y
-        if x + w > screenSize.width { x = p.x - w }
-        if y + h > screenSize.height { y = p.y - h }
-        contextMenu = ContextMenu(items: items, frame: CGRect(x: max(0, x), y: max(0, y), width: w, height: h))
+        if x + w > screenSize.width - 8 {
+            x = p.y == Layout.menuBar ? screenSize.width - w - 8 : p.x - w
+        }
+        if y + h > screenSize.height - 8 { y = p.y - h }
+        contextMenu = ContextMenu(items: items, frame: CGRect(x: max(8, x), y: max(menuBarHitBottom, y), width: w, height: h))
         cursor.setStyle(.arrow)
     }
 
@@ -2717,7 +3524,7 @@ final class DesktopModel: ObservableObject {
                 .separator,
             ]
             if w.tabs.count > 1, let i = (0..<w.tabs.count).first(where: {
-                Layout.tabRect($0, count: w.tabs.count, in: w.frame).contains(cursor.position) }) {
+                Layout.tabRect($0, count: w.tabs.count, in: w.frame, belowSafariBar: w.showsAddressBar).contains(cursor.position) }) {
                 items.insert(contentsOf: [
                     MenuItem("Close tab", "xmark.square") { [weak self] in self?.closeTab(i, of: w) },
                 MenuItem("Move tab to a window beside", "rectangle.split.2x1") { [weak self] in
@@ -2881,14 +3688,20 @@ final class DesktopModel: ObservableObject {
         if isLocked || showScreenSaver { noteInput(); return }
         let p = cursor.position
         if showLauncher {
-            if launcherRect.contains(p) { launcherScroll = min(max(0, launcherScroll + dy), launcherMaxScroll) }
+            if launcherPageCount > 1 {
+                if dy > 24 || dx > 24 {
+                    launcherPage = min(launcherPageCount - 1, launcherEffectivePage + 1)
+                } else if dy < -24 || dx < -24 {
+                    launcherPage = max(0, launcherEffectivePage - 1)
+                }
+            }
             return
         }
         if quickLook != nil {
             if quickLookRect.contains(p) { QuickLook.scroll(dx: dx, dy: dy) }
             return
         }
-        guard contextMenu == nil, recents == nil, !showQuickPanel, p.y < taskbarHitTop, let w = topWindow(at: p), isOverContent(p, of: w) else { return }
+        guard contextMenu == nil, recents == nil, !showQuickPanel, !showNotificationCenter, !showAbout, p.y < taskbarHitTop, let w = topWindow(at: p), isOverContent(p, of: w) else { return }
         if let term = w.terminal { term.scroll(dx: dx, dy: dy); return }
         if let process = w.process { process.scroll(at: localPoint(p, in: w), dx: dx, dy: dy); return }
         if let guest = w.guestWindow {
@@ -2925,6 +3738,7 @@ final class DesktopModel: ObservableObject {
         }
         else if Layout.addressField(in: f).contains(p) { w.addressDraft = "" }
         else if Layout.bookmarkButton(in: f).contains(p) { toggleBookmark(w) }
+        else if Layout.safariNewTabButton(in: f).contains(p) { newTab(in: w) }
         else if Layout.browserMenuButton(in: f).contains(p) {
             w.addressDraft = nil
             let b = Layout.browserMenuButton(in: f)
@@ -2955,7 +3769,7 @@ final class DesktopModel: ObservableObject {
 
     private func clickBookmarksBar(_ w: DeskWindow, at p: CGPoint) {
         let marks = Browsing.shared.bookmarks
-        let layout = Layout.bookmarkItems(marks.map(\.title), in: w.frame)
+        let layout = Layout.bookmarkItems(marks.map(\.title), in: w.frame, topOffset: w.bookmarksTopOffset)
         w.addressDraft = nil
         if let i = layout.items.firstIndex(where: { $0.contains(p) }) {
             openBookmark(marks[i], in: w)
@@ -2975,7 +3789,7 @@ final class DesktopModel: ObservableObject {
     private func bookmarksBarMenu(_ w: DeskWindow, at p: CGPoint) -> [MenuItem] {
         let browsing = Browsing.shared
         let marks = browsing.bookmarks
-        let layout = Layout.bookmarkItems(marks.map(\.title), in: w.frame)
+        let layout = Layout.bookmarkItems(marks.map(\.title), in: w.frame, topOffset: w.bookmarksTopOffset)
         var items: [MenuItem] = []
         if let i = layout.items.firstIndex(where: { $0.contains(p) }) {
             let mark = marks[i]
@@ -3025,10 +3839,10 @@ final class DesktopModel: ObservableObject {
 
     /// A click in a web window's tab strip: a tab, its ×, or "+". False if it hit none of them.
     private func clickTabs(_ w: DeskWindow, at p: CGPoint) -> Bool {
-        let f = w.frame, n = w.tabs.count
-        if Layout.newTabRect(count: n, in: f).contains(p) { newTab(in: w); return true }
-        for i in 0..<n where Layout.tabRect(i, count: n, in: f).contains(p) {
-            if Layout.tabCloseRect(i, count: n, in: f).insetBy(dx: -3, dy: -3).contains(p) { closeTab(i, of: w) }
+        let f = w.frame, n = w.tabs.count, below = w.showsAddressBar
+        if Layout.newTabRect(count: n, in: f, belowSafariBar: below).contains(p) { newTab(in: w); return true }
+        for i in 0..<n where Layout.tabRect(i, count: n, in: f, belowSafariBar: below).contains(p) {
+            if Layout.tabCloseRect(i, count: n, in: f, belowSafariBar: below).insetBy(dx: -3, dy: -3).contains(p) { closeTab(i, of: w) }
             else { w.selectTab(i) }
             return true
         }
@@ -3090,7 +3904,10 @@ final class DesktopModel: ObservableObject {
         w.addressDraft = nil
         guard !text.isEmpty else { return }
         let url = Self.url(from: text)
-        if let page = DesktopPage(url) { openPage(page); return }      // iDesk's own apps open in their own window
+        if let page = DesktopPage(url) {
+            if page.opensInBrowserTab, w.isBrowser, !w.isWebApp { w.load(url); return }
+            openPage(page); return
+        }      // iDesk's own apps open in their own window
         w.load(url)
     }
 
@@ -3224,6 +4041,8 @@ final class DesktopModel: ObservableObject {
         if quickLook != nil { quickLook = nil; return }
         if let w = focused, w.findQuery != nil { closeFind(w); return }
         if recents != nil { closeRecents(); return }
+        if showAbout { showAbout = false; return }
+        if showNotificationCenter { showNotificationCenter = false; return }
         if showQuickPanel { showQuickPanel = false; return }
         if contextMenu != nil { contextMenu = nil; return }
         if showLauncher { showLauncher = false; return }
@@ -3265,6 +4084,8 @@ final class DesktopModel: ObservableObject {
         showSpotlight = false
         showClipboard = false
         showQuickPanel = false
+        showNotificationCenter = false
+        showAbout = false
         showShortcuts = false
         showDownloads = false
         showEmoji = false
@@ -3371,7 +4192,9 @@ final class DesktopModel: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
             guard let self else { return }
             let format = UIGraphicsImageRendererFormat()
-            format.scale = view.window?.screen.scale ?? 1
+            // A scaled desktop is laid out smaller than the screen: the picture still gets every pixel.
+            let zoom = ExternalDisplay.screen.map { ExternalDisplay.effectiveScale(forWidth: $0.bounds.width) } ?? 1
+            format.scale = (view.window?.screen.scale ?? 1) * zoom
             let area = rect ?? view.bounds
             guard area.width >= 1, area.height >= 1 else { self.cursor.isHidden = false; return }
             let image = UIGraphicsImageRenderer(bounds: area, format: format).image { _ in
@@ -3446,63 +4269,228 @@ final class DesktopModel: ObservableObject {
         notifications.removeAll { $0.id == n.id }
         banner = nil
         showQuickPanel = false
+        showNotificationCenter = false
         if let app = n.app { openApp(app) }
     }
 
-    var bannerRect: CGRect { CGRect(x: screenSize.width - 340, y: 12, width: 328, height: 72) }
+    var bannerRect: CGRect { CGRect(x: screenSize.width - 340, y: Layout.menuBar + 8, width: 328, height: 72) }
 
-    static let quickTileCount = 4
-    private static let quickPad: CGFloat = 14, quickHeader: CGFloat = 52, quickTile: CGFloat = 64,
-                       quickSlider: CGFloat = 36, quickGap: CGFloat = 12, quickListHeader: CGFloat = 30,
-                       quickRow: CGFloat = 62
+    static let quickTileCount = 6
+    private static let quickPad: CGFloat = 12, quickBentoGap: CGFloat = 10, quickBentoHeight: CGFloat = 156,
+                       quickSliderHeight: CGFloat = 68, quickMediaHeight: CGFloat = 62,
+                       quickListHeader: CGFloat = 28, quickRow: CGFloat = 60
 
     var quickPanelRect: CGRect {
-        let rows = notifications.isEmpty ? 0.7 : CGFloat(min(notifications.count, 5))
-        let h = Self.quickPad * 2 + Self.quickHeader + Self.quickTile + Self.quickGap + Self.quickSlider + Self.quickGap
-            + Self.quickListHeader + rows * Self.quickRow
-        return CGRect(x: screenSize.width - 352, y: taskbarTop - h - 8, width: 344, height: h)
+        let h = Self.quickPad * 2
+            + Self.quickBentoHeight + Self.quickBentoGap
+            + Self.quickSliderHeight + Self.quickBentoGap
+            + Self.quickSliderHeight + Self.quickBentoGap
+            + Self.quickMediaHeight
+        return CGRect(x: screenSize.width - 328, y: Layout.menuBar + 6, width: 320, height: h)
+    }
+
+    /// Left 3-row Bento module inside Control Center (Wi-Fi, Auto-hide Dock, Night Shift).
+    var quickWifiCardRect: CGRect {
+        let r = quickPanelRect
+        return CGRect(x: r.minX + Self.quickPad, y: r.minY + Self.quickPad, width: 143, height: Self.quickBentoHeight)
     }
 
     func quickTileRect(_ i: Int) -> CGRect {
-        let r = quickPanelRect, gap: CGFloat = 6
-        let w = (r.width - Self.quickPad * 2 - gap * CGFloat(Self.quickTileCount - 1)) / CGFloat(Self.quickTileCount)
-        return CGRect(x: r.minX + Self.quickPad + CGFloat(i) * (w + gap), y: r.minY + Self.quickPad + Self.quickHeader,
-                      width: w, height: Self.quickTile)
+        let left = quickWifiCardRect, gap = Self.quickBentoGap, rightX = left.maxX + gap
+        switch i {
+        case 0: // Auto-hide Dock row inside left card
+            return CGRect(x: left.minX, y: left.minY + 52, width: left.width, height: 52)
+        case 1: // Night Shift row inside left card
+            return CGRect(x: left.minX, y: left.minY + 104, width: left.width, height: 52)
+        case 2: // Focus module (right top)
+            return CGRect(x: rightX, y: left.minY, width: 143, height: 70)
+        case 3: // Screen Capture mini card (right bottom-left)
+            return CGRect(x: rightX, y: left.minY + 70 + gap, width: 66.5, height: 76)
+        case 4: // System Settings mini card (right bottom-right)
+            return CGRect(x: rightX + 66.5 + gap, y: left.minY + 70 + gap, width: 66.5, height: 76)
+        default: // Wi-Fi row inside left card
+            return CGRect(x: left.minX, y: left.minY, width: left.width, height: 52)
+        }
     }
 
-    var quickSliderY: CGFloat { quickPanelRect.minY + Self.quickPad + Self.quickHeader + Self.quickTile + Self.quickGap }
-    var brightnessDownRect: CGRect { CGRect(x: quickPanelRect.minX + Self.quickPad, y: quickSliderY, width: 36, height: 36) }
-    var brightnessUpRect: CGRect { CGRect(x: quickPanelRect.maxX - Self.quickPad - 36, y: quickSliderY, width: 36, height: 36) }
-    var notificationsTop: CGFloat { quickSliderY + Self.quickSlider + Self.quickGap }
-    var clearNotificationsRect: CGRect {
-        CGRect(x: quickPanelRect.maxX - Self.quickPad - 90, y: notificationsTop, width: 90, height: 26)
+    var brightnessCardRect: CGRect {
+        let r = quickPanelRect
+        return CGRect(x: r.minX + Self.quickPad, y: quickWifiCardRect.maxY + Self.quickBentoGap,
+                      width: r.width - Self.quickPad * 2, height: Self.quickSliderHeight)
     }
 
-    func notificationRect(_ i: Int) -> CGRect {
-        CGRect(x: quickPanelRect.minX + Self.quickPad, y: notificationsTop + Self.quickListHeader + CGFloat(i) * Self.quickRow,
-               width: quickPanelRect.width - Self.quickPad * 2, height: Self.quickRow - 6)
+    var brightnessBarRect: CGRect {
+        let c = brightnessCardRect
+        return CGRect(x: c.minX + 12, y: c.minY + 34, width: c.width - 24, height: 22)
     }
 
-    func notificationCloseRect(_ i: Int) -> CGRect {
-        let r = notificationRect(i)
-        return CGRect(x: r.maxX - 26, y: r.minY + 6, width: 20, height: 20)
+    var soundCardRect: CGRect {
+        let r = quickPanelRect
+        return CGRect(x: r.minX + Self.quickPad, y: brightnessCardRect.maxY + Self.quickBentoGap,
+                      width: r.width - Self.quickPad * 2, height: Self.quickSliderHeight)
+    }
+
+    var soundBarRect: CGRect {
+        let c = soundCardRect
+        return CGRect(x: c.minX + 12, y: c.minY + 34, width: c.width - 58, height: 22)
+    }
+
+    var soundMuteRect: CGRect {
+        let c = soundCardRect
+        return CGRect(x: c.maxX - 12 - 24, y: c.minY + 33, width: 24, height: 24)
+    }
+
+    var mediaCardRect: CGRect {
+        let r = quickPanelRect
+        return CGRect(x: r.minX + Self.quickPad, y: soundCardRect.maxY + Self.quickBentoGap,
+                      width: r.width - Self.quickPad * 2, height: Self.quickMediaHeight)
+    }
+
+    var mediaPlayRect: CGRect {
+        let c = mediaCardRect
+        return CGRect(x: c.maxX - 72, y: c.midY - 15, width: 30, height: 30)
+    }
+
+    var mediaNextRect: CGRect {
+        let c = mediaCardRect
+        return CGRect(x: c.maxX - 38, y: c.midY - 15, width: 30, height: 30)
     }
 
     private func clickQuickPanel(at p: CGPoint) {
-        guard quickPanelRect.contains(p) else { showQuickPanel = false; return }
+        guard quickPanelRect.contains(p) else {
+            showQuickPanel = false
+            if p.y < menuBarHitBottom && !controlCenterRect.contains(p) { clickMenuBar(p) }
+            return
+        }
         switch (0..<Self.quickTileCount).first(where: { quickTileRect($0).contains(p) }) {
-        case 0?: doNotDisturb.toggle()
-        case 1?: autoHideTaskbar.toggle()
-        case 2?: takeScreenshot()
-        case 3?: showQuickPanel = false; openPage(.settings)
+        case 0?: autoHideTaskbar.toggle()
+        case 1?: NightFilter.mode = (NightFilter.mode == .off) ? .always : .off; objectWillChange.send()
+        case 2?: doNotDisturb.toggle()
+        case 3?: takeScreenshot()
+        case 4?: showQuickPanel = false; openPage(.settings)
+        case 5?: showQuickPanel = false; openMenuBarItem(.wifi)
         default:
-            if brightnessDownRect.contains(p) { externalBrightness = max(0.2, externalBrightness - 0.1) }
-            else if brightnessUpRect.contains(p) { externalBrightness = min(1, externalBrightness + 0.1) }
-            else if clearNotificationsRect.contains(p) { notifications = [] }
-            else if let i = notifications.prefix(5).indices.first(where: { notificationRect($0).contains(p) }) {
-                if notificationCloseRect(i).insetBy(dx: -4, dy: -4).contains(p) { notifications.remove(at: i) }
-                else { openNotification(notifications[i]) }
+            if brightnessBarRect.insetBy(dx: -4, dy: -6).contains(p) {
+                updateQuickSlider(brightness: true, at: p)
+            } else if soundBarRect.insetBy(dx: -4, dy: -6).contains(p) {
+                updateQuickSlider(brightness: false, at: p)
+            } else if soundMuteRect.insetBy(dx: -4, dy: -4).contains(p) {
+                MediaControl.shared.toggleMute()
+            } else if mediaPlayRect.insetBy(dx: -3, dy: -3).contains(p) {
+                MediaControl.shared.playPause()
+            } else if mediaNextRect.insetBy(dx: -3, dy: -3).contains(p) {
+                MediaControl.shared.skipForward()
             }
+        }
+    }
+
+    private func updateQuickSlider(brightness: Bool, at p: CGPoint) {
+        let rect = brightness ? brightnessBarRect : soundBarRect
+        let fraction = min(1, max(0, (p.x - rect.minX) / max(1, rect.width)))
+        if brightness {
+            externalBrightness = min(1, max(0.2, 0.2 + 0.8 * fraction))
+        } else {
+            MediaControl.shared.setVolume(Float(fraction))
+        }
+    }
+
+    // MARK: Notification Center & About modal
+
+    private static let ncWidth: CGFloat = 320, ncPad: CGFloat = 14, ncHeaderHeight: CGFloat = 34, ncCalendarHeight: CGFloat = 186
+
+    var maxVisibleNotifications: Int {
+        let maxHeight = max(360, screenSize.height - Layout.menuBar - 110)
+        let baseHeight = Self.ncPad * 2 + Self.ncHeaderHeight + 10 + Self.ncCalendarHeight + 12 + Self.quickListHeader
+        return max(1, min(5, Int((maxHeight - baseHeight) / Self.quickRow)))
+    }
+
+    var notificationCenterRect: CGRect {
+        let count = min(notifications.count, maxVisibleNotifications)
+        let listH: CGFloat = notifications.isEmpty
+            ? 84
+            : Self.quickListHeader + CGFloat(count) * Self.quickRow
+        let h = Self.ncPad * 2 + Self.ncHeaderHeight + 10 + Self.ncCalendarHeight + 12 + listH
+        return CGRect(x: screenSize.width - Self.ncWidth - 8, y: Layout.menuBar + 6, width: Self.ncWidth, height: h)
+    }
+
+    var ncDndButtonRect: CGRect {
+        let r = notificationCenterRect
+        return CGRect(x: r.maxX - Self.ncPad - 134, y: r.minY + Self.ncPad + 4, width: 64, height: 26)
+    }
+
+    var ncCalendarButtonRect: CGRect {
+        let r = notificationCenterRect
+        return CGRect(x: r.maxX - Self.ncPad - 64, y: r.minY + Self.ncPad + 4, width: 64, height: 26)
+    }
+
+    var ncCalendarCardRect: CGRect {
+        let r = notificationCenterRect
+        return CGRect(x: r.minX + Self.ncPad, y: r.minY + Self.ncPad + Self.ncHeaderHeight + 10,
+                      width: r.width - Self.ncPad * 2, height: Self.ncCalendarHeight)
+    }
+
+    var ncNotificationsTop: CGFloat { ncCalendarCardRect.maxY + 12 }
+
+    var ncClearRect: CGRect {
+        CGRect(x: notificationCenterRect.maxX - Self.ncPad - 76, y: ncNotificationsTop, width: 76, height: 24)
+    }
+
+    func ncNotificationRect(_ i: Int) -> CGRect {
+        CGRect(x: notificationCenterRect.minX + Self.ncPad,
+               y: ncNotificationsTop + Self.quickListHeader + CGFloat(i) * Self.quickRow,
+               width: notificationCenterRect.width - Self.ncPad * 2,
+               height: Self.quickRow - 6)
+    }
+
+    func ncNotificationCloseRect(_ i: Int) -> CGRect {
+        let r = ncNotificationRect(i)
+        return CGRect(x: r.maxX - 26, y: r.minY + 6, width: 20, height: 20)
+    }
+
+    private func clickNotificationCenter(at p: CGPoint) {
+        guard notificationCenterRect.contains(p) else {
+            showNotificationCenter = false
+            if p.y < menuBarHitBottom && !clockStatusRect.contains(p) { clickMenuBar(p) }
+            return
+        }
+        if ncDndButtonRect.contains(p) {
+            doNotDisturb.toggle()
+        } else if ncCalendarButtonRect.contains(p) || ncCalendarCardRect.contains(p) {
+            showNotificationCenter = false
+            openPage(.calendar)
+        } else if !notifications.isEmpty && ncClearRect.contains(p) {
+            notifications = []
+        } else if let i = notifications.prefix(maxVisibleNotifications).indices.first(where: { ncNotificationRect($0).contains(p) }) {
+            if ncNotificationCloseRect(i).insetBy(dx: -4, dy: -4).contains(p) { notifications.remove(at: i) }
+            else { openNotification(notifications[i]) }
+        }
+    }
+
+    var aboutRect: CGRect {
+        let w: CGFloat = 296, h: CGFloat = 328
+        return CGRect(x: ((screenSize.width - w) / 2).rounded(),
+                      y: max(Layout.menuBar + 20, ((screenSize.height - h) / 2).rounded()),
+                      width: w, height: h)
+    }
+
+    var aboutCloseRect: CGRect {
+        let r = aboutRect
+        return CGRect(x: r.minX + 12, y: r.minY + 12, width: 20, height: 20)
+    }
+
+    var aboutSettingsButtonRect: CGRect {
+        let r = aboutRect
+        return CGRect(x: r.midX - 84, y: r.maxY - 46, width: 168, height: 28)
+    }
+
+    private func clickAbout(at p: CGPoint) {
+        if !aboutRect.contains(p) || aboutCloseRect.insetBy(dx: -4, dy: -4).contains(p) {
+            showAbout = false
+            return
+        }
+        if aboutSettingsButtonRect.contains(p) {
+            showAbout = false
+            openPage(.settings)
         }
     }
 
@@ -3701,6 +4689,8 @@ final class DesktopModel: ObservableObject {
         if switcher != nil { switcherCommit?.cancel(); switcher = nil; return }
         if recents != nil { closeRecents(); return }
         if showShortcuts { showShortcuts = false; return }
+        if showAbout { showAbout = false; return }
+        if showNotificationCenter { showNotificationCenter = false; return }
         if showQuickPanel { showQuickPanel = false; return }
         if contextMenu != nil { contextMenu = nil; return }
         if showLauncher { showLauncher = false; return }
@@ -3781,9 +4771,13 @@ final class DesktopModel: ObservableObject {
             for tab in tabs.dropFirst() { win.newTab(tab, activate: false) }
             win.selectTab(min(max(0, s.activeTab ?? 0), win.tabs.count - 1))
         }
+        win.frame = constrainedFrame(win.frame, for: win, in: area)
         if s.maximized {
-            win.restoreFrame = frame
-            win.frame = maximizedFrame
+            win.restoreFrame = win.frame
+            let target = win.fixedWidth != nil
+                ? CGRect(x: win.frame.minX, y: maximizedFrame.minY, width: win.frame.width, height: maximizedFrame.height)
+                : maximizedFrame
+            win.frame = constrainedFrame(target, for: win, in: maximizedFrame)
             win.isMaximized = true
         }
         win.isMinimized = s.minimized
@@ -3882,7 +4876,7 @@ extension DesktopModel {
         let n = CGFloat(TileLayouts.all.count), c = TileLayouts.cell, pad = TileLayouts.padding
         let w = pad * 2 + n * c.width + (n - 1) * TileLayouts.gap
         let h = pad * 2 + TileLayouts.title + c.height - 6
-        return CGRect(x: (screenSize.width - w) / 2, y: 10, width: w, height: h)
+        return CGRect(x: (screenSize.width - w) / 2, y: Layout.menuBar + 8, width: w, height: h)
     }
 
     func tileCellRect(_ layout: Int) -> CGRect {
@@ -3959,7 +4953,7 @@ extension DesktopModel {
 
     func newSticky(at point: CGPoint? = nil) {
         let p = point ?? CGPoint(x: screenSize.width / 2 - 120, y: screenSize.height / 3)
-        let x = min(max(8, p.x), screenSize.width - 250), y = min(max(8, p.y), taskbarTop - 220)
+        let x = min(max(8, p.x), screenSize.width - 250), y = min(max(Layout.menuBar + 8, p.y), taskbarTop - 220)
         let note = StickyNote(x: Double(x), y: Double(y), color: stickies.count % StickyNote.colors.count)
         stickies.append(note)
         editingSticky = note.id

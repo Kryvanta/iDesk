@@ -381,17 +381,20 @@ struct SpotlightView: View {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(verbatim: res.title).font(.system(size: 15, weight: res.kind == .answer ? .semibold : .regular)).lineLimit(1)
                         if !res.subtitle.isEmpty {
-                            Text(verbatim: res.subtitle).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1)
+                            Text(verbatim: res.subtitle).font(.system(size: 11))
+                                .foregroundStyle(selected ? .white.opacity(0.85) : .secondary).lineLimit(1)
                         }
                     }
                     Spacer(minLength: 8)
-                    Text(res.label).font(.system(size: 11, weight: .medium)).foregroundStyle(.secondary)
-                    if selected { Text(verbatim: "↵").font(.system(size: 13, weight: .semibold)).foregroundStyle(.secondary) }
+                    Text(res.label).font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(selected ? .white.opacity(0.85) : .secondary)
+                    if selected { Text(verbatim: "↵").font(.system(size: 13, weight: .semibold)).foregroundStyle(.white) }
                 }
+                .foregroundStyle(selected ? .white : .primary)
                 .padding(.horizontal, 10)
                 .frame(width: t.width, height: t.height)
                 .background(RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .fill(selected ? Color.accentColor.opacity(0.55) : hovered ? Color.white.opacity(0.1) : .clear))
+                    .fill(selected ? Color(red: 0.04, green: 0.48, blue: 1.0) : hovered ? Color.white.opacity(0.1) : .clear))
                 .offset(x: t.minX - r.minX, y: t.minY - r.minY)
             }
             if model.spotlightQuery.isEmpty {
@@ -411,6 +414,9 @@ struct SpotlightView: View {
             AppIcon(shortcut: s, size: 28)
         } else if let image = res.image {
             Image(uiImage: image).resizable().clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+        } else if let w = model.windows.first(where: { $0.title == res.title && $0.symbol == res.symbol }),
+                  let builtIn = BuiltInAppIcon(window: w) {
+            MacBuiltInIcon(kind: builtIn, size: 28)
         } else {
             Image(systemName: res.symbol).font(.system(size: 17, weight: .medium))
                 .foregroundStyle(res.kind == .bookmark ? Color.yellow : res.kind == .answer ? Color.accentColor : Color.primary)
