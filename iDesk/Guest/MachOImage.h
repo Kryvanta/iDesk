@@ -20,7 +20,7 @@ static inline void MachOTextRange(const struct mach_header *header, intptr_t sli
 
 /// A code address without its pointer-authentication signature. XPACLRI clears exactly the bits the hardware uses
 /// for it, which depend on the size of the address space: a fixed mask cut real addresses of apps loaded high in
-/// memory (iOS 27), so their frames and their code went unrecognized. Without PAC it changes nothing.
+/// memory (modern iOS), so their frames and their code went unrecognized. Without PAC it changes nothing.
 static inline uintptr_t StripPointerAuth(uintptr_t address) {
 #if defined(__arm64__)
     __asm__ volatile("mov x16, x30\n\tmov x30, %0\n\thint #7\n\tmov %0, x30\n\tmov x30, x16"
