@@ -22,7 +22,7 @@ struct SetupCheckView: View {
         list.append(Item(state: major >= 17 ? .ok : .warn,
                          title: String(localized: "iOS \(UIDevice.current.systemVersion)"),
                          detail: major >= 17 ? String(localized: "iDesk needs iOS 17 or later: this iPhone has it.")
-                                             : String(localized: "iDesk needs iOS 17 or later. Update in Settings → General → Software Update.")))
+                                             : String(localized: "iDesk needs iOS 17 or later. Update in Settings -> General -> Software Update.")))
         if model.isExternalConnected {
             let size = model.screenSize
             list.append(Item(state: .ok, title: String(localized: "Display connected"),
@@ -30,16 +30,16 @@ struct SetupCheckView: View {
                                  : String(localized: "The desktop is on the display (\(Int(size.width)) × \(Int(size.height))).")))
         } else {
             list.append(Item(state: .warn, title: String(localized: "No display yet"),
-                             detail: Device.words(String(localized: "USB-C iPhone: a USB-C → HDMI cable (or a USB-C cable to a monitor with a USB-C video input). Lightning iPhone: Apple's Lightning → HDMI adapter. No cable: Control Center → Screen Mirroring → an Apple TV, an AirPlay TV or a Mac. Laptop: the “Use a laptop as the display” button."))))
+                             detail: Device.words(String(localized: "USB-C iPhone: a USB-C -> HDMI cable (or a USB-C cable to a monitor with a USB-C video input). Lightning iPhone: Apple's Lightning -> HDMI adapter. No cable: Control Center -> Screen Mirroring -> an Apple TV, an AirPlay TV or a Mac. Laptop: the “Use a laptop as the display” button."))))
         }
         list.append(Item(state: devices.keyboardConnected ? .ok : .info,
                          title: devices.keyboardConnected ? String(localized: "Keyboard connected") : String(localized: "No keyboard"),
                          detail: devices.keyboardConnected ? String(localized: "Typing goes to the desktop.")
-                             : String(localized: "Not needed: type in the field at the bottom of the iPhone. A Bluetooth keyboard pairs in Settings → Bluetooth.")))
+                             : String(localized: "Not needed: type in the field at the bottom of the iPhone. A Bluetooth keyboard pairs in Settings -> Bluetooth.")))
         list.append(Item(state: devices.mouseConnected ? .ok : .info,
                          title: devices.mouseConnected ? String(localized: "Mouse connected") : String(localized: "No mouse"),
-                         detail: devices.mouseConnected ? String(localized: "If the pointer doesn't move, turn on AssistiveTouch: Settings → Accessibility → Touch → AssistiveTouch.")
-                             : String(localized: "Not needed: the iPhone is the trackpad. For a mouse, pair it in Settings → Bluetooth with AssistiveTouch on (Accessibility → Touch).")))
+                         detail: devices.mouseConnected ? String(localized: "If the pointer doesn't move, turn on AssistiveTouch: Settings -> Accessibility -> Touch -> AssistiveTouch.")
+                             : String(localized: "Not needed: the iPhone is the trackpad. For a mouse, pair it in Settings -> Bluetooth with AssistiveTouch on (Accessibility -> Touch).")))
         let free = Self.freeSpace
         if free > 0 {
             list.append(Item(state: free < 5 << 30 ? .warn : .ok,
@@ -62,7 +62,7 @@ struct SetupCheckView: View {
                              detail: String(localized: "On the Apps page, tap “Install new apps into iDesk” and pick your signing app: iDesk is signed again with the apps inside.")))
         } else {
             list.append(Item(state: .info, title: String(localized: "\(store.apps.count) iOS apps"),
-                             detail: String(localized: "iOS apps come from decrypted IPA files: Apps → Add IPA files. The Apps page lists which apps others got working.")))
+                             detail: String(localized: "iOS apps come from decrypted IPA files: Apps -> Add IPA files. The Apps page lists which apps others got working.")))
         }
         if let app = model.problemApp {
             list.append(Item(state: .warn, title: String(localized: "\(app) closed iDesk last time"),
@@ -70,7 +70,7 @@ struct SetupCheckView: View {
         }
         if let r = updates.available {
             list.append(Item(state: .info, title: String(localized: "iDesk \(r.version) is available"),
-                             detail: String(localized: "Settings → Help → Update: your apps stay.")))
+                             detail: String(localized: "Settings -> Help -> Update: your apps stay.")))
         }
         return list
     }

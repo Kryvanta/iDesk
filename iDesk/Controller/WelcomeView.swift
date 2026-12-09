@@ -22,13 +22,13 @@ struct WelcomeView: View {
 
     private let pages: [Page] = [
         Page(symbol: "display", title: "Connect a display", lines: [
-            "Plug the iPhone into a monitor or TV with a USB-C → HDMI or DisplayPort cable (or a USB-C hub).",
+            "Plug the iPhone into a monitor or TV with a USB-C -> HDMI or DisplayPort cable (or a USB-C hub).",
             "A hub with a power port charges the iPhone while you work.",
             "The desktop appears on the display; the iPhone becomes its trackpad and keyboard.",
             "Keep iDesk open on the iPhone while you work: locking it or opening another app pauses the desktop.",
         ]),
         Page(symbol: "checklist", title: "What opens on the desktop", lines: [
-            "Websites and web apps, in windows with tabs: YouTube, Gmail, Google Docs, Facebook, Zalo Web…",
+            "Websites and web apps, in windows with tabs: YouTube, Gmail, Google Docs, Facebook, Zalo Web...",
             "Files: downloads, photos, PDFs, videos and text files, with a text editor.",
             "Apps installed from the App Store can't appear: iOS doesn't let one app show another app's screen.",
             "iOS apps run only from decrypted IPA files added to iDesk (next page). Not every app works inside it.",
@@ -39,8 +39,8 @@ struct WelcomeView: View {
             "Three fingers: up for recent apps, down for the desktop, tap to go back.",
         ]),
         Page(symbol: "keyboard", title: "Keyboard and mouse", lines: [
-            "A Bluetooth keyboard works right away: pair it in the iPhone's Settings → Bluetooth.",
-            "On iPhone a mouse goes through AssistiveTouch: Settings → Accessibility → Touch → AssistiveTouch, then pair the mouse.",
+            "A Bluetooth keyboard works right away: pair it in the iPhone's Settings -> Bluetooth.",
+            "On iPhone a mouse goes through AssistiveTouch: Settings -> Accessibility -> Touch -> AssistiveTouch, then pair the mouse.",
             "Or type on the iPhone: the field at the bottom (any language), or Live typing for each key.",
         ]),
         Page(symbol: "shippingbox", title: "Adding an iOS app", lines: [

@@ -148,7 +148,7 @@ final class RemoteDisplay: ObservableObject {
     private func listenerChanged(_ state: NWListener.State) {
         guard case .failed(let error) = state else { return }
         DispatchQueue.main.async {
-            self.failure = String(localized: "Could not start: \(error.localizedDescription). Allow iDesk to use the local network in the iPhone's Settings → Privacy & Security → Local Network.")
+            self.failure = String(localized: "Could not start: \(error.localizedDescription). Allow iDesk to use the local network in the iPhone's Settings -> Privacy & Security -> Local Network.")
         }
     }
 

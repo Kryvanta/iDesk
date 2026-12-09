@@ -617,7 +617,7 @@ final class GuestStore: ObservableObject {
                 NSLog("[iDesk] %@: removed libraries replaced by libc++: %@", url.lastPathComponent, paths.joined(separator: ", "))
             }
             if let names = try? ImportWeakener.weakenMissingSystemImports(at: url), !names.isEmpty {
-                let shown = names.prefix(40).joined(separator: ", ") + (names.count > 40 ? " … (\(names.count) in all)" : "")
+                let shown = names.prefix(40).joined(separator: ", ") + (names.count > 40 ? " ... (\(names.count) in all)" : "")
                 NSLog("[iDesk] %@: marked weak %@", url.lastPathComponent, shown)
             }
         }
@@ -692,7 +692,7 @@ final class GuestStore: ObservableObject {
             case .needsInstall(let name):
                 return String(localized: "“\(name)” is not installed into iDesk yet. iOS only runs code inside an installed app: tap the box button -> “Install new apps into iDesk”, pick your signing app, then sign and install as usual. Reopen iDesk and it runs.")
             case .noCertificate(let name):
-                return String(localized: "“\(name)” is not signed because iDesk has no certificate. Tap the box button → Import certificate and choose the certificate .zip (the one you used to install iDesk). You only need to do this once.")
+                return String(localized: "“\(name)” is not signed because iDesk has no certificate. Tap the box button -> Import certificate and choose the certificate .zip (the one you used to install iDesk). You only need to do this once.")
             case let .teamMismatch(cert, idesk):
                 return String(localized: "The imported certificate (Team \(cert)) differs from the one signing iDesk (Team \(idesk)). iOS only loads apps signed by the same Team as iDesk. Re-sign iDesk in your signing app with this certificate, or import the certificate used to sign iDesk.")
             }

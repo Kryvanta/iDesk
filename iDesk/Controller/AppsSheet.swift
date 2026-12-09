@@ -332,13 +332,13 @@ struct AppsSheet: View {
             var line = String(localized: "Profile: \(profile.name)")
             if let date = profile.expiration { line += String(localized: ", expires \(date.formatted(date: .numeric, time: .omitted))") }
             lines.append(line)
-            if profile.isExpired { lines.append(String(localized: "⚠️ The profile has expired.")) }
+            if profile.isExpired { lines.append(String(localized: "The profile has expired.")) }
         }
         if signing.profileMatchesCertificate == false {
-            lines.append(String(localized: "⚠️ The .mobileprovision file does not match this certificate."))
+            lines.append(String(localized: "The .mobileprovision file does not match this certificate."))
         }
         if signing.matchesOwnTeam == false {
-            lines.append(String(localized: "⚠️ The Team ID differs from the certificate signing iDesk (\(signing.ownTeamID ?? "?")); iOS will refuse to load apps. Sign iDesk in your signing app with this same certificate."))
+            lines.append(String(localized: "The Team ID differs from the certificate signing iDesk (\(signing.ownTeamID ?? "?")); iOS will refuse to load apps. Sign iDesk in your signing app with this same certificate."))
         }
         return lines.joined(separator: "\n\n")
     }

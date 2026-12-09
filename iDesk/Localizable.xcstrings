@@ -71,22 +71,6 @@
         }
       }
     },
-    "%@ is quitting: open iDesk again to go on.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đang tắt hẳn %@: mở lại iDesk để dùng tiếp."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在彻底退出 %@：请重新打开 iDesk 以继续使用。"
-          }
-        }
-      }
-    },
     "%@ quit. iDesk and your other apps keep running.": {
       "localizations": {
         "zh-Hans": {
@@ -364,18 +348,18 @@
         }
       }
     },
-    "A Bluetooth keyboard works right away: pair it in the iPhone's Settings → Bluetooth.": {
+    "A Bluetooth keyboard works right away: pair it in the iPhone's Settings -> Bluetooth.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bàn phím Bluetooth dùng được ngay: ghép nối trong Cài đặt → Bluetooth của iPhone."
+            "value": "Bàn phím Bluetooth dùng được ngay: ghép nối trong Cài đặt -> Bluetooth của iPhone."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "蓝牙键盘可直接使用：在 iPhone 的“设置”→“蓝牙”中配对即可。"
+            "value": "蓝牙键盘可直接使用：在 iPhone 的“设置”->“蓝牙”中配对即可。"
           }
         }
       }
@@ -902,18 +886,18 @@
         }
       }
     },
-    "Adding your apps… %lld%%": {
+    "Adding your apps... %lld%%": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đang gộp các app của bạn… %lld%%"
+            "value": "Đang gộp các app của bạn... %lld%%"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "正在打包您的应用… %lld%%"
+            "value": "正在打包您的应用... %lld%%"
           }
         }
       }
@@ -946,22 +930,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "地址栏"
-          }
-        }
-      }
-    },
-    "Adjust external display resolution, brightness, page zoom, and TV mode.": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "调整外接显示器分辨率、亮度、网页缩放和电视模式。"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Điều chỉnh độ phân giải màn hình ngoài, độ sáng, thu phóng trang và chế độ TV."
           }
         }
       }
@@ -1102,22 +1070,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "全部媒体"
-          }
-        }
-      }
-    },
-    "All apps": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tất cả app"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "全部应用"
           }
         }
       }
@@ -1592,18 +1544,18 @@
         }
       }
     },
-    "AssistiveTouch can give the right and middle buttons to its own menu: Settings → Accessibility → Touch → AssistiveTouch → Devices lets you change what they do.": {
+    "AssistiveTouch can give the right and middle buttons to its own menu: Settings -> Accessibility -> Touch -> AssistiveTouch -> Devices lets you change what they do.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "AssistiveTouch có thể dùng nút phải và nút giữa cho menu riêng của nó: vào Cài đặt → Trợ năng → Cảm ứng → AssistiveTouch → Thiết bị để đổi chức năng các nút."
+            "value": "AssistiveTouch có thể dùng nút phải và nút giữa cho menu riêng của nó: vào Cài đặt -> Trợ năng -> Cảm ứng -> AssistiveTouch -> Thiết bị để đổi chức năng các nút."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "辅助触控可能会将鼠标右键和中键分配给其自带菜单：前往“设置”→“辅助功能”→“触控”→“辅助触控”→“设备”可更改按键功能。"
+            "value": "辅助触控可能会将鼠标右键和中键分配给其自带菜单：前往“设置”->“辅助功能”->“触控”->“辅助触控”->“设备”可更改按键功能。"
           }
         }
       }
@@ -2440,22 +2392,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "证书管理已在 iPhone 屏幕上打开。"
-          }
-        }
-      }
-    },
-    "Change Wallpaper": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đổi hình nền"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "更改墙纸"
           }
         }
       }
@@ -3476,22 +3412,6 @@
         }
       }
     },
-    "Configure the taskbar, desktop icons, widgets, and hot corners.": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "配置任务栏、桌面图标、小组件和触发角。"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cấu hình thanh tác vụ, biểu tượng màn hình, tiện ích và góc nóng."
-          }
-        }
-      }
-    },
     "Connect": {
       "localizations": {
         "vi": {
@@ -4330,18 +4250,18 @@
         }
       }
     },
-    "Could not start: %@. Allow iDesk to use the local network in the iPhone's Settings → Privacy & Security → Local Network.": {
+    "Could not start: %@. Allow iDesk to use the local network in the iPhone's Settings -> Privacy & Security -> Local Network.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Không khởi động được: %@. Cho phép iDesk dùng mạng cục bộ trong Cài đặt iPhone → Quyền riêng tư & Bảo mật → Mạng cục bộ."
+            "value": "Không khởi động được: %@. Cho phép iDesk dùng mạng cục bộ trong Cài đặt iPhone -> Quyền riêng tư & Bảo mật -> Mạng cục bộ."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "无法启动：%@。请在 iPhone 的“设置”→“隐私与安全性”→“本地网络”中允许 iDesk 访问本地网络。"
+            "value": "无法启动：%@。请在 iPhone 的“设置”->“隐私与安全性”->“本地网络”中允许 iDesk 访问本地网络。"
           }
         }
       }
@@ -5144,34 +5064,34 @@
         }
       }
     },
-    "Downloading iDesk %@…": {
+    "Downloading iDesk %@...": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đang tải iDesk %@…"
+            "value": "Đang tải iDesk %@..."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "正在下载 iDesk %@…"
+            "value": "正在下载 iDesk %@..."
           }
         }
       }
     },
-    "Downloading… %lld%%": {
+    "Downloading... %lld%%": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đang tải… %lld%%"
+            "value": "Đang tải... %lld%%"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "正在下载… %lld%%"
+            "value": "正在下载... %lld%%"
           }
         }
       }
@@ -6414,22 +6334,6 @@
         }
       }
     },
-    "Hide Dock": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ẩn Dock"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "隐藏程序坞"
-          }
-        }
-      }
-    },
     "Hide Others": {
       "localizations": {
         "vi": {
@@ -6458,22 +6362,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "隐藏书签栏"
-          }
-        }
-      }
-    },
-    "Hide taskbar": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ẩn thanh tác vụ"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "隐藏任务栏"
           }
         }
       }
@@ -6666,18 +6554,18 @@
         }
       }
     },
-    "If the pointer doesn't move, turn on AssistiveTouch: Settings → Accessibility → Touch → AssistiveTouch.": {
+    "If the pointer doesn't move, turn on AssistiveTouch: Settings -> Accessibility -> Touch -> AssistiveTouch.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nếu con trỏ không chạy, bật AssistiveTouch: Cài đặt → Trợ năng → Cảm ứng → AssistiveTouch."
+            "value": "Nếu con trỏ không chạy, bật AssistiveTouch: Cài đặt -> Trợ năng -> Cảm ứng -> AssistiveTouch."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "如果指针不动，请开启辅助触控：设置 → 辅助功能 → 触控 → 辅助触控。"
+            "value": "如果指针不动，请开启辅助触控：设置 -> 辅助功能 -> 触控 -> 辅助触控。"
           }
         }
       }
@@ -8762,22 +8650,6 @@
         }
       }
     },
-    "New Window": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cửa sổ mới"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "新窗口"
-          }
-        }
-      }
-    },
     "New event": {
       "localizations": {
         "zh-Hans": {
@@ -9264,22 +9136,6 @@
         }
       }
     },
-    "No iOS apps yet: add them from IPA files": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chưa có app iOS: thêm từ file IPA"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "暂无 iOS 应用：可通过 IPA 文件添加"
-          }
-        }
-      }
-    },
     "No images in Files": {
       "localizations": {
         "en": {
@@ -9406,22 +9262,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "暂无备忘录。"
-          }
-        }
-      }
-    },
-    "No notifications": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không có thông báo"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "无通知"
           }
         }
       }
@@ -9620,34 +9460,34 @@
         }
       }
     },
-    "Not needed: the iPhone is the trackpad. For a mouse, pair it in Settings → Bluetooth with AssistiveTouch on (Accessibility → Touch).": {
+    "Not needed: the iPhone is the trackpad. For a mouse, pair it in Settings -> Bluetooth with AssistiveTouch on (Accessibility -> Touch).": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Không bắt buộc: iPhone là trackpad. Muốn dùng chuột thì ghép trong Cài đặt → Bluetooth và bật AssistiveTouch (Trợ năng → Cảm ứng)."
+            "value": "Không bắt buộc: iPhone là trackpad. Muốn dùng chuột thì ghép trong Cài đặt -> Bluetooth và bật AssistiveTouch (Trợ năng -> Cảm ứng)."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "并非必需：iPhone 本身就是触控板。如需使用鼠标，请在“设置”→“蓝牙”中配对，并开启辅助触控（辅助功能 → 触控）。"
+            "value": "并非必需：iPhone 本身就是触控板。如需使用鼠标，请在“设置”->“蓝牙”中配对，并开启辅助触控（辅助功能 -> 触控）。"
           }
         }
       }
     },
-    "Not needed: type in the field at the bottom of the iPhone. A Bluetooth keyboard pairs in Settings → Bluetooth.": {
+    "Not needed: type in the field at the bottom of the iPhone. A Bluetooth keyboard pairs in Settings -> Bluetooth.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Không bắt buộc: gõ ở ô dưới cùng màn hình iPhone. Bàn phím Bluetooth thì ghép trong Cài đặt → Bluetooth."
+            "value": "Không bắt buộc: gõ ở ô dưới cùng màn hình iPhone. Bàn phím Bluetooth thì ghép trong Cài đặt -> Bluetooth."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "并非必需：可在 iPhone 底部的输入框中输入。蓝牙键盘请在“设置”→“蓝牙”中配对。"
+            "value": "并非必需：可在 iPhone 底部的输入框中输入。蓝牙键盘请在“设置”->“蓝牙”中配对。"
           }
         }
       }
@@ -9861,18 +9701,18 @@
         }
       }
     },
-    "On iPhone a mouse goes through AssistiveTouch: Settings → Accessibility → Touch → AssistiveTouch, then pair the mouse.": {
+    "On iPhone a mouse goes through AssistiveTouch: Settings -> Accessibility -> Touch -> AssistiveTouch, then pair the mouse.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trên iPhone, chuột đi qua AssistiveTouch: Cài đặt → Trợ năng → Cảm ứng → AssistiveTouch, rồi ghép nối chuột."
+            "value": "Trên iPhone, chuột đi qua AssistiveTouch: Cài đặt -> Trợ năng -> Cảm ứng -> AssistiveTouch, rồi ghép nối chuột."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在 iPhone 上使用鼠标需通过辅助触控：设置 → 辅助功能 → 触控 → 辅助触控，然后配对鼠标。"
+            "value": "在 iPhone 上使用鼠标需通过辅助触控：设置 -> 辅助功能 -> 触控 -> 辅助触控，然后配对鼠标。"
           }
         }
       }
@@ -10663,12 +10503,12 @@
         }
       }
     },
-    "Plug the iPhone into a monitor or TV with a USB-C → HDMI or DisplayPort cable (or a USB-C hub).": {
+    "Plug the iPhone into a monitor or TV with a USB-C -> HDMI or DisplayPort cable (or a USB-C hub).": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cắm iPhone vào màn hình hoặc TV bằng cáp USB-C → HDMI hoặc DisplayPort (hoặc hub USB-C)."
+            "value": "Cắm iPhone vào màn hình hoặc TV bằng cáp USB-C -> HDMI hoặc DisplayPort (hoặc hub USB-C)."
           }
         },
         "zh-Hans": {
@@ -12909,18 +12749,18 @@
         }
       }
     },
-    "Settings → Help → Update: your apps stay.": {
+    "Settings -> Help -> Update: your apps stay.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cài đặt → Trợ giúp → Cập nhật: app của bạn vẫn còn."
+            "value": "Cài đặt -> Trợ giúp -> Cập nhật: app của bạn vẫn còn."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "设置 → 帮助 → 更新：您安装的应用会保留。"
+            "value": "设置 -> 帮助 -> 更新：您安装的应用会保留。"
           }
         }
       }
@@ -13841,38 +13681,6 @@
         }
       }
     },
-    "TV mode": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chế độ TV"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "电视模式"
-          }
-        }
-      }
-    },
-    "TV mode: 720p, larger text and icons. Pick Automatic under Resolution to go back.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chế độ TV: 720p, chữ và biểu tượng to hơn. Chọn Tự động ở mục Độ phân giải để quay lại."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "电视模式：720p，更大的文字和图标。在“分辨率”中选择“自动”即可恢复。"
-          }
-        }
-      }
-    },
     "Tablet size": {
       "localizations": {
         "vi": {
@@ -14152,6 +13960,22 @@
         }
       }
     },
+    "The .mobileprovision file does not match this certificate.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File .mobileprovision không đi với chứng chỉ này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".mobileprovision 文件与此证书不匹配。"
+          }
+        }
+      }
+    },
     "The Apple WWDR intermediate certificate is missing (not in the .p12 file nor in iDesk’s signature). iOS may reject the signature.": {
       "localizations": {
         "vi": {
@@ -14212,6 +14036,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "模拟器无需证书。"
+          }
+        }
+      }
+    },
+    "The Team ID differs from the certificate signing iDesk (%@); iOS will refuse to load apps. Sign iDesk in your signing app with this same certificate.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Team ID khác chứng chỉ đang ký iDesk (%@), iOS sẽ từ chối nạp app. Hãy ký iDesk trong app ký của bạn bằng chính chứng chỉ này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 Team ID 与签名 iDesk 的证书（%@）不同，iOS 将拒绝加载应用。请在您的签名应用中使用同一证书重新签名 iDesk。"
           }
         }
       }
@@ -14760,6 +14600,22 @@
         }
       }
     },
+    "The profile has expired.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hồ sơ đã hết hạn."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "描述文件已过期。"
+          }
+        }
+      }
+    },
     "The recording could not be saved.": {
       "localizations": {
         "vi": {
@@ -15284,22 +15140,6 @@
         }
       }
     },
-    "Type an address or search": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nhập địa chỉ hoặc tìm kiếm"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "输入网址或搜索"
-          }
-        }
-      }
-    },
     "Type text to send to the page": {
       "localizations": {
         "vi": {
@@ -15312,22 +15152,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "输入要发送到页面的文字"
-          }
-        }
-      }
-    },
-    "Type to search": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gõ để tìm"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "输入以搜索"
           }
         }
       }
@@ -15380,18 +15204,18 @@
         }
       }
     },
-    "USB-C iPhone: a USB-C → HDMI cable (or a USB-C cable to a monitor with a USB-C video input). Lightning iPhone: Apple's Lightning → HDMI adapter. No cable: Control Center → Screen Mirroring → an Apple TV, an AirPlay TV or a Mac. Laptop: the “Use a laptop as the display” button.": {
+    "USB-C iPhone: a USB-C -> HDMI cable (or a USB-C cable to a monitor with a USB-C video input). Lightning iPhone: Apple's Lightning -> HDMI adapter. No cable: Control Center -> Screen Mirroring -> an Apple TV, an AirPlay TV or a Mac. Laptop: the “Use a laptop as the display” button.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "iPhone cổng USB-C: cáp USB-C → HDMI (hoặc cáp USB-C nối thẳng màn hình có cổng USB-C nhận hình). iPhone cổng Lightning: bộ chuyển Lightning → HDMI của Apple. Không có cáp: Trung tâm điều khiển → Phản chiếu màn hình → Apple TV, TV có AirPlay hoặc máy Mac. Laptop: nút “Dùng laptop làm màn hình”."
+            "value": "iPhone cổng USB-C: cáp USB-C -> HDMI (hoặc cáp USB-C nối thẳng màn hình có cổng USB-C nhận hình). iPhone cổng Lightning: bộ chuyển Lightning -> HDMI của Apple. Không có cáp: Trung tâm điều khiển -> Phản chiếu màn hình -> Apple TV, TV có AirPlay hoặc máy Mac. Laptop: nút “Dùng laptop làm màn hình”."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "USB-C 接口的 iPhone：使用 USB-C → HDMI 线缆（或直接连接支持 USB-C 视频输入的显示器）。闪电接口的 iPhone：使用 Apple 闪电转数字影音转换器。无线连接：控制中心 → 屏幕镜像 → 选择 Apple TV、支持隔空播放的电视或 Mac。笔记本电脑：点击“用笔记本电脑作显示器”按钮。"
+            "value": "USB-C 接口的 iPhone：使用 USB-C -> HDMI 线缆（或直接连接支持 USB-C 视频输入的显示器）。闪电接口的 iPhone：使用 Apple 闪电转数字影音转换器。无线连接：控制中心 -> 屏幕镜像 -> 选择 Apple TV、支持隔空播放的电视或 Mac。笔记本电脑：点击“用笔记本电脑作显示器”按钮。"
           }
         }
       }
@@ -16066,18 +15890,18 @@
         }
       }
     },
-    "Websites and web apps, in windows with tabs: YouTube, Gmail, Google Docs, Facebook, Zalo Web…": {
+    "Websites and web apps, in windows with tabs: YouTube, Gmail, Google Docs, Facebook, Zalo Web...": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trang web và web app, trong cửa sổ có tab: YouTube, Gmail, Google Docs, Facebook, Zalo Web…"
+            "value": "Trang web và web app, trong cửa sổ có tab: YouTube, Gmail, Google Docs, Facebook, Zalo Web..."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "网站和网页应用，在带标签页的窗口中运行：YouTube、Gmail、Google 文档、Facebook、微信网页版等…"
+            "value": "网站和网页应用，在带标签页的窗口中运行：YouTube、Gmail、Google 文档、Facebook、微信网页版等..."
           }
         }
       }
@@ -16635,18 +16459,18 @@
         }
       }
     },
-    "iDesk %@ is available: Settings → Help to download it.": {
+    "iDesk %@ is available: Settings -> Help to download it.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đã có iDesk %@: vào Cài đặt → Trợ giúp để tải về."
+            "value": "Đã có iDesk %@: vào Cài đặt -> Trợ giúp để tải về."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "iDesk %@ 已发布：请前往“设置”→“帮助”下载。"
+            "value": "iDesk %@ 已发布：请前往“设置”->“帮助”下载。"
           }
         }
       }
@@ -16779,18 +16603,18 @@
         }
       }
     },
-    "iDesk needs iOS 17 or later. Update in Settings → General → Software Update.": {
+    "iDesk needs iOS 17 or later. Update in Settings -> General -> Software Update.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "iDesk cần iOS 17 trở lên. Cập nhật trong Cài đặt → Cài đặt chung → Cập nhật phần mềm."
+            "value": "iDesk cần iOS 17 trở lên. Cập nhật trong Cài đặt -> Cài đặt chung -> Cập nhật phần mềm."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "iDesk 需要 iOS 17 或更高版本。请在“设置”→“通用”→“软件更新”中更新。"
+            "value": "iDesk 需要 iOS 17 或更高版本。请在“设置”->“通用”->“软件更新”中更新。"
           }
         }
       }
@@ -16903,18 +16727,18 @@
         }
       }
     },
-    "iOS apps come from decrypted IPA files: Apps → Add IPA files. The Apps page lists which apps others got working.": {
+    "iOS apps come from decrypted IPA files: Apps -> Add IPA files. The Apps page lists which apps others got working.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "App iOS lấy từ file IPA đã giải mã: Ứng dụng → Thêm file IPA. Trang Ứng dụng có danh sách app mọi người đã chạy được."
+            "value": "App iOS lấy từ file IPA đã giải mã: Ứng dụng -> Thêm file IPA. Trang Ứng dụng có danh sách app mọi người đã chạy được."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS 应用来自已解密的 IPA 文件：前往“应用”→“添加 IPA 文件”。“应用”页面列出了其他人测试可用的应用。"
+            "value": "iOS 应用来自已解密的 IPA 文件：前往“应用”->“添加 IPA 文件”。“应用”页面列出了其他人测试可用的应用。"
           }
         }
       }
@@ -17015,18 +16839,18 @@
         }
       }
     },
-    "iOS reports no mouse to iDesk. On iPhone a mouse is turned on by AssistiveTouch: Settings → Accessibility → Touch → AssistiveTouch, then connect the mouse.": {
+    "iOS reports no mouse to iDesk. On iPhone a mouse is turned on by AssistiveTouch: Settings -> Accessibility -> Touch -> AssistiveTouch, then connect the mouse.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS không báo chuột nào cho iDesk. Trên iPhone, chuột được bật bằng AssistiveTouch: Cài đặt → Trợ năng → Cảm ứng → AssistiveTouch, rồi kết nối chuột."
+            "value": "iOS không báo chuột nào cho iDesk. Trên iPhone, chuột được bật bằng AssistiveTouch: Cài đặt -> Trợ năng -> Cảm ứng -> AssistiveTouch, rồi kết nối chuột."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS 未向 iDesk 报告任何鼠标。在 iPhone 上需通过辅助触控启用鼠标：设置 → 辅助功能 → 触控 → 辅助触控，然后连接鼠标。"
+            "value": "iOS 未向 iDesk 报告任何鼠标。在 iPhone 上需通过辅助触控启用鼠标：设置 -> 辅助功能 -> 触控 -> 辅助触控，然后连接鼠标。"
           }
         }
       }
@@ -17389,18 +17213,18 @@
         }
       }
     },
-    "“%@” is not signed because iDesk has no certificate. Tap the box button → Import certificate and choose the certificate .zip (the one you used to install iDesk). You only need to do this once.": {
+    "“%@” is not signed because iDesk has no certificate. Tap the box button -> Import certificate and choose the certificate .zip (the one you used to install iDesk). You only need to do this once.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "“%@” chưa được ký vì iDesk chưa có chứng chỉ. Bấm nút hình hộp → Nhập chứng chỉ, chọn file .zip chứng chỉ (cùng file bạn dùng để cài iDesk). Chỉ cần làm một lần."
+            "value": "“%@” chưa được ký vì iDesk chưa có chứng chỉ. Bấm nút hình hộp -> Nhập chứng chỉ, chọn file .zip chứng chỉ (cùng file bạn dùng để cài iDesk). Chỉ cần làm một lần."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "“%@”尚未签名，因为 iDesk 还没有证书。请轻点方盒按钮 →“导入证书”，选择证书 .zip 包（与您安装 iDesk 时所用的相同）。此操作只需执行一次。"
+            "value": "“%@”尚未签名，因为 iDesk 还没有证书。请轻点方盒按钮 ->“导入证书”，选择证书 .zip 包（与您安装 iDesk 时所用的相同）。此操作只需执行一次。"
           }
         }
       }
@@ -17481,54 +17305,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "⌥ 是 Option 键。在没有 ⌘ 和 ⌥ 的键盘上，请使用徽标键（或 Ctrl）和 Alt。"
-          }
-        }
-      }
-    },
-    "⚠️ The .mobileprovision file does not match this certificate.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "⚠️ File .mobileprovision không đi với chứng chỉ này."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "⚠️ .mobileprovision 文件与此证书不匹配。"
-          }
-        }
-      }
-    },
-    "⚠️ The Team ID differs from the certificate signing iDesk (%@); iOS will refuse to load apps. Sign iDesk in your signing app with this same certificate.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "⚠️ Team ID khác chứng chỉ đang ký iDesk (%@), iOS sẽ từ chối nạp app. Hãy ký iDesk trong app ký của bạn bằng chính chứng chỉ này."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "⚠️ 此 Team ID 与签名 iDesk 的证书（%@）不同，iOS 将拒绝加载应用。请在您的签名应用中使用同一证书重新签名 iDesk。"
-          }
-        }
-      }
-    },
-    "⚠️ The profile has expired.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "⚠️ Hồ sơ đã hết hạn."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "⚠️ 描述文件已过期。"
           }
         }
       }

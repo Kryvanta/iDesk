@@ -100,7 +100,7 @@ final class UpdateChecker: ObservableObject {
             available = Release(version: version, page: page, ipa: ipa)
             lastResult = String(localized: "iDesk \(version) is available.")
             if isNew || userAsked {
-                DesktopModel.shared.showToast(String(localized: "iDesk \(version) is available: Settings → Help to download it."))
+                DesktopModel.shared.showToast(String(localized: "iDesk \(version) is available: Settings -> Help to download it."))
             }
         } else {
             available = nil
@@ -131,7 +131,7 @@ final class UpdateChecker: ObservableObject {
         guard let ipa = release.ipa else { UIApplication.shared.open(release.page); return }
         let model = DesktopModel.shared
         step = .downloading(0)
-        model.showToast(String(localized: "Downloading iDesk \(release.version)…"))
+        model.showToast(String(localized: "Downloading iDesk \(release.version)..."))
         let task = URLSession.shared.downloadTask(with: ipa) { [weak self] temp, _, error in
             guard let self else { return }
             let fm = FileManager.default
@@ -204,8 +204,8 @@ final class UpdateChecker: ObservableObject {
     /// For the banner and Settings: what the update is doing now.
     var stepText: String? {
         switch step {
-        case .downloading(let f)?: return String(localized: "Downloading… \(Int(f * 100))%")
-        case .packaging(let f)?: return String(localized: "Adding your apps… \(Int(f * 100))%")
+        case .downloading(let f)?: return String(localized: "Downloading... \(Int(f * 100))%")
+        case .packaging(let f)?: return String(localized: "Adding your apps... \(Int(f * 100))%")
         case nil: return nil
         }
     }

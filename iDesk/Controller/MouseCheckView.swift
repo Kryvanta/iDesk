@@ -43,7 +43,7 @@ struct MouseCheckView: View {
                     } header: {
                         Text("Through AssistiveTouch")
                     } footer: {
-                        Text("AssistiveTouch can give the right and middle buttons to its own menu: Settings → Accessibility → Touch → AssistiveTouch → Devices lets you change what they do.")
+                        Text("AssistiveTouch can give the right and middle buttons to its own menu: Settings -> Accessibility -> Touch -> AssistiveTouch -> Devices lets you change what they do.")
                     }
                 }
             }
@@ -73,6 +73,6 @@ struct MouseCheckView: View {
         if c.miceFound > 0 || c.connects > 0 {
             return String(localized: "iOS reports a mouse but sends iDesk no movement. Turn on AssistiveTouch to use it through its pointer.")
         }
-        return String(localized: "iOS reports no mouse to iDesk. On iPhone a mouse is turned on by AssistiveTouch: Settings → Accessibility → Touch → AssistiveTouch, then connect the mouse.")
+        return String(localized: "iOS reports no mouse to iDesk. On iPhone a mouse is turned on by AssistiveTouch: Settings -> Accessibility -> Touch -> AssistiveTouch, then connect the mouse.")
     }
 }
