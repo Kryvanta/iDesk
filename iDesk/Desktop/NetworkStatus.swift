@@ -1,6 +1,7 @@
 import Foundation
 import Network
 import os
+import UIKit
 
 /// How the iPhone is connected, for the network icon in the taskbar tray.
 final class NetworkStatus: ObservableObject {

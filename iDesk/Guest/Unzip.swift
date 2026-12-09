@@ -194,4 +194,44 @@ enum Unzip {
             return (Int(offset), Int(count))
         }
     }
+
+    /// Unpacks an archive once into `tmp/<cacheDirectory>/<djb2>` and reuses the cached folder while `sentinel` exists.
+    static func unpackCached(_ file: URL, cacheDirectory: String, sentinel: String? = nil) -> URL? {
+        let stamp = try? file.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
+        let key = "\(file.path)-\(stamp?.fileSize ?? 0)-\(Int(stamp?.contentModificationDate?.timeIntervalSince1970 ?? 0))"
+        let folder = FileManager.default.temporaryDirectory
+            .appendingPathComponent(cacheDirectory).appendingPathComponent(String(key.djb2))
+        let checkURL = sentinel.map { folder.appendingPathComponent($0) } ?? folder
+        if FileManager.default.fileExists(atPath: checkURL.path) { return folder }
+        try? FileManager.default.removeItem(at: folder)
+        do {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try extract(file, to: folder)
+        } catch {
+            try? FileManager.default.removeItem(at: folder)
+            return nil
+        }
+        return folder
+    }
+}
+
+enum MarkupRegex {
+    static func firstMatch(_ pattern: String, in text: String) -> String? {
+        guard let re = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]),
+              let m = re.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
+              m.numberOfRanges > 1, let r = Range(m.range(at: 1), in: text) else { return nil }
+        return String(text[r])
+    }
+
+    static func allMatches(_ pattern: String, in text: String) -> [String] {
+        allMatchRanges(pattern, in: text).compactMap(\.first)
+    }
+
+    /// Every match as its capture groups: [whole match, group 1, group 2, ...].
+    static func allMatchRanges(_ pattern: String, in text: String) -> [[String]] {
+        guard let re = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { return [] }
+        return re.matches(in: text, range: NSRange(text.startIndex..., in: text)).map { m in
+            (0..<m.numberOfRanges).map { Range(m.range(at: $0), in: text).map { String(text[$0]) } ?? "" }
+        }
+    }
 }

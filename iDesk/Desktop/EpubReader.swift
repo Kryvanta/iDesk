@@ -36,7 +36,7 @@ enum EpubReader {
     private static func book(at url: URL) -> Book? {
         guard let path = path(of: url), let file = FileStore.resolve(path),
               FileManager.default.fileExists(atPath: file.path) else { return nil }
-        guard let unpacked = unpack(file) else { return nil }
+        guard let unpacked = Unzip.unpackCached(file, cacheDirectory: "EpubCache", sentinel: "META-INF/container.xml") else { return nil }
 
         let unpackedPath = unpacked.standardizedFileURL.path
         let unpackedPrefix = unpackedPath.hasSuffix("/") ? unpackedPath : unpackedPath + "/"
@@ -44,7 +44,7 @@ enum EpubReader {
         // The container names the OPF (the book's manifest).
         let container = unpacked.appendingPathComponent("META-INF/container.xml")
         guard let containerText = try? String(contentsOf: container, encoding: .utf8),
-              let opfPath = firstMatch(#"full-path\s*=\s*"([^"]+)""#, in: containerText) else { return nil }
+              let opfPath = MarkupRegex.firstMatch(#"full-path\s*=\s*"([^"]+)""#, in: containerText) else { return nil }
         let opf = unpacked.appendingPathComponent(opfPath).standardizedFileURL
         guard opf.path.hasPrefix(unpackedPrefix),
               let opfText = try? String(contentsOf: opf, encoding: .utf8) else { return nil }
@@ -53,19 +53,19 @@ enum EpubReader {
         let opfDirPath = opfDir.standardizedFileURL.path
         let opfPrefix = opfDirPath.hasSuffix("/") ? opfDirPath : opfDirPath + "/"
 
-        let title = firstMatch(#"<dc:title[^>]*>(.*?)</dc:title>"#, in: opfText) ?? file.deletingPathExtension().lastPathComponent
+        let title = MarkupRegex.firstMatch(#"<dc:title[^>]*>(.*?)</dc:title>"#, in: opfText) ?? file.deletingPathExtension().lastPathComponent
 
         // Manifest: id to href (paths here are relative to the OPF's folder).
         var manifest: [String: String] = [:]
-        for tag in allMatches(#"<item\b[^>]*>"#, in: opfText) {
-            guard let id = firstMatch(#"\bid\s*=\s*"([^"]+)""#, in: tag),
-                  let href = firstMatch(#"\bhref\s*=\s*"([^"]+)""#, in: tag) else { continue }
+        for tag in MarkupRegex.allMatches(#"<item\b[^>]*>"#, in: opfText) {
+            guard let id = MarkupRegex.firstMatch(#"\bid\s*=\s*"([^"]+)""#, in: tag),
+                  let href = MarkupRegex.firstMatch(#"\bhref\s*=\s*"([^"]+)""#, in: tag) else { continue }
             manifest[id] = href.removingPercentEncoding ?? href
         }
         // Spine: the chapters in reading order.
         var hrefs: [String] = []
-        for tag in allMatches(#"<itemref\b[^>]*>"#, in: opfText) {
-            guard let idref = firstMatch(#"\bidref\s*=\s*"([^"]+)""#, in: tag),
+        for tag in MarkupRegex.allMatches(#"<itemref\b[^>]*>"#, in: opfText) {
+            guard let idref = MarkupRegex.firstMatch(#"\bidref\s*=\s*"([^"]+)""#, in: tag),
                   let href = manifest[idref] else { continue }
             hrefs.append(normalize(href))
         }
@@ -81,38 +81,18 @@ enum EpubReader {
             guard chapterFile.path.hasPrefix(unpackedPrefix) || chapterFile.path.hasPrefix(opfPrefix),
                   let text = try? String(contentsOf: chapterFile, encoding: .utf8) else { continue }
             let chapterDir = String(href.split(separator: "/").dropLast().joined(separator: "/"))
-            var body = firstMatch(#"(?s)<body[^>]*>(.*?)</body>"#, in: text) ?? text
+            var body = MarkupRegex.firstMatch(#"(?s)<body[^>]*>(.*?)</body>"#, in: text) ?? text
             body = strip(#"(?s)<script[^>]*>.*?</script>"#, from: body)
             body = strip(#"(?s)<script[^>]*/>"#, from: body)
             body = strip(#"(?s)<link[^>]*>"#, from: body)
             body = rewriteRefs(in: body, chapterDir: chapterDir, spineIndex: spineIndex)
-            let heading = firstMatch(#"(?s)<h[1-3][^>]*>(.*?)</h[1-3]>"#, in: body)
+            let heading = MarkupRegex.firstMatch(#"(?s)<h[1-3][^>]*>(.*?)</h[1-3]>"#, in: body)
                 .map(stripTags) ?? ""
             chapters.append(Chapter(body: body,
                                     name: heading.isEmpty ? String(localized: "Chapter \(i + 1)") : heading))
         }
         guard !chapters.isEmpty else { return nil }
         return Book(opfDir: opfDir, chapters: chapters, title: title)
-    }
-
-    /// Unpacks the book once into the tmp cache; the folder while it exists.
-    private static func unpack(_ file: URL) -> URL? {
-        let stamp = (try? file.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey]))
-        let key = "\(file.path)-\(stamp?.fileSize ?? 0)-\(Int(stamp?.contentModificationDate?.timeIntervalSince1970 ?? 0))"
-        let folder = FileManager.default.temporaryDirectory
-            .appendingPathComponent("EpubCache").appendingPathComponent(String(key.djb2))
-        if FileManager.default.fileExists(atPath: folder.appendingPathComponent("META-INF/container.xml").path) {
-            return folder
-        }
-        try? FileManager.default.removeItem(at: folder)
-        do {
-            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            try Unzip.extract(file, to: folder)
-        } catch {
-            try? FileManager.default.removeItem(at: folder)
-            return nil
-        }
-        return folder
     }
 
     // MARK: Markup helpers
@@ -159,20 +139,6 @@ enum EpubReader {
         }
         result += content[last...]
         return result
-    }
-
-    private static func firstMatch(_ pattern: String, in text: String) -> String? {
-        guard let re = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]),
-              let m = re.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
-              m.numberOfRanges > 1, let r = Range(m.range(at: 1), in: text) else { return nil }
-        return String(text[r])
-    }
-
-    private static func allMatches(_ pattern: String, in text: String) -> [String] {
-        guard let re = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { return [] }
-        return re.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap {
-            Range($0.range, in: text).map { String(text[$0]) }
-        }
     }
 
     private static func strip(_ pattern: String, from text: String) -> String {

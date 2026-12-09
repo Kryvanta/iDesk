@@ -15,31 +15,13 @@ enum OfficeViewer {
         ["docx", "xlsx", "pptx"].contains(file.pathExtension.lowercased())
     }
 
-    // MARK: Unpacking
-
-    private static func unpack(_ file: URL) -> URL? {
-        let stamp = try? file.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
-        let key = "\(file.path)-\(stamp?.fileSize ?? 0)-\(Int(stamp?.contentModificationDate?.timeIntervalSince1970 ?? 0))"
-        let folder = FileManager.default.temporaryDirectory
-            .appendingPathComponent("OfficeCache").appendingPathComponent(String(key.djb2))
-        if FileManager.default.fileExists(atPath: folder.path) { return folder }
-        do {
-            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            try Unzip.extract(file, to: folder)
-        } catch {
-            try? FileManager.default.removeItem(at: folder)
-            return nil
-        }
-        return folder
-    }
-
     // MARK: Word (.docx)
 
     private static func docxHTML(_ folder: URL) -> String? {
         let doc = folder.appendingPathComponent("word/document.xml")
         guard let xml = try? String(contentsOf: doc, encoding: .utf8) else { return nil }
         var out = ""
-        for p in allMatches(#"(?s)<w:p\b[^>]*>.*?</w:p>"#, in: xml) {
+        for p in MarkupRegex.allMatches(#"(?s)<w:p\b[^>]*>.*?</w:p>"#, in: xml) {
             out += docxParagraph(p)
         }
         return out.isEmpty ? nil : "<div class=\"doc\">\(out)</div>"
@@ -47,7 +29,7 @@ enum OfficeViewer {
 
     private static func docxParagraph(_ p: String) -> String {
         var tag = "p"
-        if let style = firstMatch(#"<w:pStyle w:val="([^"]+)""#, in: p) {
+        if let style = MarkupRegex.firstMatch(#"<w:pStyle w:val="([^"]+)""#, in: p) {
             let s = style.lowercased()
             let digits = String(s.filter { $0.isNumber })
             if s.hasPrefix("heading"), let n = Int(digits), (1...4).contains(n) { tag = "h\(n)" }
@@ -55,8 +37,8 @@ enum OfficeViewer {
         }
         let bullet = p.contains("<w:numPr>")
         var text = ""
-        for r in allMatches(#"(?s)<w:r\b[^>]*>.*?</w:r>"#, in: p) {
-            var run = allMatches(#"(?s)<w:t[^>]*>(.*?)</w:t>"#, in: r).map(\.htmlEscaped).joined()
+        for r in MarkupRegex.allMatches(#"(?s)<w:r\b[^>]*>.*?</w:r>"#, in: p) {
+            var run = MarkupRegex.allMatches(#"(?s)<w:t[^>]*>(.*?)</w:t>"#, in: r).map(\.htmlEscaped).joined()
             if r.contains("<w:br") { run += "<br>" }
             if run.isEmpty { continue }
             if r.contains("<w:b/>") || r.contains("<w:b ") { run = "<b>\(run)</b>" }
@@ -79,8 +61,8 @@ enum OfficeViewer {
         // Shared strings, referenced by number from the cells.
         var shared: [String] = []
         if let text = try? String(contentsOf: folder.appendingPathComponent("xl/sharedStrings.xml"), encoding: .utf8) {
-            for si in allMatches(#"(?s)<si>(.*?)</si>"#, in: text) {
-                shared.append(allMatches(#"(?s)<t[^>]*>(.*?)</t>"#, in: si).map(\.htmlEscaped).joined())
+            for si in MarkupRegex.allMatches(#"(?s)<si>(.*?)</si>"#, in: text) {
+                shared.append(MarkupRegex.allMatches(#"(?s)<t[^>]*>(.*?)</t>"#, in: si).map(\.htmlEscaped).joined())
             }
         }
         // Sheet names and their files.
@@ -88,17 +70,17 @@ enum OfficeViewer {
               let rels = try? String(contentsOf: folder.appendingPathComponent("xl/_rels/workbook.xml.rels"), encoding: .utf8)
         else { return [] }
         var targets: [String: String] = [:]
-        for tag in allMatches(#"<Relationship\b[^>]*>"#, in: rels) {
-            guard let id = firstMatch(#"\bId="([^"]+)""#, in: tag),
-                  let target = firstMatch(#"\bTarget="([^"]+)""#, in: tag) else { continue }
+        for tag in MarkupRegex.allMatches(#"<Relationship\b[^>]*>"#, in: rels) {
+            guard let id = MarkupRegex.firstMatch(#"\bId="([^"]+)""#, in: tag),
+                  let target = MarkupRegex.firstMatch(#"\bTarget="([^"]+)""#, in: tag) else { continue }
             targets[id] = target.hasPrefix("/") ? String(target.dropFirst()) : "xl/" + target
         }
         let folderPath = folder.standardizedFileURL.path
         let folderPrefix = folderPath.hasSuffix("/") ? folderPath : folderPath + "/"
         var sheets: [Sheet] = []
-        for tag in allMatches(#"<sheet\b[^>]*/?>"#, in: book) {
-            guard let name = firstMatch(#"\bname="([^"]+)""#, in: tag),
-                  let rid = firstMatch(#"\br:id="([^"]+)""#, in: tag),
+        for tag in MarkupRegex.allMatches(#"<sheet\b[^>]*/?>"#, in: book) {
+            guard let name = MarkupRegex.firstMatch(#"\bname="([^"]+)""#, in: tag),
+                  let rid = MarkupRegex.firstMatch(#"\br:id="([^"]+)""#, in: tag),
                   let target = targets[rid] else { continue }
             let sheetURL = folder.appendingPathComponent(target).standardizedFileURL
             guard sheetURL.path.hasPrefix(folderPrefix),
@@ -110,18 +92,18 @@ enum OfficeViewer {
 
     private static func xlsxTable(_ xml: String, shared: [String]) -> String {
         var rows = ""
-        for row in allMatches(#"(?s)<row\b[^>]*>.*?</row>"#, in: xml) {
+        for row in MarkupRegex.allMatches(#"(?s)<row\b[^>]*>.*?</row>"#, in: xml) {
             var cells: [(Int, String)] = []
-            for m in allMatchRanges(#"(?s)<c\b([^>]*)>(.*?)</c>"#, in: row) {
+            for m in MarkupRegex.allMatchRanges(#"(?s)<c\b([^>]*)>(.*?)</c>"#, in: row) {
                 let attrs = m[1], body = m[2]
-                let ref = firstMatch(#"\br="([A-Z]+)\d+""#, in: attrs) ?? ""
+                let ref = MarkupRegex.firstMatch(#"\br="([A-Z]+)\d+""#, in: attrs) ?? ""
                 let col = columnIndex(ref)
-                var value = firstMatch(#"(?s)<v[^>]*>(.*?)</v>"#, in: body) ?? ""
-                let type = firstMatch(#"\bt="([^"]+)""#, in: attrs) ?? "n"
+                var value = MarkupRegex.firstMatch(#"(?s)<v[^>]*>(.*?)</v>"#, in: body) ?? ""
+                let type = MarkupRegex.firstMatch(#"\bt="([^"]+)""#, in: attrs) ?? "n"
                 switch type {
                 case "s": value = Int(value).flatMap { $0 < shared.count ? shared[$0] : nil } ?? ""
                 case "b": value = value == "1" ? "TRUE" : "FALSE"
-                case "inlineStr": value = allMatches(#"(?s)<t[^>]*>(.*?)</t>"#, in: body).map(\.htmlEscaped).joined()
+                case "inlineStr": value = MarkupRegex.allMatches(#"(?s)<t[^>]*>(.*?)</t>"#, in: body).map(\.htmlEscaped).joined()
                 default: value = value.htmlEscaped
                 }
                 cells.append((col, value))
@@ -150,7 +132,7 @@ enum OfficeViewer {
         var out = ""
         for (i, name) in slides.enumerated() {
             guard let xml = try? String(contentsOf: slidesDir.appendingPathComponent(name), encoding: .utf8) else { continue }
-            let text = allMatches(#"(?s)<a:t[^>]*>(.*?)</a:t>"#, in: xml).map(\.htmlEscaped).joined(separator: "<br>")
+            let text = MarkupRegex.allMatches(#"(?s)<a:t[^>]*>(.*?)</a:t>"#, in: xml).map(\.htmlEscaped).joined(separator: "<br>")
             guard !text.isEmpty else { continue }
             out += "<div class=\"slide\"><h3>\(String(localized: "Slide")) \(i + 1)</h3><p>\(text)</p></div>\n"
         }
@@ -163,7 +145,7 @@ enum OfficeViewer {
         let file = path(of: url).flatMap(FileStore.resolve)
         var body: String?
         var sheets: [Sheet] = []
-        if let file, FileManager.default.fileExists(atPath: file.path), let folder = unpack(file) {
+        if let file, FileManager.default.fileExists(atPath: file.path), let folder = Unzip.unpackCached(file, cacheDirectory: "OfficeCache") {
             switch file.pathExtension.lowercased() {
             case "docx": body = docxHTML(folder)
             case "xlsx": sheets = xlsxSheets(folder); body = sheets.isEmpty ? nil : ""
@@ -202,27 +184,6 @@ enum OfficeViewer {
         <!doctype html><html><head><meta charset="utf-8"><style>\(css)</style></head>
         <body><div class="page"><p class="dim" style="margin-top:60px;text-align:center">\(text.htmlEscaped)</p></div></body></html>
         """
-    }
-
-    // MARK: Markup helpers
-
-    private static func firstMatch(_ pattern: String, in text: String) -> String? {
-        guard let re = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]),
-              let m = re.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
-              m.numberOfRanges > 1, let r = Range(m.range(at: 1), in: text) else { return nil }
-        return String(text[r])
-    }
-
-    private static func allMatches(_ pattern: String, in text: String) -> [String] {
-        allMatchRanges(pattern, in: text).compactMap { $0.first }
-    }
-
-    /// Every match as its capture groups: [whole match, group 1, group 2, ...].
-    private static func allMatchRanges(_ pattern: String, in text: String) -> [[String]] {
-        guard let re = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { return [] }
-        return re.matches(in: text, range: NSRange(text.startIndex..., in: text)).map { m in
-            (0..<m.numberOfRanges).map { Range(m.range(at: $0), in: text).map { String(text[$0]) } ?? "" }
-        }
     }
 
     // MARK: Style and script
