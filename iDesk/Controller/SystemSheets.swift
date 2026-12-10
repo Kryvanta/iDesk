@@ -24,11 +24,13 @@ final class DocumentPicker: NSObject, UIDocumentPickerDelegate {
 
     /// Allows any file type (filtering by type often greys out .p12 / .mobileprovision).
     /// Files are copied into the app's temporary folder, so no security-scoped access is needed.
-    static func present(completion: @escaping ([URL]) -> Void) {
+    /// `folder`: pick one folder to use in place (no copy); the URL needs security-scoped access.
+    static func present(folder: Bool = false, completion: @escaping ([URL]) -> Void) {
         guard let host = topViewController() else { return }
-        let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.item], asCopy: true)
+        let picker = folder ? UIDocumentPickerViewController(forOpeningContentTypes: [.folder])
+            : UIDocumentPickerViewController(forOpeningContentTypes: [.item], asCopy: true)
         // Several IPAs at once; or the certificate files (.p12, .mobileprovision, pass.txt) together.
-        picker.allowsMultipleSelection = true
+        picker.allowsMultipleSelection = !folder
         let delegate = DocumentPicker(completion: completion)
         picker.delegate = delegate
         active = delegate
@@ -83,6 +85,45 @@ final class PhotoPicker: NSObject, PHPickerViewControllerDelegate {
         provider.loadDataRepresentation(forTypeIdentifier: UTType.image.identifier) { [completion] data, _ in
             guard let data else { return }
             DispatchQueue.main.async { completion(data) }
+        }
+    }
+}
+
+/// The iOS video picker, for a looping video wallpaper chosen from the desktop's Settings.
+final class VideoPicker: NSObject, PHPickerViewControllerDelegate {
+    private static var active: VideoPicker?
+    private let completion: (URL) -> Void
+
+    private init(completion: @escaping (URL) -> Void) {
+        self.completion = completion
+    }
+
+    static func present(completion: @escaping (URL) -> Void) {
+        guard let host = topViewController() else { return }
+        var config = PHPickerConfiguration()
+        config.filter = .videos
+        let picker = PHPickerViewController(configuration: config)
+        let delegate = VideoPicker(completion: completion)
+        picker.delegate = delegate
+        active = delegate
+        host.present(picker, animated: true)
+    }
+
+    func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
+        picker.dismiss(animated: true)
+        Self.active = nil
+        guard let provider = results.first?.itemProvider else { return }
+        let typeID = provider.registeredTypeIdentifiers.first ?? UTType.movie.identifier
+        provider.loadFileRepresentation(forTypeIdentifier: typeID) { [completion] url, _ in
+            guard let url else { return }
+            let ext = url.pathExtension.isEmpty ? "mov" : url.pathExtension
+            let temp = FileManager.default.temporaryDirectory
+                .appendingPathComponent("idesk-wall-\(UUID().uuidString).\(ext)")
+            do {
+                try FileManager.default.copyItem(at: url, to: temp)
+                DispatchQueue.main.async { completion(temp) }
+            } catch {
+            }
         }
     }
 }

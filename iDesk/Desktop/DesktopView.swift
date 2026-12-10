@@ -35,7 +35,10 @@ struct DesktopView: View {
     var body: some View {
         GeometryReader { geo in
             ZStack(alignment: .topLeading) {
-                WallpaperView(index: model.wallpaper, image: model.customWallpaper)
+                WallpaperView(index: model.wallpaper,
+                              image: model.customWallpaper,
+                              videoURL: model.videoWallpaperURL,
+                              videoVersion: model.videoWallpaperVersion)
                     .frame(width: geo.size.width, height: geo.size.height)
 
                 DesktopIconsView(model: model, cursor: model.cursor)
@@ -232,6 +235,8 @@ struct DesktopView: View {
 struct WallpaperView: View {
     let index: Int
     var image: UIImage?
+    var videoURL: URL? = nil
+    var videoVersion = 0
     var watermark = false
 
     var body: some View {
@@ -240,6 +245,9 @@ struct WallpaperView: View {
                 LinearGradient(colors: DynamicWallpaper.colors(at: ctx.date), startPoint: .topLeading, endPoint: .bottomTrailing)
                     .animation(.easeInOut(duration: 2), value: ctx.date)
             }
+        } else if index == VideoWallpaper.index, let videoURL {
+            VideoWallpaperPlayer(url: videoURL)
+                .id(videoVersion)
         } else if index < 0, let image {
             Image(uiImage: image).resizable().scaledToFill().clipped()
         } else {
@@ -1580,7 +1588,8 @@ private struct LauncherView: View {
         let s = model.launcherSearchFieldRect
         let items = model.launcherPageItems
         ZStack(alignment: .topLeading) {
-            WallpaperView(index: model.wallpaper, image: model.customWallpaper)
+            WallpaperView(index: model.wallpaper,
+                          image: model.wallpaper == VideoWallpaper.index ? (model.videoWallpaperThumbnail ?? model.customWallpaper) : model.customWallpaper)
                 .frame(width: model.screenSize.width, height: model.screenSize.height)
                 .blur(radius: 28, opaque: true)
                 .overlay(Color.black.opacity(0.42))

@@ -15,6 +15,8 @@ enum Layout {
     static let bookmarksBar: CGFloat = 30          // under toolbar/tabs when bookmarks are shown
     static let menuBar: CGFloat = 26               // top: system menu, app/file/edit/view/window menus, status items
     static let taskbar: CGFloat = 76               // bottom strip the Dock floats in
+    /// How far the pointer may slip during a press and still count as a click (a mouse moves a little as it clicks).
+    static let clickSlop: CGFloat = 10
     static let resizeGrip: CGFloat = 18       // corner grab
     static let edgeGrab: CGFloat = 6          // how far outside a window's edge it can still be grabbed to resize
     static let minWindowSize = CGSize(width: 360, height: 260)
@@ -449,6 +451,9 @@ final class DesktopModel: ObservableObject {
         }
     }
     @Published private(set) var customWallpaper: UIImage? = UIImage(contentsOfFile: DesktopModel.wallpaperFile.path)
+    @Published var videoWallpaperURL: URL? = FileManager.default.fileExists(atPath: VideoWallpaper.file.path) ? VideoWallpaper.file : nil
+    @Published var videoWallpaperThumbnail: UIImage? = UIImage(contentsOfFile: VideoWallpaper.thumbnailFile.path)
+    @Published var videoWallpaperVersion = 0
     /// External display brightness (0.2...1). Apps cannot change its backlight, so it is dimmed with an overlay.
     @Published var externalBrightness: Double = UserDefaults.standard.object(forKey: Keys.brightness) as? Double ?? 1 {
         didSet { UserDefaults.standard.set(externalBrightness, forKey: Keys.brightness) }
@@ -1642,7 +1647,8 @@ final class DesktopModel: ObservableObject {
 
     func setWindowFrame(_ w: DeskWindow, _ f: CGRect, flush: Bool = false) {
         frameFlushWork?.cancel()
-        if flush {
+        // A move only shifts the window (no page relayout), so it follows the pointer at the full input rate.
+        if flush || (pendingFrame == nil && f.size == w.frame.size) {
             pendingFrame = nil
             lastFramePublish = CFAbsoluteTimeGetCurrent()
             w.frame = f
@@ -2658,8 +2664,18 @@ final class DesktopModel: ObservableObject {
             updateHover(p)
             checkHotCorner(p)
             if shake.feed(dx: dx) { magnifyPointer() }
-        case let .move(id, offset):
+        case .move(let id, var offset):
             guard let w = window(id) else { return }
+            if let from = pressPoint, hypot(p.x - from.x, p.y - from.y) <= Layout.clickSlop { return }
+            if w.isMaximized || w.isSnapped, let r = w.restoreFrame {
+                // Dragging a maximized/snapped window: restore its size, keeping the pointer at the same spot on the title bar.
+                let rx = offset.x / max(1, w.frame.width)
+                w.isMaximized = false
+                w.isSnapped = false
+                offset.x = r.width * rx
+                w.frame = CGRect(x: p.x - offset.x, y: w.frame.minY, width: r.width, height: r.height)
+                drag = .move(id, offset: offset)
+            }
             // Some of the title bar always stays on screen, so the window can be dragged back.
             let keep: CGFloat = 120
             var mf = w.frame
@@ -2713,14 +2729,14 @@ final class DesktopModel: ObservableObject {
             if let process = w.process { process.touchMove(to: local); return }
             Self.guestInput { GuestTouch.move(to: local) }
         case let .webPending(id, from):
-            guard hypot(p.x - from.x, p.y - from.y) > 4, let w = window(id), let web = w.webView else { return }
+            guard hypot(p.x - from.x, p.y - from.y) > Layout.clickSlop, let w = window(id), let web = w.webView else { return }
             drag = .web(id)
             WebInput.drag(web, .down, at: localPoint(from, in: w))
             webDragMove(w, web)
         case let .web(id):
             if let w = window(id), let web = w.webView { webDragMove(w, web) }
         case let .icon(item, from):
-            if iconDrag == nil, hypot(p.x - from.x, p.y - from.y) > 6 {
+            if iconDrag == nil, hypot(p.x - from.x, p.y - from.y) > Layout.clickSlop {
                 iconDrag = item
                 if showLauncher { showLauncher = false }      // the desktop shows, to drop the app on it
                 cursor.setStyle(.grab)
@@ -2876,13 +2892,6 @@ final class DesktopModel: ObservableObject {
             drag = .resize(w.id, edges: edges, start: p, startFrame: w.frame)
             cursor.setStyle(edges.cursorStyle)
         } else if w.isTitleBarDragPoint(p) {
-            if w.isMaximized || w.isSnapped, let r = w.restoreFrame {
-                // Dragging a maximized/snapped window: restore its size, keeping the pointer at the same spot on the title bar.
-                let rx = (p.x - w.frame.minX) / max(1, w.frame.width)
-                w.isMaximized = false
-                w.isSnapped = false
-                w.frame = CGRect(x: p.x - r.width * rx, y: w.frame.minY, width: r.width, height: r.height)
-            }
             drag = .move(w.id, offset: CGPoint(x: p.x - w.frame.minX, y: p.y - w.frame.minY))
             cursor.setStyle(.grab)
         } else if w.systemPage == .files, let web = w.webView, isOverContent(p, of: w) {
@@ -2972,7 +2981,7 @@ final class DesktopModel: ObservableObject {
     }
 
     func physicalRelease() {
-        let moved = pressPoint.map { hypot($0.x - cursor.position.x, $0.y - cursor.position.y) > 4 } ?? true
+        let moved = pressPoint.map { hypot($0.x - cursor.position.x, $0.y - cursor.position.y) > Layout.clickSlop } ?? true
         let wasGuest = isGuestDrag      // the guest app already received the whole touch (down + up)
         let wasQuickSlider: Bool
         if case .quickSlider = drag { wasQuickSlider = true } else { wasQuickSlider = false }

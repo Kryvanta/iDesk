@@ -459,6 +459,7 @@ enum DesktopPages {
             ],
             "wallNames": ["Sequoia", "Sonoma", "Ventura", "Monterey", "Graphite"],
             "custom": customWallpaperThumbnail() ?? NSNull(),
+            "video": videoWallpaperThumbnail() ?? NSNull(),
             "autoHide": m.autoHideTaskbar,
             "widgets": m.showWidgets,
             "iconSize": m.iconSize,
@@ -569,13 +570,22 @@ enum DesktopPages {
 
     private static var customThumbnail: (image: UIImage, url: String)?
     private static func customWallpaperThumbnail() -> String? {
-        guard let image = DesktopModel.shared.customWallpaper else { return nil }
-        if let c = customThumbnail, c.image === image { return c.url }
+        jpegThumbnail(for: DesktopModel.shared.customWallpaper, cache: &customThumbnail)
+    }
+
+    private static var videoThumbnail: (image: UIImage, url: String)?
+    private static func videoWallpaperThumbnail() -> String? {
+        jpegThumbnail(for: DesktopModel.shared.videoWallpaperThumbnail, cache: &videoThumbnail)
+    }
+
+    private static func jpegThumbnail(for image: UIImage?, cache: inout (image: UIImage, url: String)?) -> String? {
+        guard let image else { return nil }
+        if let c = cache, c.image === image { return c.url }
         let size = CGSize(width: 192, height: 192 * image.size.height / max(1, image.size.width))
         let small = UIGraphicsImageRenderer(size: size).image { _ in image.draw(in: CGRect(origin: .zero, size: size)) }
         guard let data = small.jpegData(compressionQuality: 0.7) else { return nil }
         let url = "data:image/jpeg;base64," + data.base64EncodedString()
-        customThumbnail = (image, url)
+        cache = (image, url)
         return url
     }
 
@@ -648,6 +658,9 @@ enum DesktopPages {
         case (.settings, "photo"):
             PhotoPicker.present { data in m.setCustomWallpaper(data) }
             m.showToast(String(localized: "Choose a photo on the iPhone."))
+        case (.settings, "video"):
+            VideoPicker.present { url in m.setVideoWallpaper(from: url) }
+            m.showToast(String(localized: "Choose a video on the iPhone."))
         case (.settings, "autoHide"): m.autoHideTaskbar.toggle()
         case (.settings, "widgets"): m.showWidgets.toggle()
         case (.settings, "iconSize"): if let n = Int(value) { m.iconSize = min(max(n, 0), 2) }
@@ -915,6 +928,8 @@ enum DesktopPages {
             "defaultScale": String(localized: "Default"),
             "wallpaper": String(localized: "Wallpaper"), "wallpapersHeading": String(localized: "Wallpapers"),
             "photo": String(localized: "Choose a photo on the iPhone…"),
+            "video": String(localized: "Choose a video…"),
+            "videoWall": String(localized: "Video"),
             "noMatchingSettings": String(localized: "No matching settings"),
             "dynamic": String(localized: "Dynamic"),
             "custom": String(localized: "Custom"),
@@ -1230,6 +1245,7 @@ enum DesktopPages {
       window.addEventListener('mouseup', onUp);
     }
     function wallpaperStyle(s, idx) {
+      if (idx === -3 && s.video) return `url(${s.video})`;
       if (idx === -2) return `linear-gradient(135deg, ${s.dynamic.join(',')})`;
       if (idx === -1 && s.custom) return `url(${s.custom})`;
       const i = Math.max(0, idx);
@@ -1239,6 +1255,7 @@ enum DesktopPages {
       return `linear-gradient(135deg, ${colors.join(',')})`;
     }
     function wallpaperName(s, idx) {
+      if (idx === -3) return T.videoWall;
       if (idx === -2) return T.dynamic;
       if (idx === -1) return T.custom;
       return (s.wallNames && s.wallNames[idx]) || (T.wallpaper + ' ' + (idx + 1));
@@ -1365,7 +1382,7 @@ enum DesktopPages {
       h += '@@wallpaper@@' + `<div class="wall-hero">`
         + `<div class="wall-mini" style="background-image:${wallpaperStyle(s, s.wallpaper)}"></div>`
         + `<div class="card" style="flex:1;margin-bottom:0">`
-        + `<div class="row"><div class="label">${esc(wallpaperName(s, s.wallpaper))}</div><button onclick="send('photo')">${esc(T.photo)}</button></div>`
+        + `<div class="row"><div class="label">${esc(wallpaperName(s, s.wallpaper))}</div><button onclick="send('photo')">${esc(T.photo)}</button><button onclick="send('video')">${esc(T.video)}</button></div>`
         + `<div class="row"><div class="label">${esc(T.nightFilter)}</div><div class="seg">`
         + [[0, T.off], [1, T.schedule], [2, T.always]].map(([n, l]) =>
             `<button class="${s.night === n ? 'on' : ''}" onclick="send('night', ${n})">${esc(l)}</button>`).join('')
@@ -1376,6 +1393,7 @@ enum DesktopPages {
       });
       h += `<div class="wall-item ${s.wallpaper === -2 ? 'on' : ''}" onclick="send('wallpaper', -2)"><div class="wall" style="background-image:linear-gradient(115deg, #62b6ff 0%, #3b7be8 49.5%, #1c2254 50.5%, #0c1028 100%)"></div><span class="wall-lbl">${esc(T.dynamic)}</span></div>`;
       if (s.custom) h += `<div class="wall-item ${s.wallpaper === -1 ? 'on' : ''}" onclick="send('wallpaper', -1)"><div class="wall" style="background-image:url(${s.custom})"></div><span class="wall-lbl">${esc(T.custom)}</span></div>`;
+      if (s.video) h += `<div class="wall-item ${s.wallpaper === -3 ? 'on' : ''}" onclick="send('wallpaper', -3)"><div class="wall" style="background-image:url(${s.video})"></div><span class="wall-lbl">${esc(T.videoWall)}</span></div>`;
       h += `</div>`;
 
       h += '@@windows@@' + `<div class="card"><div class="row"><div class="label">${esc(T.maxWindows)}</div><div class="seg">`;

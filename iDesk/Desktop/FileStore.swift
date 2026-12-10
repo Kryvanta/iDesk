@@ -35,16 +35,57 @@ enum FileStore {
         return isFolder(url) ? url : nil
     }
 
+    /// The "iPhone" location: a folder of the iPhone's Files app (On My iPhone, iCloud Drive, a USB drive), picked
+    /// once on the iPhone and used in place, so the desktop works on the same files as the iPhone.
+    static let phoneName = "iPhone"
+    private static let phoneBookmarkKey = "iDesk.phoneFolder"
+    private static var phoneURL: URL?
+    static var phoneRoot: URL? {
+        if phoneURL == nil, let data = UserDefaults.standard.data(forKey: phoneBookmarkKey) {
+            var stale = false
+            guard let url = try? URL(resolvingBookmarkData: data, bookmarkDataIsStale: &stale) else { return nil }
+            _ = url.startAccessingSecurityScopedResource()
+            if stale, let fresh = try? url.bookmarkData() { UserDefaults.standard.set(fresh, forKey: phoneBookmarkKey) }
+            phoneURL = url
+        }
+        return phoneURL.flatMap { isFolder($0) ? $0 : nil }
+    }
+
+    /// Asks on the iPhone for the folder to show as "iPhone" in Files (again to pick another one).
+    static func linkPhoneFolder() {
+        let model = DesktopModel.shared
+        model.showToast(String(localized: "Choose a folder on the iPhone, such as On My iPhone or iCloud Drive."))
+        DocumentPicker.present(folder: true) { urls in
+            guard let url = urls.first else { return }
+            let scoped = url.startAccessingSecurityScopedResource()
+            guard let data = try? url.bookmarkData() else {
+                if scoped { url.stopAccessingSecurityScopedResource() }
+                model.showToast(String(localized: "iDesk could not keep access to that folder."))
+                return
+            }
+            if let old = phoneURL, old != url { old.stopAccessingSecurityScopedResource() }
+            UserDefaults.standard.set(data, forKey: phoneBookmarkKey)
+            phoneURL = url
+            model.refreshFilesPages()
+            model.showToast(String(localized: "“\(url.lastPathComponent)” is in Files as iPhone."))
+        }
+    }
+
+    /// The locations shown beside Files' own folder (Downloads): Linux and the iPhone folder, when there.
+    static var mounts: [(name: String, url: URL)] {
+        var list: [(name: String, url: URL)] = []
+        if let linux = linuxRoot { list.append((linuxName, linux.standardizedFileURL.resolvingSymlinksInPath())) }
+        if let phone = phoneRoot { list.append((phoneName, phone.standardizedFileURL.resolvingSymlinksInPath())) }
+        return list
+    }
+
     /// The directory a web window may read when showing this file: the root that contains it
-    /// (Files' Downloads, or the Linux tree), nil for anywhere else.
+    /// (Files' Downloads, Linux or the iPhone folder), nil for anywhere else.
     static func readAccessRoot(for url: URL) -> URL? {
         let path = url.standardizedFileURL.resolvingSymlinksInPath().path
         let dl = downloads.standardizedFileURL.resolvingSymlinksInPath().path
         if path == dl || path.hasPrefix(dl + "/") { return downloads }
-        if let linux = linuxRoot?.standardizedFileURL.resolvingSymlinksInPath(), path == linux.path || path.hasPrefix(linux.path + "/") {
-            return linux
-        }
-        return nil
+        return mounts.first { path == $0.url.path || path.hasPrefix($0.url.path + "/") }?.url
     }
 
     static var downloads: URL {
@@ -81,8 +122,7 @@ enum FileStore {
     static func resolve(_ relative: String) -> URL? {
         let parts = relative.split(separator: "/").map(String.init)
         guard !parts.contains(where: { $0 == ".." || $0 == "." }) else { return nil }
-        if parts.first == linuxName {
-            guard let root = linuxRoot?.standardizedFileURL.resolvingSymlinksInPath() else { return nil }
+        if let root = mounts.first(where: { $0.name == parts.first })?.url {
             let url = parts.dropFirst().reduce(root) { $0.appendingPathComponent($1) }.standardizedFileURL.resolvingSymlinksInPath()
             return url.path == root.path || url.path.hasPrefix(root.path + "/") ? url : nil
         }
@@ -94,9 +134,8 @@ enum FileStore {
     /// The path of a file inside Files ("Photos/trip.jpg", "Linux/etc/apk"), or nil when it is not in Files.
     static func relativePath(of url: URL) -> String? {
         let path = url.standardizedFileURL.resolvingSymlinksInPath().path
-        if let linux = linuxRoot?.standardizedFileURL.resolvingSymlinksInPath().path, path == linux || path.hasPrefix(linux + "/") {
-            let rel = String(path.dropFirst(linux.count))
-            return rel.isEmpty ? linuxName : linuxName + rel
+        if let m = mounts.first(where: { path == $0.url.path || path.hasPrefix($0.url.path + "/") }) {
+            return m.name + String(path.dropFirst(m.url.path.count))
         }
         let root = downloads.standardizedFileURL.resolvingSymlinksInPath().path
         guard path.hasPrefix(root + "/") else { return nil }
@@ -128,9 +167,11 @@ enum FileStore {
                         isFolder: v?.isDirectory == true)
         }
         .sorted { $0.date > $1.date }
-        if folder.isEmpty, let linux = linuxRoot {
-            let v = try? linux.resourceValues(forKeys: [.contentModificationDateKey])
-            list.append(Item(url: linux, size: 0, date: v?.contentModificationDate ?? .now, isFolder: true))
+        if folder.isEmpty {
+            for m in mounts {
+                let v = try? m.url.resourceValues(forKeys: [.contentModificationDateKey])
+                list.append(Item(url: m.url, size: 0, date: v?.contentModificationDate ?? .now, isFolder: true))
+            }
         }
         return list
     }
@@ -248,10 +289,11 @@ enum FileStore {
 
     /// What a Files window shows: its folder's items, what was cut, downloads in progress (JSON for render()).
     static func state(folder: String) -> String {
-        let linux = linuxRoot?.standardizedFileURL
+        let roots = folder.isEmpty ? mounts : []
         let items: [[String: Any]] = items(in: folder).map { item in
-            let isLinuxRoot = folder.isEmpty && item.url.standardizedFileURL == linux
-            let name = isLinuxRoot ? linuxName : item.url.lastPathComponent
+            let mount = roots.first { $0.url.path == item.url.standardizedFileURL.resolvingSymlinksInPath().path }?.name
+            let isRoot = mount != nil
+            let name = mount ?? item.url.lastPathComponent
             let path = folder.isEmpty ? name : folder + "/" + name
             return [
                 "name": name, "path": path, "dir": item.isFolder,
@@ -259,9 +301,10 @@ enum FileStore {
                 "meta": item.isFolder ? dateFormatter.string(from: item.date)
                     : sizeFormatter.string(fromByteCount: Int64(item.size)) + " · " + dateFormatter.string(from: item.date),
                 "ext": item.url.pathExtension.lowercased(),
-                "linux": isLinuxRoot,
-                "ipa": !isLinuxRoot && item.url.pathExtension.lowercased() == "ipa",
-                "zip": !isLinuxRoot && item.url.pathExtension.lowercased() == "zip",
+                "linux": mount == linuxName,
+                "phone": mount == phoneName,
+                "ipa": !isRoot && item.url.pathExtension.lowercased() == "ipa",
+                "zip": !isRoot && item.url.pathExtension.lowercased() == "zip",
                 "origin": Trash.isInside(folder) ? (Trash.origin(of: item.url.lastPathComponent) ?? "") : "",
             ]
         }
@@ -269,6 +312,7 @@ enum FileStore {
             "folder": folder, "items": items, "cut": clipboard.count,
             "trash": Trash.isInside(folder), "trashCount": Trash.count,
             "hasLinux": linuxRoot != nil,
+            "hasPhone": phoneRoot != nil,
             "downloads": Downloads.shared.active.map { ["name": $0.name, "percent": $0.percent] },
         ]
         let data = (try? JSONSerialization.data(withJSONObject: state)) ?? Data("{}".utf8)
@@ -290,7 +334,9 @@ enum FileStore {
         let strings: [String: String] = [
             "title": String(localized: "Files"),
             "sub": String(localized: "Double-click to open. Select a file and press Space for a quick look, or drag it to the desktop."),
-            "import": String(localized: "Import…"), "newFolder": String(localized: "New folder"),
+            "import": String(localized: "Import…"),
+            "phone": Device.words(String(localized: "iPhone")),
+            "linkPhone": Device.words(String(localized: "Show an iPhone folder…")), "newFolder": String(localized: "New folder"),
             "newFile": String(localized: "New text file"), "fileName": String(localized: "File name"),
             "untitled": String(localized: "Untitled.txt"), "extract": String(localized: "Extract"),
             "search": String(localized: "Search in this folder"),
@@ -462,6 +508,9 @@ enum FileStore {
       if (item.linux) {
         return `<svg width="${size}" height="${size}" viewBox="0 0 32 32"><rect x="4" y="5" width="24" height="22" rx="4" fill="#2c2c31" stroke="#48484f" stroke-width="1.2"/><path d="M10 12l4 4-4 4M15.5 20h6" stroke="#32d74b" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
       }
+      if (item.phone) {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 32 32"><rect x="8.5" y="3" width="15" height="26" rx="3" fill="#2c2c31" stroke="#63636a" stroke-width="1.2"/><line x1="13.5" y1="6" x2="18.5" y2="6" stroke="#8e8e93" stroke-width="1.4" stroke-linecap="round"/><circle cx="16" cy="25.5" r="1.2" fill="#8e8e93"/></svg>`;
+      }
       if (item.dir) return folderSvg(size);
       const ext = (item.ext || '').toLowerCase();
       let badge = ext ? ext.slice(0, 4).toUpperCase() : '';
@@ -477,6 +526,8 @@ enum FileStore {
     const sideIcons = {
       files: '<path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>',
       linux: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 9l3 3-3 3M12 15h5"/>',
+      phone: '<rect x="6" y="2" width="12" height="20" rx="2.2"/><path d="M10 5.5h4"/>',
+      link: '<path d="M12 5v14M5 12h14"/>',
       trash: '<path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/>'
     };
     function render(state) {
@@ -510,15 +561,18 @@ enum FileStore {
       const root = document.getElementById('root');
       const keepQ = document.activeElement && document.activeElement.id === 'q';
       const parts = S.folder && !S.trash ? S.folder.split('/') : [];
-      const inLinux = S.folder === 'Linux' || S.folder.startsWith('Linux/');
+      const inMount = n => S.folder === n || S.folder.startsWith(n + '/');
+      const inLinux = inMount('Linux'), inPhone = inMount('iPhone');
       const title = S.trash ? T.trash : (parts.length ? parts[parts.length - 1] : T.title);
       const backTarget = parts.length ? parts.slice(0, -1).join('/') : '';
       const sortLabel = sort === 'name' ? T.sortName : sort === 'size' ? T.sortSize : T.sortDate;
       const canBack = navIdx > 0 || parts.length > 0;
       const canFwd = navIdx < navHist.length - 1;
       let h = `<div id="side"><div class="cap">${esc(T.favorites)}</div>`
-        + loc('', 'files', T.title, !S.trash && !inLinux, 0);
+        + loc('', 'files', T.title, !S.trash && !inLinux && !inPhone, 0);
+      if (S.hasPhone) h += loc('iPhone', 'phone', T.phone, !S.trash && inPhone, 0);
       if (S.hasLinux) h += loc('Linux', 'linux', 'Linux', !S.trash && inLinux, 0);
+      h += `<div class="loc" onclick="post('linkPhone')"><span class="ic"><svg viewBox="0 0 24 24">${sideIcons.link}</svg></span><span class="n">${esc(T.linkPhone)}</span></div>`;
       h += `<div class="cap">${esc(T.locations)}</div>`
         + loc('.Trash', 'trash', T.trash, S.trash, S.trashCount)
         + `</div><div id="right"><div id="toolbar">`
@@ -747,6 +801,8 @@ final class FilesBridge: NSObject, WKScriptMessageHandler {
         switch action {
         case "import":
             FileStore.importFromPhone(into: window.filesFolder)
+        case "linkPhone":
+            FileStore.linkPhoneFolder()
         case "go":
             if let folder = body["folder"] as? String {
                 if folder == Trash.folder { _ = Trash.url }          // made on first use
@@ -765,8 +821,8 @@ final class FilesBridge: NSObject, WKScriptMessageHandler {
             let files = paths.compactMap(FileStore.resolve).filter { !FileStore.isFolder($0) }
             if !files.isEmpty { model.shareOnPhone(files) }
         case "delete":
-            // From Files: to the Trash. From the Trash: gone for good. The Linux root itself stays.
-            let paths = paths.filter { $0 != FileStore.linuxName }
+            // From Files: to the Trash. From the Trash: gone for good. The Linux and iPhone roots themselves stay.
+            let paths = paths.filter { p in !FileStore.mounts.contains { $0.name == p } }
             if Trash.isInside(window.filesFolder) {
                 Trash.deleteForever(paths)
             } else {
@@ -857,7 +913,7 @@ final class FilesBridge: NSObject, WKScriptMessageHandler {
             }
         case "rename":
             guard let path, let file = FileStore.resolve(path), file != FileStore.downloads.standardizedFileURL,
-                  path != FileStore.linuxName,
+                  !FileStore.mounts.contains(where: { $0.name == path }),
                   let name = (body["name"] as? String).flatMap(FileStore.cleanName), name != file.lastPathComponent else { return }
             let target = file.deletingLastPathComponent().appendingPathComponent(name)
             guard !FileManager.default.fileExists(atPath: target.path) else {
@@ -868,7 +924,9 @@ final class FilesBridge: NSObject, WKScriptMessageHandler {
             }
             model.refreshFilesPages()
         case "cut":
-            FileStore.clipboard = paths.filter { FileStore.resolve($0) != nil && $0 != FileStore.linuxName }
+            FileStore.clipboard = paths.filter { p in
+                FileStore.resolve(p) != nil && !FileStore.mounts.contains { $0.name == p }
+            }
             model.refreshFilesPages()
         case "paste":
             guard let folder = FileStore.resolve(body["folder"] as? String ?? "") else { return }
