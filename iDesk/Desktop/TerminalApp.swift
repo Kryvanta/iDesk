@@ -1,15 +1,63 @@
 import UIKit
 import SwiftUI
 import Combine
+import CryptoKit
 import SwiftTerm
 import Citadel
 import NIOCore
 import NIOSSH
 
-/// A terminal window: hosts either the local Alpine Linux shell (via the embedded kernel)
-/// or an SSH session connected through Citadel. Everything is driven by iDesk's own keyboard routing -
-/// the desktop's touch shield means text fields and the terminal view never become first responder, so
-/// typing arrives through DesktopModel.send / sendKey.
+/// Trust-On-First-Use (TOFU) SSH host-key validator persisted in UserDefaults.
+private final class TOFUHostKeyValidator: NIOSSHClientServerAuthenticationDelegate, @unchecked Sendable {
+    enum ValidationError: LocalizedError {
+        case hostKeyChanged(hostKey: String, expected: String, actual: String)
+        var errorDescription: String? {
+            switch self {
+            case .hostKeyChanged(let hostKey, let expected, let actual):
+                return "WARNING: SSH host key for \(hostKey) has changed! Expected \(expected), got \(actual). Connection rejected."
+            }
+        }
+    }
+
+    private static let storeKey = "iDesk.terminal.knownHostKeys"
+    private static let storeLock = NSLock()
+    private let hostId: String
+    private let onNotice: @Sendable (String) -> Void
+
+    init(host: String, port: Int, onNotice: @escaping @Sendable (String) -> Void) {
+        self.hostId = "\(host.lowercased()):\(port)"
+        self.onNotice = onNotice
+    }
+
+    func validateHostKey(hostKey: NIOSSHPublicKey, validationCompletePromise: EventLoopPromise<Void>) {
+        let raw = Data(String(openSSHPublicKey: hostKey).utf8)
+        let digest = SHA256.hash(data: raw)
+        let fp = "SHA256:" + Data(digest).base64EncodedString().trimmingCharacters(in: CharacterSet(charactersIn: "="))
+        Self.storeLock.lock()
+        var known = (UserDefaults.standard.dictionary(forKey: Self.storeKey) as? [String: String]) ?? [:]
+        let expected = known[hostId]
+        if expected == nil {
+            known[hostId] = fp
+            UserDefaults.standard.set(known, forKey: Self.storeKey)
+        }
+        Self.storeLock.unlock()
+
+        if let expected {
+            if expected == fp {
+                validationCompletePromise.succeed(())
+            } else {
+                validationCompletePromise.fail(ValidationError.hostKeyChanged(hostKey: hostId, expected: expected, actual: fp))
+            }
+        } else {
+            onNotice("Trusted new host key for \(hostId) (\(fp))\r\n")
+            validationCompletePromise.succeed(())
+        }
+    }
+}
+
+/// A terminal window hosting an SSH session connected through Citadel. Everything is driven by iDesk's own
+/// keyboard routing - the desktop's touch shield means text fields and the terminal view never become first
+/// responder, so typing arrives through DesktopModel.send / sendKey.
 final class TerminalSession: ObservableObject {
     /// A remembered SSH host and username (never stores passwords).
     struct SSHProfile: Codable, Equatable {
@@ -19,21 +67,14 @@ final class TerminalSession: ObservableObject {
         var label: String { port == 22 ? "\(user)@\(host)" : "\(user)@\(host):\(port)" }
     }
 
-    /// Where the session is: choosing a mode, asking for SSH details, connecting, or live.
+    /// Where the session is: choosing a profile, asking for SSH details, connecting, or live.
     enum Stage: Equatable {
         case pickMode, askHost, askUser, askPass, askDeleteProfile, connecting, connected, closed
     }
-    /// Local = embedded Alpine Linux running on the device; ssh = a remote PC or server.
-    enum Mode { case local, ssh }
     @Published private(set) var stage: Stage = .pickMode
-    private var mode: Mode = .ssh
 
     let terminalView: TerminalView
-    /// Non-nil when this window reattached to a local session another window booted: the engine
-    /// owns that session's view, so this window shows and sizes that view instead.
-    private var attached: TerminalSession?
-    /// The view this window actually shows.
-    var displayView: TerminalView { attached?.terminalView ?? terminalView }
+    var displayView: TerminalView { terminalView }
     /// The SSH client, boxed so a nonisolated deinit can close it (Swift 6 deinit rules).
     private final class ConnBox: @unchecked Sendable { var client: SSHClient? }
     private let connBox = ConnBox()
@@ -57,29 +98,19 @@ final class TerminalSession: ObservableObject {
 
     private func banner() {
         let profiles = Self.loadProfiles()
-        feedText("iDesk Terminal\r\n\r\n")
-        if LocalShell.session != nil {
-            feedText("  1. Local   resume the Alpine session already running\r\n")
-            feedText("  2. SSH     your PC, server or WSL (full speed)\r\n")
-        } else {
-            feedText("  1. Local   Alpine Linux on this device (slower, works offline)\r\n")
-            feedText("  2. SSH     your PC, server or WSL (full speed)\r\n")
-        }
+        feedText("iDesk SSH Terminal\r\n\r\n")
+        feedText("  1. New SSH connection (PC, server, or WSL)\r\n")
         for (i, p) in profiles.enumerated() {
-            feedText("  \(i + 3). SSH     \(p.label)\r\n")
+            feedText("  \(i + 2). SSH     \(p.label)\r\n")
         }
         var extra: [String] = []
         if !profiles.isEmpty {
             feedText("  D. Delete  remove a saved SSH host\r\n")
             extra.append("D")
         }
-        if LocalShell.session != nil {
-            feedText("  R. Reset   kill the stuck local session and boot fresh\r\n")
-            extra.append("R")
-        }
-        let maxNum = profiles.count + 2
-        let rangeText = maxNum == 2 ? "1 or 2" : "1-\(maxNum)"
-        let prompt = extra.isEmpty ? rangeText : "\(rangeText), " + extra.joined(separator: " or ")
+        let maxNum = profiles.count + 1
+        let rangeText = maxNum == 1 ? "1" : "1-\(maxNum)"
+        let prompt = extra.isEmpty ? rangeText : "\(rangeText) or " + extra.joined(separator: ", ")
         feedText("\r\nType \(prompt): ")
     }
 
@@ -110,9 +141,8 @@ final class TerminalSession: ObservableObject {
     // MARK: Prompts
 
     private func startSSH() {
-        mode = .ssh
         port = 22
-        feedText("\r\n\u{1B}[1mSSH mode.\u{1B}[0m Host keys are not verified (private use).\r\n\r\n")
+        feedText("\r\n\u{1B}[1mSSH mode.\u{1B}[0m Host keys are pinned on first connection (TOFU).\r\n\r\n")
         askHost()
     }
 
@@ -148,23 +178,19 @@ final class TerminalSession: ObservableObject {
         case .connected:
             write(s.replacingOccurrences(of: "\n", with: "\r"))
         case .pickMode:
-            if s == "1" { startLocal() }
-            else if s == "2" { startSSH() }
+            if s == "1" { startSSH() }
             else if (s == "d" || s == "D") {
                 let profiles = Self.loadProfiles()
                 if !profiles.isEmpty {
                     stage = .askDeleteProfile
                     draft = ""
-                    feedText("\r\nDelete saved host # (3-\(profiles.count + 2), Enter to cancel): ")
+                    feedText("\r\nDelete saved host # (2-\(profiles.count + 1), Enter to cancel): ")
                 }
-            } else if (s == "r" || s == "R"), LocalShell.session != nil {
-                resetLocal()
-            } else if s.count == 1, let digit = Int(s), (3...9).contains(digit) {
+            } else if s.count == 1, let digit = Int(s), (2...9).contains(digit) {
                 let profiles = Self.loadProfiles()
-                let idx = digit - 3
+                let idx = digit - 2
                 if profiles.indices.contains(idx) {
                     let p = profiles[idx]
-                    mode = .ssh
                     host = p.host
                     port = p.port
                     user = p.user
@@ -238,7 +264,7 @@ final class TerminalSession: ObservableObject {
         case .askDeleteProfile:
             if let num = Int(draft) {
                 var profiles = Self.loadProfiles()
-                let idx = num - 3
+                let idx = num - 2
                 if profiles.indices.contains(idx) {
                     let removed = profiles.remove(at: idx)
                     Self.saveProfiles(profiles)
@@ -331,10 +357,6 @@ final class TerminalSession: ObservableObject {
     }
 
     private func write(_ s: String) {
-        if mode == .local {
-            idesk_shell_input(s, Int32(s.utf8.count))
-            return
-        }
         guard let stdin else { return }
         Task { try? await stdin.write(ByteBuffer(string: s)) }
     }
@@ -342,13 +364,6 @@ final class TerminalSession: ObservableObject {
     /// The window changed size: tell the remote the terminal's new columns and rows.
     func updateSize() {
         let t = displayView.getTerminal()
-        if mode == .local, t.cols != lastCols || t.rows != lastRows {
-            lastCols = t.cols
-            lastRows = t.rows
-            idesk_shell_resize(Int32(t.cols), Int32(t.rows))   // SIGWINCH: TUI apps redraw
-            displayView.setNeedsDisplay(displayView.bounds)    // full repaint, not just damage
-            return
-        }
         guard let stdin, t.cols != lastCols || t.rows != lastRows else { return }
         lastCols = t.cols
         lastRows = t.rows
@@ -356,117 +371,23 @@ final class TerminalSession: ObservableObject {
         Task { try? await stdin.changeSize(cols: t.cols, rows: t.rows, pixelWidth: 0, pixelHeight: 0) }
     }
 
-    // MARK: Local shell
-
-    private func startLocal() {
-        #if targetEnvironment(simulator)
-        fail("Local Alpine Linux requires a real iPhone or iPad. On Simulator, choose 2 for SSH.")
-        return
-        #else
-        mode = .local
-        // The engine is already running: reattach this window to it instead of blocking or
-        // booting twice. The engine keeps feeding the original session's view, which this
-        // window now shows (displayView), so the running shell and its scrollback come back.
-        if let existing = LocalShell.session {
-            attached = existing
-            LocalShell.viewer = self
-            stage = .connected
-            DispatchQueue.main.async { self.updateSize() }  // SIGWINCH: redraw at this window's size
-            return
-        }
-        feedText("\r\n\u{1B}[1mLocal mode.\u{1B}[0m Preparing Alpine Linux...\r\n")
-        stage = .connecting
-        Thread.detachNewThread { [weak self] in
-            let rootfs = LocalShell.installRootfs { pct in
-                DispatchQueue.main.async {
-                    self?.feedText("\rCopying the Alpine system (first boot only)... \(pct)%   ")
-                }
-            }
-            DispatchQueue.main.async {
-                guard let self else { return }
-                guard let rootfs else {
-                    self.fail("The bundled Alpine rootfs is unusable: \(LocalShell.lastError)")
-                    return
-                }
-                self.bootLocal(rootfs: rootfs)
-            }
-        }
-        #endif
-    }
-
-    /// Boots the embedded kernel on a dedicated thread and wires its console into this session.
-    private func bootLocal(rootfs: String) {
-        feedText("\r\nBooting Alpine Linux...\r\n")
-        LocalShell.session = self
-        LocalShell.viewer = self
-        LocalShell.output = { bytes in
-            DispatchQueue.main.async { LocalShell.session?.terminalView.feed(byteArray: bytes[...]) }
-        }
-        idesk_shell_set_output_callback { buf, len in
-            guard let buf, len > 0 else { return }
-            LocalShell.output?(Array(UnsafeRawBufferPointer(start: buf, count: Int(len))))
-        }
-        let t = displayView.getTerminal()
-        idesk_shell_resize(Int32(t.cols), Int32(t.rows))
-        Thread.detachNewThread {
-            let err = idesk_shell_boot(rootfs)
-            DispatchQueue.main.async {
-                LocalShell.session = nil
-                LocalShell.output = nil
-                let viewer = LocalShell.viewer
-                LocalShell.viewer = nil
-                viewer?.localEngineEnded(err)
-            }
-        }
-        stage = .connected
-    }
-
-    /// R in the mode picker: a local session exists but is stuck or unwanted. Ask the guest to
-    /// exit, wait for the engine to come down, then boot fresh.
-    private func resetLocal() {
-        mode = .local
-        stage = .connecting
-        feedText("\r\nResetting the local session...\r\n")
-        let interrupt = "\u{3}"   // Ctrl-C: get back to the shell prompt if a program is running
-        idesk_shell_input(interrupt, Int32(interrupt.utf8.count))
-        let exitCmd = "exit\n"
-        idesk_shell_input(exitCmd, Int32(exitCmd.utf8.count))
-        awaitResetAndReboot(attempts: 40)   // 8 seconds
-    }
-
-    private func awaitResetAndReboot(attempts: Int) {
-        if LocalShell.session == nil {
-            startLocal()
-            return
-        }
-        guard attempts > 0 else {
-            fail("Reset failed: the engine is not responding. Close this window and try again, or restart the app.")
-            return
-        }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
-            self?.awaitResetAndReboot(attempts: attempts - 1)
-        }
-    }
-
-    /// The kernel stopped (shell exited, or boot failed): tell the window that is showing it.
-    private func localEngineEnded(_ err: Int32) {
-        fail(err < 0 ? "Local shell failed to boot (error \(-err))." : "Local session ended.")
-    }
-
     // MARK: SSH
 
     private func connect() {
         stage = .connecting
-        feedText("Connecting to \(user)@\(host):\(port)…\r\n")
+        feedText("Connecting to \(user)@\(host):\(port)...\r\n")
         let host = self.host, user = self.user, pass = self.pass, port = self.port
         self.pass = ""
+        let validator = TOFUHostKeyValidator(host: host, port: port) { [weak self] notice in
+            DispatchQueue.main.async { self?.feedText(notice) }
+        }
         Task { [weak self] in
             guard let self else { return }
             do {
                 let settings = SSHClientSettings(
                     host: host, port: port,
                     authenticationMethod: { .passwordBased(username: user, password: pass) },
-                    hostKeyValidator: .acceptAnything())
+                    hostKeyValidator: .custom(validator))
                 let client = try await SSHClient.connect(to: settings)
                 self.connBox.client = client
                 let pty = SSHChannelRequestEvent.PseudoTerminalRequest(
@@ -499,80 +420,6 @@ final class TerminalSession: ObservableObject {
     deinit {
         let client = connBox.client
         Task.detached { try? await client?.close() }
-    }
-}
-
-/// State of the one local shell: the embedded kernel boots once per process, so one local
-/// terminal at a time (SSH sessions are unlimited, they are just network connections).
-enum LocalShell {
-    /// The session that booted the engine, held strongly so the engine keeps a live screen buffer
-    /// even when its window was closed; a later window reattaches to it (displayView).
-    static var session: TerminalSession?
-    /// The window currently showing the local shell (comes and goes as windows open and close).
-    static weak var viewer: TerminalSession?
-    /// Where console bytes from the kernel go.
-    static var output: (([UInt8]) -> Void)?
-
-    /// Why the last installRootfs call failed (for the on-screen error).
-    static private(set) var lastError = "unknown"
-
-    /// Locate the bundled rootfs by walking the app root and any `*.bundle` subdirectories directly,
-    /// since resource bundles may omit Info.plist metadata needed by `Bundle.resourceURL`.
-    static func bundledRootfs() -> URL? {
-        let fm = FileManager.default
-        var roots = [Bundle.iDesk.bundleURL]
-        if let res = Bundle.iDesk.resourceURL, !roots.contains(res) { roots.append(res) }
-        for root in roots {
-            let direct = root.appendingPathComponent("alpine-rootfs")
-            if fm.fileExists(atPath: direct.path) { return direct }
-            if let subs = try? fm.contentsOfDirectory(atPath: root.path) {
-                for sub in subs where sub.hasSuffix(".bundle") {
-                    let candidate = root.appendingPathComponent(sub).appendingPathComponent("alpine-rootfs")
-                    if fm.fileExists(atPath: candidate.path) { return candidate }
-                }
-            }
-        }
-        return nil
-    }
-
-    /// The fakefs rootfs must be writable (meta.db changes as the guest touches files): copy the
-    /// bundled Alpine tree to Application Support on first run. Returns its path. Copies file by
-    /// file and reports percent so first boot shows progress instead of looking hung.
-    static func installRootfs(progress: (Int) -> Void) -> String? {
-        guard let bundled = bundledRootfs() else {
-            lastError = "not found under \(Bundle.iDesk.bundleURL.path) or its resource bundles"
-            return nil
-        }
-        let fm = FileManager.default
-        let support = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        let installed = support.appendingPathComponent("alpine-rootfs")
-        if fm.fileExists(atPath: installed.path) { return installed.path }
-        guard let items = fm.enumerator(at: bundled, includingPropertiesForKeys: nil)?.allObjects as? [URL] else {
-            lastError = "could not enumerate \(bundled.path)"
-            return nil
-        }
-        let total = max(items.count, 1)
-        do {
-            try fm.createDirectory(at: installed, withIntermediateDirectories: true)
-            for (i, url) in items.enumerated() {
-                let rel = String(url.path.dropFirst(bundled.path.count + 1))
-                let dst = installed.appendingPathComponent(rel)
-                var isDir: ObjCBool = false
-                fm.fileExists(atPath: url.path, isDirectory: &isDir)
-                if isDir.boolValue {
-                    try fm.createDirectory(at: dst, withIntermediateDirectories: true)
-                } else {
-                    try fm.copyItem(at: url, to: dst)
-                }
-                if i % 25 == 0 { progress(i * 100 / total) }
-            }
-            progress(100)
-            return installed.path
-        } catch {
-            try? fm.removeItem(at: installed)
-            lastError = "copy failed: \(error.localizedDescription)"
-            return nil
-        }
     }
 }
 

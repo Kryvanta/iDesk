@@ -17,12 +17,6 @@ targets:
     platform: iOS
     sources:
       - path: iDesk
-        excludes:
-          - "ISH/**"
-      - path: iDesk/ISH/ish-embed.c
-      - path: iDesk/ISH/alpine-rootfs
-        type: folder
-        buildPhase: resources
     dependencies:
       - package: SwiftTerm
       - package: Citadel
@@ -35,25 +29,11 @@ targets:
         SWIFT_VERSION: "5.0"
         SWIFT_OBJC_BRIDGING_HEADER: iDesk/iDesk-Bridging-Header.h
         CODE_SIGN_STYLE: Automatic
-        MARKETING_VERSION: "0.7.5"
+        MARKETING_VERSION: "0.8.0"
         CURRENT_PROJECT_VERSION: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         SWIFT_EMIT_LOC_STRINGS: YES
         LOCALIZATION_PREFERS_STRING_CATALOGS: YES
-        HEADER_SEARCH_PATHS:
-          - "$(inherited)"
-          - "$(SRCROOT)/iDesk/ISH/include"
-        "HEADER_SEARCH_PATHS[sdk=iphoneos*]":
-          - "$(inherited)"
-          - "$(SRCROOT)/iDesk/ISH/include"
-          - "$(SRCROOT)/iDesk/ISH/ish"
-        "OTHER_LDFLAGS[sdk=iphoneos*]":
-          - "$(inherited)"
-          - "-L$(SRCROOT)/iDesk/ISH/lib"
-          - "-lish"
-          - "-lish_emu"
-          - "-lfakefs"
-          - "-lsqlite3"
     info:
       path: iDesk/Info.plist
       properties:
@@ -131,7 +111,7 @@ targets:
         ENABLE_TESTABILITY: NO
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Automatic
-        MARKETING_VERSION: "0.7.5"
+        MARKETING_VERSION: "0.8.0"
         CURRENT_PROJECT_VERSION: "1"
         APPLICATION_EXTENSION_API_ONLY: YES
         # The code must be in the extension's executable itself: NSExtensionMain and UIApplicationMain are found there.

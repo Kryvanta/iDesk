@@ -16,9 +16,9 @@
 
 ## 概览
 
-- 多窗口 desktop, 内置 workspaces, desktop browser, file manager (SFTP) 和 Linux/SSH terminal.
+- 多窗口 desktop, 内置 workspaces, desktop browser, 带 Quick Look 的文件管理器以及 SSH terminal (支持 TOFU 主机密钥校验).
 - 在独立窗口中运行 decrypted `.ipa` app (iOS 18+ 支持 process isolation).
-- 支持 USB-C / Lightning HDMI, AirPlay 或 Laptop Mode (基于 Wi-Fi/USB 的 H.264 stream).
+- 支持 USB-C / Lightning HDMI, AirPlay 或 PIN 保护的 Laptop Mode (基于 Wi-Fi/USB 的 H.264 stream).
 
 ## IPA Apps
 

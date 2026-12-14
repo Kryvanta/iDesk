@@ -282,20 +282,13 @@ final class DesktopModel: ObservableObject {
     static let shortcuts: [Shortcut] = [
         Shortcut(name: String(localized: "Browser"), symbol: "globe", url: "https://www.google.com", hue: 0.58),
         Shortcut(name: String(localized: "Files"), symbol: "folder.fill", url: DesktopPage.files.url.absoluteString, hue: 0.57),
-        Shortcut(name: String(localized: "Notes"), symbol: "note.text", url: DesktopPage.notes.url.absoluteString, hue: 0.13),
-        Shortcut(name: String(localized: "Calculator"), symbol: "plus.forwardslash.minus", url: DesktopPage.calculator.url.absoluteString, hue: 0.08),
-        Shortcut(name: String(localized: "Photos"), symbol: "photo.on.rectangle.angled", url: DesktopPage.photos.url.absoluteString, hue: 0.54),
-        Shortcut(name: String(localized: "Media Player"), symbol: "play.rectangle.fill", url: DesktopPage.media.url.absoluteString, hue: 0.78),
-        Shortcut(name: String(localized: "Activity Monitor"), symbol: "waveform.path.ecg", url: DesktopPage.monitor.url.absoluteString, hue: 0.36),
         Shortcut(name: String(localized: "Apps"), symbol: "shippingbox.fill", url: DesktopPage.apps.url.absoluteString, hue: 0.59),
         Shortcut(name: String(localized: "Settings"), symbol: "gearshape.fill", url: DesktopPage.settings.url.absoluteString, hue: 0.62),
-        Shortcut(name: String(localized: "Calendar"), symbol: "calendar", url: DesktopPage.calendar.url.absoluteString, hue: 0.02),
-        Shortcut(name: String(localized: "SFTP"), symbol: "externaldrive.connected.to.line.below", url: DesktopPage.sftp.url.absoluteString, hue: 0.63),
         Shortcut(name: String(localized: "Terminal"), symbol: "apple.terminal.fill", url: terminalURL, hue: 0.58),
     ]
     /// The Trash's desktop icon opens Files at the Trash (FilesExtras.swift).
     static let trashURL = "idesk-trash:"
-    /// The Terminal's address: opens a local Alpine or SSH terminal window (TerminalApp.swift).
+    /// The Terminal's address: opens an SSH terminal window (TerminalApp.swift).
     static let terminalURL = "idesk://terminal"
 
     @Published var windows: [DeskWindow] = []      // order = stacking order (last = topmost)
@@ -340,7 +333,6 @@ final class DesktopModel: ObservableObject {
     static let defaultPinnedKeys: [String] = [
         DesktopPage.files.url.absoluteString,
         "https://www.google.com",
-        DesktopPage.calendar.url.absoluteString,
         terminalURL,
         DesktopPage.settings.url.absoluteString,
     ]
@@ -360,25 +352,6 @@ final class DesktopModel: ObservableObject {
     @Published var contextMenu: ContextMenu? { didSet { if contextMenu == nil { activeMenuBarItem = nil } } }
     @Published var activeMenuBarItem: MenuBarItem?
     @Published var snapPreview: CGRect?
-    /// Spotlight (Spotlight.swift): open, what is typed, the result selected, and the files it searches.
-    @Published var showSpotlight = false {
-        didSet {
-            guard showSpotlight != oldValue else { return }
-            spotlightQuery = ""
-            spotlightIndex = 0
-            spotlightCache = nil
-            if showSpotlight { spotlightFiles = Spotlight.indexFiles() }
-            Self.typingTargetChanged()
-            // Spotlight is typed into: the iPhone keyboard opens and closes with it (0.9.15).
-            if showSpotlight { NotificationCenter.default.post(name: .iDeskTypingFocus, object: true) }
-            else { dismissTyping() }
-        }
-    }
-    @Published var spotlightQuery = "" { didSet { spotlightIndex = 0; spotlightCache = nil } }
-    @Published var spotlightIndex = 0
-    var spotlightFiles: [String] = []
-    /// The results for what is typed (the view asks for them many times per frame).
-    var spotlightCache: [SpotlightResult]?
     /// The clipboard history panel (Clipboard.swift) and the item selected in it.
     @Published var showClipboard = false { didSet { if showClipboard != oldValue { Self.typingTargetChanged() } } }
     @Published var clipboardIndex = 0
@@ -395,14 +368,6 @@ final class DesktopModel: ObservableObject {
     private var screenshotPreviewWork: DispatchWorkItem?
     /// Sticky notes on the desktop, and the one being typed in.
     @Published var stickies: [StickyNote] = StickyNote.load() { didSet { StickyNote.save(stickies) } }
-    /// True while the desktop Notes widget takes typed text (a click on the widget toggles it).
-    @Published var editingNotes = false {
-        didSet {
-            guard editingNotes != oldValue else { return }
-            Self.typingTargetChanged()
-            NotificationCenter.default.post(name: .iDeskTypingFocus, object: editingNotes)
-        }
-    }
     @Published var editingSticky: UUID? {
         didSet {
             guard editingSticky != oldValue else { return }
@@ -414,11 +379,6 @@ final class DesktopModel: ObservableObject {
     }
     /// True while the iPhone's live on-screen keyboard is open for the desktop.
     @Published var isSoftKeyboardVisible = false
-    /// Locked (LockScreen.swift): nothing reaches the desktop until Face ID / the passcode on the iPhone.
-    @Published var isLocked = false
-    /// The screen saver after some minutes without input, and when the last input came.
-    @Published var showScreenSaver = false
-    var lastInput = Date()
     /// The emoji panel (⌃⌘Space, InputExtras.swift) and the emoji selected in it.
     @Published var showEmoji = false
     @Published var emojiIndex = 0
@@ -451,9 +411,6 @@ final class DesktopModel: ObservableObject {
         }
     }
     @Published private(set) var customWallpaper: UIImage? = UIImage(contentsOfFile: DesktopModel.wallpaperFile.path)
-    @Published var videoWallpaperURL: URL? = FileManager.default.fileExists(atPath: VideoWallpaper.file.path) ? VideoWallpaper.file : nil
-    @Published var videoWallpaperThumbnail: UIImage? = UIImage(contentsOfFile: VideoWallpaper.thumbnailFile.path)
-    @Published var videoWallpaperVersion = 0
     /// External display brightness (0.2...1). Apps cannot change its backlight, so it is dimmed with an overlay.
     @Published var externalBrightness: Double = UserDefaults.standard.object(forKey: Keys.brightness) as? Double ?? 1 {
         didSet { UserDefaults.standard.set(externalBrightness, forKey: Keys.brightness) }
@@ -516,9 +473,6 @@ final class DesktopModel: ObservableObject {
         return [0.8, 1, 1.3][min(max(size, 0), 2)]
     }
 
-    @Published var showWidgets: Bool = UserDefaults.standard.object(forKey: Keys.showWidgets) as? Bool ?? true {
-        didSet { UserDefaults.standard.set(showWidgets, forKey: Keys.showWidgets) }
-    }
     /// The keyboard shortcuts panel (⌘ + /).
     @Published var showShortcuts = false
     /// iOS apps whose windows were open when iDesk last closed open again (Settings > Windows), unless iDesk quit
@@ -594,7 +548,6 @@ final class DesktopModel: ObservableObject {
         static let autoHideTaskbar = "iDesk.autoHideTaskbar"
         static let appFrames = "iDesk.appFrames"
         static let doNotDisturb = "iDesk.doNotDisturb"
-        static let showWidgets = "iDesk.showWidgets"
         static let iconSize = "iDesk.iconSize"
         static let workspaces = "iDesk.workspaces"
         static let openApps = "iDesk.session.apps.v1"
@@ -616,7 +569,6 @@ final class DesktopModel: ObservableObject {
         case icon(Shortcut, from: CGPoint)   // pressed on an icon (desktop, app menu, a file in Files): moving drags it
         case filePending(from: CGPoint)      // pressed in Files: waiting for the page to say which file is there
         case sticky(UUID, offset: CGPoint)   // moving a sticky note by its top strip
-        case widget(WidgetKind, offset: CGPoint)   // moving a desktop widget
         case quickSlider(Bool)   // dragging a Control Center slider (true = brightness, false = sound)
     }
     enum Snap {
@@ -631,7 +583,7 @@ final class DesktopModel: ObservableObject {
         let image: UIImage?
         let anchor: CGRect
     }
-    enum NavButton: CaseIterable { case search, recents, keyboard }
+    enum NavButton: CaseIterable { case recents, keyboard }
     enum MenuBarItem: Equatable, CaseIterable {
         case system, app, file, edit, view, history, bookmarks, go, window, help, wifi, battery
     }
@@ -706,9 +658,7 @@ final class DesktopModel: ObservableObject {
         NotificationCenter.default.addObserver(forName: UIApplication.willEnterForegroundNotification,
                                                object: nil, queue: .main) { [weak self] _ in
             self?.resumed()
-            self?.lockDesktop()          // back after the iPhone was locked or another app was used
         }
-        Timer.scheduledTimer(withTimeInterval: 10, repeats: true) { [weak self] _ in self?.checkIdle() }
         NotificationCenter.default.addObserver(forName: ProcessInfo.thermalStateDidChangeNotification,
                                                object: nil, queue: .main) { [weak self] _ in self?.thermalChanged() }
         NotificationCenter.default.addObserver(forName: UIDevice.batteryLevelDidChangeNotification,
@@ -807,12 +757,10 @@ final class DesktopModel: ObservableObject {
             if let w = windows.last(where: { $0.systemPage == .files }) { w.showFolder(path) }
             return
         }
-        if PDFReader.canShow(url) { openWindow(PDFReader.url(for: path)); return }
-        if MediaPlayerApp.canPlay(url) { MediaPlayerApp.play(path: path); return }
-        if PhotosApp.canShow(url) { PhotosApp.show(path: path); return }
-        if EpubReader.isBook(url) { openWindow(EpubReader.url(for: path)); return }
-        if OfficeViewer.canShow(url) { openWindow(OfficeViewer.url(for: path)); return }
-        if TextEditor.canEdit(url) { openWindow(TextEditor.url(for: path)); return }
+        if QuickLook.kind(of: url) != .other {
+            quickLook = url
+            return
+        }
         openWindow(url)
     }
 
@@ -1305,9 +1253,8 @@ final class DesktopModel: ObservableObject {
                 return
             }
         }
-        if let page, let w = windows.first(where: { w in w.tab(showing: page) != nil &&
-            (page != .editor && page != .reader && page != .office && page != .pdf || w.tabs.contains { $0.url == url }) }),
-           let i = (page == .editor || page == .reader || page == .office || page == .pdf) ? w.tabs.firstIndex(where: { $0.url == url }) : w.tab(showing: page) {
+        if let page, let w = windows.first(where: { $0.tab(showing: page) != nil }),
+           let i = w.tab(showing: page) {
             w.selectTab(i)
             focus(w)
             return
@@ -2074,7 +2021,6 @@ final class DesktopModel: ObservableObject {
 
     func navButtonRect(_ b: NavButton) -> CGRect {
         switch b {
-        case .search: return CGRect(x: controlCenterRect.minX - 2 - 28, y: 0, width: 28, height: Layout.menuBar)
         case .keyboard:
             let rightAnchor = healthStatusRect?.minX ?? batteryStatusRect?.minX ?? wifiStatusRect.minX
             return showsKeyboardButton
@@ -2106,7 +2052,7 @@ final class DesktopModel: ObservableObject {
     }
 
     private var menuBarRightBoundary: CGFloat {
-        (recordButtonRect?.minX ?? downloadsButtonRect?.minX ?? navButtonRect(.keyboard).minX) - 10
+        (downloadsButtonRect?.minX ?? navButtonRect(.keyboard).minX) - 10
     }
 
     var showsBrowserMenus: Bool {
@@ -2241,9 +2187,6 @@ final class DesktopModel: ObservableObject {
                     guard let self else { return }
                     for win in self.windows { self.close(win) }
                 },
-                .separator,
-                MenuItem("Sleep Display", "moon.zzz") { [weak self] in self?.showScreenSaver = true },
-                MenuItem("Lock Screen", "lock", shortcut: "⌃⌘Q") { [weak self] in self?.lockDesktop(force: true) },
             ]
         case .app:
             return [
@@ -2297,10 +2240,6 @@ final class DesktopModel: ObservableObject {
                 .separator,
                 MenuItem("Take Screenshot", "camera", shortcut: "⇧⌘3") { [weak self] in self?.takeScreenshot() },
                 MenuItem("Screenshot Area…", "camera.viewfinder", shortcut: "⇧⌘4") { [weak self] in self?.startAreaCapture() },
-                MenuItem(ScreenRecorder.shared.isRecording ? "Stop Screen Recording" : "Start Screen Recording",
-                         ScreenRecorder.shared.isRecording ? "stop.circle" : "record.circle", shortcut: "⇧⌘5") {
-                    ScreenRecorder.shared.toggle()
-                },
             ]
         case .edit:
             return [
@@ -2347,7 +2286,6 @@ final class DesktopModel: ObservableObject {
                 ]
             }
             items += [
-                MenuItem("Desktop Widgets", showWidgets ? "checkmark" : "square.grid.2x2") { [weak self] in self?.showWidgets.toggle() },
                 MenuItem("Auto-hide Dock", autoHideTaskbar ? "checkmark" : "dock.arrow.down.rectangle") { [weak self] in
                     self?.autoHideTaskbar.toggle()
                 },
@@ -2433,13 +2371,6 @@ final class DesktopModel: ObservableObject {
                 .separator,
                 MenuItem("Browser", "safari") { [weak self] in self?.newBrowserWindow() },
                 MenuItem("Terminal", "terminal") { [weak self] in self?.openTerminal() },
-                MenuItem("Notes", "note.text") { [weak self] in self?.openPage(.notes) },
-                MenuItem("Calculator", "plus.forwardslash.minus") { [weak self] in self?.openPage(.calculator) },
-                MenuItem("Photos", "photo.on.rectangle.angled") { [weak self] in self?.openPage(.photos) },
-                MenuItem("Media Player", "play.rectangle.fill") { [weak self] in self?.openPage(.media) },
-                MenuItem("Activity Monitor", "waveform.path.ecg") { [weak self] in self?.openPage(.monitor) },
-                MenuItem("SFTP", "externaldrive.connected.to.line.below") { [weak self] in self?.openPage(.sftp) },
-                MenuItem("Calendar", "calendar") { [weak self] in self?.openPage(.calendar) },
                 MenuItem("Apps", "square.grid.2x2") { [weak self] in self?.openPage(.apps) },
                 MenuItem("Launchpad", "square.grid.3x3.fill") { [weak self] in self?.toggleLauncher() },
                 .separator,
@@ -2566,7 +2497,7 @@ final class DesktopModel: ObservableObject {
     }
 
     var wifiStatusRect: CGRect {
-        CGRect(x: navButtonRect(.search).minX - 2 - 28, y: 0, width: 28, height: Layout.menuBar)
+        CGRect(x: controlCenterRect.minX - 2 - 28, y: 0, width: 28, height: Layout.menuBar)
     }
 
     var batteryStatusRect: CGRect? {
@@ -2646,8 +2577,6 @@ final class DesktopModel: ObservableObject {
         p.x = min(max(0, p.x + dx), screenSize.width - 1)
         p.y = min(max(0, p.y + dy), screenSize.height - 1)
         cursor.position = p
-        if showScreenSaver, hypot(dx, dy) > 3 { noteInput() } else if !isLocked { lastInput = Date() }
-        if isLocked { return }
 
         // Screenshot of an area: the pointer drags it out.
         if var c = capture {
@@ -2747,9 +2676,6 @@ final class DesktopModel: ObservableObject {
             }
         case .filePending:
             break
-        case let .widget(kind, offset):
-            WidgetStore.shared.positions[kind] = CGPoint(x: p.x - offset.x, y: p.y - offset.y)
-            objectWillChange.send()
         case let .sticky(id, offset):
             guard let i = stickies.firstIndex(where: { $0.id == id }) else { return }
             stickies[i].x = Double(min(max(0, p.x - offset.x), screenSize.width - 60))
@@ -2767,7 +2693,7 @@ final class DesktopModel: ObservableObject {
         }
         if quickLook != nil || contextMenu != nil || recents != nil || (showLauncher && launcherRect.contains(p)) || isOverDock(p)
             || p.y < menuBarHitBottom
-            || showSpotlight || showClipboard || showEmoji || (showDownloads && downloadsRect.contains(p)) || fillSuggestion.map({ fillArea($0).contains(p) }) == true
+            || showClipboard || showEmoji || (showDownloads && downloadsRect.contains(p)) || fillSuggestion.map({ fillArea($0).contains(p) }) == true
             || stickyIndex(at: p) != nil
             || (showQuickPanel && quickPanelRect.contains(p))
             || (showNotificationCenter && notificationCenterRect.contains(p))
@@ -2833,20 +2759,11 @@ final class DesktopModel: ObservableObject {
 
     /// Press (start of a drag): drag the title bar to move, an edge/corner to resize.
     func mouseDown() {
-        if isLocked || showScreenSaver { noteInput(); return }
         cursor.isPressed = true
         let p = cursor.position
         if capture != nil { capture = CaptureState(start: p, rect: CGRect(origin: p, size: .zero)); return }
-        if showSpotlight || showClipboard || p.y < menuBarHitBottom || isOverDock(p) { return }
+        if showClipboard || p.y < menuBarHitBottom || isOverDock(p) { return }
         if let f = fillSuggestion, !fillArea(f).contains(p) { fillSuggestion = nil }
-        // A widget (not on the timer's buttons): dragging moves it.
-        if pointerWindow(at: p) == nil, stickyIndex(at: p) == nil, let k = widget(at: p),
-           !(k == .pomodoro && (pomodoroButtonRect(0).contains(p) || pomodoroButtonRect(1).contains(p))) {
-            let r = widgetRect(k)
-            drag = .widget(k, offset: CGPoint(x: p.x - r.minX, y: p.y - r.minY))
-            cursor.setStyle(.grab)
-            return
-        }
         // A sticky note's top strip: dragging moves it.
         if let i = stickyIndex(at: p),
            p.y < stickies[i].frame.minY + StickyNote.header, !stickyCloseRect(stickies[i]).contains(p) {
@@ -2964,7 +2881,6 @@ final class DesktopModel: ObservableObject {
             iconDrag = nil
             iconDropSlot = nil
         }
-        if case .widget = drag { WidgetStore.shared.savePositions() }
         drag = .none
         snapTarget = nil
         snapPreview = nil
@@ -2991,9 +2907,6 @@ final class DesktopModel: ObservableObject {
     }
 
     func click() {
-        if isLocked { return }
-        if showScreenSaver { noteInput(); return }
-        noteInput()
         let p = cursor.position
         flashPress()
         Self.typingTargetChanged()        // a click may put the caret in another field
@@ -3002,7 +2915,6 @@ final class DesktopModel: ObservableObject {
             return
         }
         if editingSticky != nil, stickyIndex(at: p) == nil { editingSticky = nil }
-        if editingNotes, widget(at: p) != .notes { editingNotes = false }
         let now = CACurrentMediaTime()
         // Two taps of a finger land further apart than two mouse clicks: 22 points, not 10 (0.9.16).
         let isDouble = now - lastClickTime < 0.45 && hypot(p.x - lastClickPoint.x, p.y - lastClickPoint.y) < 12
@@ -3033,7 +2945,6 @@ final class DesktopModel: ObservableObject {
             if let url = FileStore.resolve(shot.path) { quickLook = url }
             return
         }
-        if showSpotlight { clickSpotlight(at: p); return }
         if showClipboard { clickClipboard(at: p); return }
         if showDownloads { clickDownloads(at: p); return }
         if showEmoji { clickEmoji(at: p); return }
@@ -3150,7 +3061,6 @@ final class DesktopModel: ObservableObject {
             return
         }
 
-        if let k = widget(at: p) { focusedID = nil; clickWidget(k, at: p); return }
         // Desktop background: click selects an icon, double click opens it.
         guestKeyboardWindow = nil
         dismissTyping()
@@ -3242,19 +3152,15 @@ final class DesktopModel: ObservableObject {
     private func clickMenuBar(_ p: CGPoint) {
         if let item = menuBarItem(at: p) {
             if activeMenuBarItem == item { contextMenu = nil } else { openMenuBarItem(item) }
-        } else if let r = recordButtonRect, r.contains(p) {
-            ScreenRecorder.shared.stop()
         } else if let r = downloadsButtonRect, r.contains(p) {
             let open = !showDownloads
             closePanels()
             showDownloads = open
         } else if navButtonRect(.keyboard).contains(p) {
             toggleKeyboard()
-        } else if navButtonRect(.search).contains(p) {
-            toggleSpotlight()
         } else if let r = healthStatusRect, r.contains(p) {
             closePanels()
-            openPage(.monitor)
+            openPage(.settings)
         } else if controlCenterRect.contains(p) {
             let open = !showQuickPanel
             closePanels()
@@ -3271,7 +3177,6 @@ final class DesktopModel: ObservableObject {
     /// Middle button, as in a desktop browser: on a tab it closes the tab, on a link it opens it in a background tab;
     /// on a window's dock button it closes the window.
     func middleClick() {
-        if isLocked || showScreenSaver { noteInput(); return }
         let p = cursor.position
         flashPress()
         guard quickLook == nil, contextMenu == nil, recents == nil, !showQuickPanel, !showNotificationCenter, !showAbout, p.y >= menuBarHitBottom else { return }
@@ -3297,13 +3202,11 @@ final class DesktopModel: ObservableObject {
     // MARK: Right click
 
     func rightClick() {
-        if isLocked || showScreenSaver { noteInput(); return }
         let p = cursor.position
         flashPress()
         contextMenu = nil
         if quickLook != nil { return }
         if capture != nil { capture = nil; return }
-        if showSpotlight { showSpotlight = false; return }
         if showClipboard { if let menu = clipboardMenu(at: p) { presentMenu(menu, at: p) } else { showClipboard = false }; return }
         fillSuggestion = nil
         if recents != nil { closeRecents(); return }
@@ -3402,7 +3305,6 @@ final class DesktopModel: ObservableObject {
             return
         }
 
-        if widget(at: p) != nil { presentMenu(widgetsMenu(), at: p); return }
         if let hit = desktopIcon(at: p) {
             selectedIcon = hit.slot
             presentMenu(itemMenu(hit.item), at: p)
@@ -3455,16 +3357,8 @@ final class DesktopModel: ObservableObject {
                      autoHideTaskbar ? "dock.rectangle" : "dock.arrow.down.rectangle") { [weak self] in
                 self?.autoHideTaskbar.toggle()
             },
-            MenuItem(showWidgets ? "Hide widgets" : "Show widgets", "clock") { [weak self] in self?.showWidgets.toggle() },
-            MenuItem("Choose widgets…", "square.grid.2x2") { [weak self] in
-                guard let self else { return }
-                DispatchQueue.main.async { self.presentMenu(self.widgetsMenu(), at: self.cursor.position) }
-            },
             .separator,
             MenuItem("Clipboard history", "list.clipboard") { [weak self] in self?.toggleClipboard() },
-            MenuItem(ScreenRecorder.shared.isRecording ? "Stop recording" : "Record the screen", "record.circle") {
-                ScreenRecorder.shared.toggle()
-            },
             MenuItem("Save workspace layout", "rectangle.3.group.badge.plus",
                      enabled: windows.contains { !$0.isApp }) { [weak self] in
                 guard let self else { return }
@@ -3479,7 +3373,6 @@ final class DesktopModel: ObservableObject {
                 }
                 DispatchQueue.main.async { self.presentMenu(list, at: self.cursor.position) }
             },
-            MenuItem("Lock the desktop", "lock") { [weak self] in self?.lockDesktop(force: true) },
             MenuItem("Keyboard shortcuts", "keyboard") { [weak self] in self?.showShortcuts = true },
         ]
     }
@@ -3626,18 +3519,13 @@ final class DesktopModel: ObservableObject {
 
     /// Cmd+F: find bar of the focused page (Enter: next, Shift+Enter: previous, Esc: close).
     func findInPage() {
-        guard let w = focused, let web = w.webView else { return }
-        // The text editor has its own find and replace bar (a text area's text can't be marked from outside).
-        if DesktopPage(web.url) == .editor { web.evaluateJavaScript("window.ideskFind && ideskFind()"); return }
+        guard let w = focused, w.webView != nil else { return }
         w.addressDraft = nil
         if w.findQuery == nil { w.findQuery = "" }
     }
 
     func findAgain(backwards: Bool) {
         guard let w = focused else { return }
-        if let web = w.webView, DesktopPage(web.url) == .editor {
-            web.evaluateJavaScript("window.ideskFindNext && ideskFindNext(\(backwards ? -1 : 1))"); return
-        }
         guard w.findQuery != nil else { return }
         w.runFind(step: backwards ? -1 : 1)
     }
@@ -3677,7 +3565,6 @@ final class DesktopModel: ObservableObject {
 
     /// Pinch on the trackpad: a web page zooms (as Cmd + / -), an iOS app zooms what is zoomable under the pointer.
     func pinch(scale: CGFloat) {
-        if isLocked || showScreenSaver { return }
         let p = cursor.position
         guard contextMenu == nil, p.y < taskbarHitTop, let w = topWindow(at: p), isOverContent(p, of: w) else { return }
         if let process = w.process {
@@ -3694,7 +3581,6 @@ final class DesktopModel: ObservableObject {
     }
 
     func scroll(dx: CGFloat, dy: CGFloat) {
-        if isLocked || showScreenSaver { noteInput(); return }
         let p = cursor.position
         if showLauncher {
             if launcherPageCount > 1 {
@@ -3930,14 +3816,10 @@ final class DesktopModel: ObservableObject {
 
     func typeText(_ s: String) {
         if !cursor.typingHidden { cursor.typingHidden = true }   // the pointer hides while typing, as on a computer (0.9.16)
-        if isLocked || showScreenSaver { noteInput(); return }
-        noteInput()
         if quickLook != nil { if s == " " { quickLook = nil }; return }
         if recents != nil { return }
-        if showSpotlight { spotlightQuery += s.replacingOccurrences(of: "\n", with: ""); return }
         if showClipboard { return }
         if let id = editingSticky, let i = stickies.firstIndex(where: { $0.id == id }) { stickies[i].text += s; return }
-        if editingNotes { WidgetStore.shared.notesText += s; return }
         if showLauncher { launcherQuery += s; return }
         if let w = focused, w.findQuery != nil {
             w.findQuery? += s.replacingOccurrences(of: "\n", with: "")
@@ -3985,13 +3867,11 @@ final class DesktopModel: ObservableObject {
     }
     func backspace() {
         if !cursor.typingHidden { cursor.typingHidden = true }
-        if isLocked || showScreenSaver { noteInput(); return }
         if let r = recents {
             if r.ids.indices.contains(r.index), let w = window(r.ids[r.index]) { closeFromRecents(w) }
             return
         }
         if showLauncher { if !launcherQuery.isEmpty { launcherQuery.removeLast() }; return }
-        if showSpotlight { if !spotlightQuery.isEmpty { spotlightQuery.removeLast() }; return }
         if showClipboard {
             let all = ClipboardHistory.shared.ordered
             if all.indices.contains(clipboardIndex) { ClipboardHistory.shared.remove(all[clipboardIndex].id) }
@@ -4000,10 +3880,6 @@ final class DesktopModel: ObservableObject {
         }
         if let id = editingSticky, let i = stickies.firstIndex(where: { $0.id == id }) {
             if !stickies[i].text.isEmpty { stickies[i].text.removeLast() }
-            return
-        }
-        if editingNotes {
-            if !WidgetStore.shared.notesText.isEmpty { WidgetStore.shared.notesText.removeLast() }
             return
         }
         if let w = focused, w.findQuery != nil {
@@ -4017,13 +3893,10 @@ final class DesktopModel: ObservableObject {
         else if let web = focused?.webView { WebInput.backspace(web) }
     }
     func pressEnter() {
-        if isLocked || showScreenSaver { noteInput(); return }
         if recents != nil { commitRecents(); return }
-        if showSpotlight { commitSpotlight(); return }
         if showClipboard { pasteFromClipboard(); return }
         if showEmoji { insertEmoji(); return }
         if let id = editingSticky, let i = stickies.firstIndex(where: { $0.id == id }) { stickies[i].text += "\n"; return }
-        if editingNotes { WidgetStore.shared.notesText += "\n"; return }
         if showLauncher {
             if let first = launcherItems.first { showLauncher = false; open(first) } else { searchWebFromLauncher() }
             return
@@ -4090,7 +3963,6 @@ final class DesktopModel: ObservableObject {
     func closePanels() {
         contextMenu = nil
         showLauncher = false
-        showSpotlight = false
         showClipboard = false
         showQuickPanel = false
         showNotificationCenter = false
@@ -4101,7 +3973,6 @@ final class DesktopModel: ObservableObject {
     }
     func minimizeFocused() { if let w = focused { minimize(w) } }
     func sendKey(_ key: String, _ code: Int, _ shift: Bool) {
-        if isLocked || showScreenSaver { noteInput(); return }
         if quickLook != nil {
             switch key {
             case "ArrowLeft", "ArrowUp": stepQuickLook(-1)
@@ -4113,9 +3984,9 @@ final class DesktopModel: ObservableObject {
         }
         if recents != nil { moveRecentsSelection(key); return }
         if showEmoji { moveEmojiSelection(key); return }
-        if showSpotlight || showClipboard {
+        if showClipboard {
             let delta = key == "ArrowUp" ? -1 : key == "ArrowDown" ? 1 : 0
-            if showSpotlight { moveSpotlightSelection(delta) } else { moveClipboardSelection(delta) }
+            moveClipboardSelection(delta)
             return
         }
         if editingSticky != nil { return }
@@ -4405,12 +4276,12 @@ final class DesktopModel: ObservableObject {
 
     // MARK: Notification Center & About modal
 
-    private static let ncWidth: CGFloat = 320, ncPad: CGFloat = 14, ncHeaderHeight: CGFloat = 34, ncCalendarHeight: CGFloat = 186
+    private static let ncWidth: CGFloat = 320, ncPad: CGFloat = 14, ncHeaderHeight: CGFloat = 34
 
     var maxVisibleNotifications: Int {
         let maxHeight = max(360, screenSize.height - Layout.menuBar - 110)
-        let baseHeight = Self.ncPad * 2 + Self.ncHeaderHeight + 10 + Self.ncCalendarHeight + 12 + Self.quickListHeader
-        return max(1, min(5, Int((maxHeight - baseHeight) / Self.quickRow)))
+        let baseHeight = Self.ncPad * 2 + Self.ncHeaderHeight + 12 + Self.quickListHeader
+        return max(1, min(6, Int((maxHeight - baseHeight) / Self.quickRow)))
     }
 
     var notificationCenterRect: CGRect {
@@ -4418,27 +4289,16 @@ final class DesktopModel: ObservableObject {
         let listH: CGFloat = notifications.isEmpty
             ? 84
             : Self.quickListHeader + CGFloat(count) * Self.quickRow
-        let h = Self.ncPad * 2 + Self.ncHeaderHeight + 10 + Self.ncCalendarHeight + 12 + listH
+        let h = Self.ncPad * 2 + Self.ncHeaderHeight + 12 + listH
         return CGRect(x: screenSize.width - Self.ncWidth - 8, y: Layout.menuBar + 6, width: Self.ncWidth, height: h)
     }
 
     var ncDndButtonRect: CGRect {
         let r = notificationCenterRect
-        return CGRect(x: r.maxX - Self.ncPad - 134, y: r.minY + Self.ncPad + 4, width: 64, height: 26)
-    }
-
-    var ncCalendarButtonRect: CGRect {
-        let r = notificationCenterRect
         return CGRect(x: r.maxX - Self.ncPad - 64, y: r.minY + Self.ncPad + 4, width: 64, height: 26)
     }
 
-    var ncCalendarCardRect: CGRect {
-        let r = notificationCenterRect
-        return CGRect(x: r.minX + Self.ncPad, y: r.minY + Self.ncPad + Self.ncHeaderHeight + 10,
-                      width: r.width - Self.ncPad * 2, height: Self.ncCalendarHeight)
-    }
-
-    var ncNotificationsTop: CGFloat { ncCalendarCardRect.maxY + 12 }
+    var ncNotificationsTop: CGFloat { notificationCenterRect.minY + Self.ncPad + Self.ncHeaderHeight + 12 }
 
     var ncClearRect: CGRect {
         CGRect(x: notificationCenterRect.maxX - Self.ncPad - 76, y: ncNotificationsTop, width: 76, height: 24)
@@ -4464,9 +4324,6 @@ final class DesktopModel: ObservableObject {
         }
         if ncDndButtonRect.contains(p) {
             doNotDisturb.toggle()
-        } else if ncCalendarButtonRect.contains(p) || ncCalendarCardRect.contains(p) {
-            showNotificationCenter = false
-            openPage(.calendar)
         } else if !notifications.isEmpty && ncClearRect.contains(p) {
             notifications = []
         } else if let i = notifications.prefix(maxVisibleNotifications).indices.first(where: { ncNotificationRect($0).contains(p) }) {
@@ -4687,13 +4544,11 @@ final class DesktopModel: ObservableObject {
         if quickLook != nil { quickLook = nil; return }
         if presentation != nil { endPresentation(); return }
         if capture != nil { capture = nil; return }
-        if showSpotlight { showSpotlight = false; return }
         if showClipboard { showClipboard = false; return }
         if showDownloads { showDownloads = false; return }
         if showEmoji { showEmoji = false; return }
         if fillSuggestion != nil { fillSuggestion = nil; return }
         if editingSticky != nil { editingSticky = nil; return }
-        if editingNotes { editingNotes = false; return }
         if let w = focused, w.findQuery != nil { closeFind(w); return }
         if switcher != nil { switcherCommit?.cancel(); switcher = nil; return }
         if recents != nil { closeRecents(); return }

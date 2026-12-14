@@ -173,7 +173,7 @@ final class DeskWindow: NSObject, ObservableObject, Identifiable, WKUIDelegate, 
     private let volumeBridge = VolumeBridge()
 
     var usesUnifiedHeader: Bool {
-        systemPage == .settings || systemPage == .files || systemPage == .calendar
+        systemPage == .settings || systemPage == .files
     }
 
     /// Height of what is above the content: the title bar (with the tabs of a browser), plus a browser's address bar.
@@ -215,8 +215,6 @@ final class DeskWindow: NSObject, ObservableObject, Identifiable, WKUIDelegate, 
             let sideW: CGFloat = frame.width <= 680 ? 146 : 200
             let rightReserved: CGFloat = frame.width <= 680 ? 220 : 260
             return (localX >= 76 && localX <= max(76, sideW - 16)) || (localX >= sideW + 32 && localX <= max(sideW + 32, frame.width - rightReserved))
-        case .calendar:
-            return localX >= 76 && localX <= frame.width - 178
         default:
             return false
         }
@@ -254,10 +252,9 @@ final class DeskWindow: NSObject, ObservableObject, Identifiable, WKUIDelegate, 
         return Self.savedURL(url)
     }
 
-    /// The address to keep for a tab: iDesk's pages by their name (Files is a local file), except the text editor,
-    /// the reader and the office viewer, whose addresses name the file they show.
+    /// The address to keep for a tab: iDesk's pages by their name (Files is a local file).
     private static func savedURL(_ url: URL) -> URL {
-        guard let page = DesktopPage(url), page != .editor, page != .reader, page != .office, page != .pdf else { return url }
+        guard let page = DesktopPage(url) else { return url }
         return page.url
     }
 
@@ -366,7 +363,6 @@ final class DeskWindow: NSObject, ObservableObject, Identifiable, WKUIDelegate, 
         for tab in tabs {
             PageZoom.forget(tab)
             ControllerInput.forget(tab)
-            PDFReader.forget(tab)
             discarded[ObjectIdentifier(tab)] = nil
             Self.detachAll(tab)
         }
@@ -459,7 +455,6 @@ final class DeskWindow: NSObject, ObservableObject, Identifiable, WKUIDelegate, 
         tab.stopLoading()
         PageZoom.forget(tab)
         ControllerInput.forget(tab)
-        PDFReader.forget(tab)
         discarded[ObjectIdentifier(tab)] = nil
         detach(tab)
         tabs.remove(at: i)

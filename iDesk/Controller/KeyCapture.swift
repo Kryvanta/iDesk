@@ -250,8 +250,6 @@ final class PhoneWindow: UIWindow {
 
     /// Returns true if the key was handled.
     private func handle(_ key: UIKey) -> Bool {
-        // Locked, or the screen saver: a key only wakes the desktop.
-        if model.isLocked || model.showScreenSaver { model.noteInput(); return true }
         let flags = key.modifierFlags
         let shift = flags.contains(.shift)
         let chars = key.charactersIgnoringModifiers.lowercased()
@@ -317,8 +315,7 @@ final class PhoneWindow: UIWindow {
             case "h": model.minimizeFocused(); return true                      // hide, as on a Mac
             case "q":
                 // ⌃⌘Q locks the desktop, as on a Mac; ⌘Q closes the whole window, every tab.
-                if flags.contains(.control) && flags.contains(.command) { model.lockDesktop(force: true) }
-                else if let w = model.focused { model.close(w) }
+                if let w = model.focused { model.close(w) }
                 return true
             case "`": model.cycleWindows(); return true
             case "w": model.closeFocused(); return true
@@ -329,7 +326,7 @@ final class PhoneWindow: UIWindow {
             case "c": model.copySelection(); return true
             case "x": model.cutSelection(); return true
             case "v": if shift { model.toggleClipboard() } else { model.paste() }; return true
-            case " ": if flags.contains(.control) && flags.contains(.command) { model.toggleEmoji() } else { model.toggleSpotlight() }; return true
+            case " ": if flags.contains(.control) && flags.contains(.command) { model.toggleEmoji() } else { model.toggleLauncher() }; return true
             case "d": model.toggleShowDesktop(); return true
             case "m": model.minimizeFocused(); return true
             case "/": model.showShortcuts.toggle(); return true
@@ -347,7 +344,6 @@ final class PhoneWindow: UIWindow {
             }
             // Screenshots: Cmd+Shift+3 full screen, Cmd+Shift+4 (or Cmd+Shift+S) area or window.
             if shift, keyCode == .keyboard3 { model.takeScreenshot(); return true }
-            if shift, keyCode == .keyboard5 { ScreenRecorder.shared.toggle(); return true }
             if shift, [.keyboardS, .keyboard4].contains(keyCode) { model.startAreaCapture(); return true }
             // Cmd+1...9: select browser tab.
             if !flags.contains(.control), let n = Int(chars), (1...9).contains(n) { model.selectTab(number: n); return true }
@@ -373,7 +369,6 @@ final class PhoneWindow: UIWindow {
         if flags.contains(.alternate) {
             switch keyCode {
             case .keyboardTab: model.cycleWindows(); return true
-            case .keyboardSpacebar: model.toggleSpotlight(); return true   // when ⌘ + Space switches the keyboard language
             case .keyboardLeftArrow: model.goBack(); return true        // as in browsers
             case .keyboardRightArrow: model.goForward(); return true
             default: break

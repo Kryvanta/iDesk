@@ -218,7 +218,9 @@ private struct LaptopHeader: View {
                                 Text(verbatim: address.replacingOccurrences(of: "http://", with: ""))
                                     .font(.system(.title3, design: .monospaced).weight(.semibold))
                                     .lineLimit(1).minimumScaleFactor(0.6)
-                                Text(remote.viewers > 0 ? "Connected" : "Open it in the laptop's browser")
+                                Text(remote.viewers > 0
+                                     ? "Connected · PIN \(remote.pairingPin)"
+                                     : "PIN \(remote.pairingPin) · Open in browser")
                                     .font(.caption).foregroundStyle(.secondary)
                             }
                             Spacer()
@@ -231,7 +233,7 @@ private struct LaptopHeader: View {
 
                     Button { showQR = true } label: {
                         Group {
-                            if let qr = Self.qrImage(for: address) {
+                            if let qr = Self.qrImage(for: remote.qrAddress ?? address) {
                                 Image(uiImage: qr)
                                     .interpolation(.none)
                                     .resizable()
@@ -252,7 +254,7 @@ private struct LaptopHeader: View {
                     .accessibilityLabel("Show QR code")
                 }
                 .sheet(isPresented: $showQR) {
-                    LaptopQRSheet(address: address, qrImage: Self.qrImage(for: address))
+                    LaptopQRSheet(address: address, pin: remote.pairingPin, qrImage: Self.qrImage(for: remote.qrAddress ?? address))
                 }
             } else {
                 Text("Join the same Wi-Fi as the laptop.").font(.footnote).foregroundStyle(.orange)
@@ -266,6 +268,7 @@ private struct LaptopHeader: View {
 
 private struct LaptopQRSheet: View {
     let address: String
+    let pin: String
     let qrImage: UIImage?
     @Environment(\.dismiss) private var dismiss
 
@@ -285,6 +288,11 @@ private struct LaptopQRSheet: View {
                 Text(verbatim: address)
                     .font(.system(.title3, design: .monospaced).weight(.semibold))
                     .textSelection(.enabled)
+                if !pin.isEmpty {
+                    Text(verbatim: "PIN: \(pin)")
+                        .font(.system(.title2, design: .monospaced).weight(.bold))
+                        .textSelection(.enabled)
+                }
                 Text("Scan with another device or open in a browser on the same Wi-Fi")
                     .font(.footnote)
                     .foregroundStyle(.secondary)

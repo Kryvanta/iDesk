@@ -36,16 +36,10 @@ struct DesktopView: View {
         GeometryReader { geo in
             ZStack(alignment: .topLeading) {
                 WallpaperView(index: model.wallpaper,
-                              image: model.customWallpaper,
-                              videoURL: model.videoWallpaperURL,
-                              videoVersion: model.videoWallpaperVersion)
+                              image: model.customWallpaper)
                     .frame(width: geo.size.width, height: geo.size.height)
 
                 DesktopIconsView(model: model, cursor: model.cursor)
-
-                if model.showWidgets {
-                    DesktopWidgetsView(model: model, cursor: model.cursor)
-                }
 
                 // Sticky notes lie on the desktop, under the windows.
                 StickiesView(model: model, cursor: model.cursor)
@@ -71,11 +65,6 @@ struct DesktopView: View {
 
                 if model.showTilePicker {
                     TilePickerView(model: model)
-                }
-
-                if model.showSpotlight {
-                    SpotlightView(model: model, cursor: model.cursor)
-                        .panelAppear(.center)
                 }
 
                 if model.showClipboard {
@@ -198,16 +187,8 @@ struct DesktopView: View {
                     LaserDot(point: p)
                 }
 
-                if model.showScreenSaver {
-                    ScreenSaverView(size: geo.size).transition(.opacity)
-                }
-
-                if model.isLocked {
-                    LockScreenView(model: model, size: geo.size).transition(.opacity)
-                }
-
                 CursorView(cursor: model.cursor, point: model.cursor.point)
-                    .opacity(model.cursor.isHidden || model.isLocked || model.showScreenSaver ? 0 : 1)
+                    .opacity(model.cursor.isHidden ? 0 : 1)
 
                 MediaHUDView(size: geo.size)
 
@@ -235,8 +216,6 @@ struct DesktopView: View {
 struct WallpaperView: View {
     let index: Int
     var image: UIImage?
-    var videoURL: URL? = nil
-    var videoVersion = 0
     var watermark = false
 
     var body: some View {
@@ -245,9 +224,6 @@ struct WallpaperView: View {
                 LinearGradient(colors: DynamicWallpaper.colors(at: ctx.date), startPoint: .topLeading, endPoint: .bottomTrailing)
                     .animation(.easeInOut(duration: 2), value: ctx.date)
             }
-        } else if index == VideoWallpaper.index, let videoURL {
-            VideoWallpaperPlayer(url: videoURL)
-                .id(videoVersion)
         } else if index < 0, let image {
             Image(uiImage: image).resizable().scaledToFill().clipped()
         } else {
@@ -284,8 +260,7 @@ struct WallpaperView: View {
 }
 
 enum BuiltInAppIcon: Equatable {
-    case finder, browser, settings, calendar, terminal, sftp, apps, history, editor, reader, office
-    case notes, calculator, media, photos, monitor, pdf
+    case finder, browser, settings, terminal, apps, history
 
     init?(shortcut: Shortcut) {
         guard shortcut.app == nil, !shortcut.webApp, shortcut.file == nil else { return nil }
@@ -313,19 +288,8 @@ enum BuiltInAppIcon: Equatable {
         switch page {
         case .files: self = .finder
         case .settings: self = .settings
-        case .calendar: self = .calendar
-        case .sftp: self = .sftp
         case .apps: self = .apps
         case .history: self = .history
-        case .editor: self = .editor
-        case .reader: self = .reader
-        case .office: self = .office
-        case .notes: self = .notes
-        case .calculator: self = .calculator
-        case .media: self = .media
-        case .photos: self = .photos
-        case .monitor: self = .monitor
-        case .pdf: self = .pdf
         case .browser: self = .browser
         }
     }
@@ -342,20 +306,9 @@ struct MacBuiltInIcon: View {
             case .finder: assetIcon("mac_icon_finder")
             case .browser: assetIcon("mac_icon_browser")
             case .settings: assetIcon("mac_icon_settings")
-            case .calendar: calendar
             case .terminal: assetIcon("mac_icon_terminal")
-            case .sftp: assetIcon("mac_icon_sftp")
             case .apps: gradientGlyph("shippingbox.fill", [Color(red: 0.22, green: 0.62, blue: 1.0), Color(red: 0.05, green: 0.34, blue: 0.85)])
             case .history: gradientGlyph("book.fill", [Color(red: 0.25, green: 0.56, blue: 0.96), Color(red: 0.14, green: 0.28, blue: 0.66)])
-            case .editor: gradientGlyph("doc.text.fill", [Color(red: 0.42, green: 0.45, blue: 0.52), Color(red: 0.22, green: 0.24, blue: 0.28)])
-            case .reader: gradientGlyph("book.closed.fill", [Color(red: 1.0, green: 0.60, blue: 0.18), Color(red: 0.88, green: 0.36, blue: 0.08)])
-            case .office: gradientGlyph("doc.richtext.fill", [Color(red: 0.30, green: 0.68, blue: 0.98), Color(red: 0.10, green: 0.40, blue: 0.82)])
-            case .notes: gradientGlyph("note.text", [Color(red: 0.99, green: 0.80, blue: 0.24), Color(red: 0.88, green: 0.60, blue: 0.08)])
-            case .calculator: gradientGlyph("plus.forwardslash.minus", [Color(red: 0.98, green: 0.58, blue: 0.14), Color(red: 0.32, green: 0.34, blue: 0.39)])
-            case .media: gradientGlyph("play.rectangle.fill", [Color(red: 0.65, green: 0.34, blue: 0.96), Color(red: 0.35, green: 0.18, blue: 0.72)])
-            case .photos: gradientGlyph("photo.on.rectangle.angled", [Color(red: 0.24, green: 0.74, blue: 0.98), Color(red: 0.16, green: 0.44, blue: 0.90)])
-            case .monitor: gradientGlyph("waveform.path.ecg", [Color(red: 0.20, green: 0.78, blue: 0.48), Color(red: 0.08, green: 0.44, blue: 0.28)])
-            case .pdf: gradientGlyph("doc.richtext.fill", [Color(red: 0.94, green: 0.30, blue: 0.26), Color(red: 0.70, green: 0.14, blue: 0.12)])
             }
         }
         .frame(width: size, height: size)
@@ -1163,7 +1116,7 @@ private struct MenuBarView: View {
     var body: some View {
         let p = cursor.hover
         let system = model.systemMenuRect, app = model.appMenuRect
-        let keyboard = model.navButtonRect(.keyboard), search = model.navButtonRect(.search)
+        let keyboard = model.navButtonRect(.keyboard)
         ZStack(alignment: .topLeading) {
             Rectangle()
                 .fill(.thinMaterial)
@@ -1203,10 +1156,6 @@ private struct MenuBarView: View {
                 if let hpr = model.helpMenuRect {
                     menuButton(hpr, .help, p) { Text(verbatim: model.helpMenuTitle).lineLimit(1) }
                 }
-                if let r = model.recordButtonRect {
-                    RecordButton(hovered: r.contains(p))
-                        .offset(x: r.minX, y: r.minY)
-                }
                 if let r = model.downloadsButtonRect {
                     DownloadsButton(hovered: r.contains(p), open: model.showDownloads)
                         .offset(x: r.minX, y: r.minY)
@@ -1229,9 +1178,6 @@ private struct MenuBarView: View {
                 let wifiRect = model.wifiStatusRect
                 statusButton(wifiRect, hovered: wifiRect.contains(p), active: model.activeMenuBarItem == .wifi) {
                     WifiStatusIcon()
-                }
-                statusButton(search, hovered: search.contains(p), active: model.showSpotlight) {
-                    Image(systemName: "magnifyingglass")
                 }
                 let ccRect = model.controlCenterRect
                 statusButton(ccRect, hovered: ccRect.contains(p), active: model.showQuickPanel) {
@@ -1589,7 +1535,7 @@ private struct LauncherView: View {
         let items = model.launcherPageItems
         ZStack(alignment: .topLeading) {
             WallpaperView(index: model.wallpaper,
-                          image: model.wallpaper == VideoWallpaper.index ? (model.videoWallpaperThumbnail ?? model.customWallpaper) : model.customWallpaper)
+                          image: model.customWallpaper)
                 .frame(width: model.screenSize.width, height: model.screenSize.height)
                 .blur(radius: 28, opaque: true)
                 .overlay(Color.black.opacity(0.42))
@@ -1931,15 +1877,14 @@ private struct QuickPanelView: View {
     }
 }
 
-/// Notification Center & quick calendar popover opened from the menu bar date and time.
+/// Notification Center popover opened from the menu bar date and time.
 private struct NotificationCenterView: View {
     @ObservedObject var model: DesktopModel
     @ObservedObject var cursor: CursorModel
 
     var body: some View {
         let r = model.notificationCenterRect, p = cursor.hover
-        let dndRect = model.ncDndButtonRect, calBtnRect = model.ncCalendarButtonRect
-        let calCardRect = model.ncCalendarCardRect
+        let dndRect = model.ncDndButtonRect
         let now = Date()
         ZStack(alignment: .topLeading) {
             Text(now.formatted(.dateTime.weekday(.wide).month(.abbreviated).day()))
@@ -1959,20 +1904,6 @@ private struct NotificationCenterView: View {
                                        ? Color(red: 0.37, green: 0.36, blue: 0.90)
                                        : Color.white.opacity(dndRect.contains(p) ? 0.16 : 0.10)))
             .offset(x: dndRect.minX - r.minX, y: dndRect.minY - r.minY)
-
-            HStack(spacing: 4) {
-                Image(systemName: "calendar")
-                    .font(.system(size: 11, weight: .semibold))
-                Text("Open").font(.system(size: 11, weight: .medium))
-            }
-            .foregroundStyle(.white.opacity(0.9))
-            .frame(width: calBtnRect.width, height: calBtnRect.height)
-            .background(Capsule().fill(Color.white.opacity(calBtnRect.contains(p) ? 0.18 : 0.10)))
-            .offset(x: calBtnRect.minX - r.minX, y: calBtnRect.minY - r.minY)
-
-            MiniCalendarCard(date: now, hovered: calCardRect.contains(p))
-                .frame(width: calCardRect.width, height: calCardRect.height)
-                .offset(x: calCardRect.minX - r.minX, y: calCardRect.minY - r.minY)
 
             if model.notifications.isEmpty {
                 VStack(spacing: 4) {
@@ -2027,20 +1958,6 @@ private struct NotificationCenterView: View {
         .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Color.black.opacity(0.50), lineWidth: 0.5))
         .shadow(color: .black.opacity(0.50), radius: 26, y: 10)
         .offset(x: r.minX, y: r.minY)
-    }
-}
-
-private struct MiniCalendarCard: View {
-    let date: Date
-    let hovered: Bool
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            MonthCalendarGrid(date: date, cellWidth: nil, gridSpacing: 4, daySize: 20, dayHeight: 20, titleSize: 11)
-            Spacer(minLength: 0)
-        }
-        .padding(12)
-        .bentoCard(hovered: hovered)
     }
 }
 
@@ -2215,7 +2132,6 @@ private struct ShortcutsView: View {
     }
     private let allRows: [(String, LocalizedStringKey)] = [
         ("⌘", "App menu (type to search)"),
-        ("⌘ + Space", "Spotlight: apps, files, sums, the web"),
         ("⌘ + Tab", "Recent apps"),
         ("⌥ + Tab", "Switch windows"),
         ("⌘ + ← → ↑ ↓", "Snap, maximize, minimize the window"),

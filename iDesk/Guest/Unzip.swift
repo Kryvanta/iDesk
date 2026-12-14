@@ -3,6 +3,10 @@ import Compression
 
 /// Minimal ZIP extractor (enough for .ipa files): stored + deflate, ZIP64 and symlinks.
 enum Unzip {
+    private static let maxEntries = 20_000
+    private static let maxEntryBytes: UInt64 = 1024 * 1024 * 1024 // 1 GiB
+    private static let maxTotalBytes: UInt64 = 2 * 1024 * 1024 * 1024 // 2 GiB
+
     enum Failure: LocalizedError {
         case notZip
         case unsupported(String)
@@ -26,6 +30,10 @@ enum Unzip {
         try data.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let zip = Reader(raw)
             let (cdOffset, entryCount) = try zip.centralDirectory()
+            guard entryCount <= Self.maxEntries else {
+                throw Failure.unsupported(String(localized: "too many archive entries"))
+            }
+            var totalExtracted: UInt64 = 0
             var p = cdOffset
             for _ in 0..<entryCount {
                 guard zip.u32(p) == 0x0201_4b50 else { throw Failure.corrupt(String(localized: "central directory")) }
@@ -70,15 +78,29 @@ enum Unzip {
                 }
                 try fm.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
 
+                guard localOffset <= UInt64(raw.count),
+                      compressedSize <= UInt64(raw.count),
+                      size <= Self.maxEntryBytes else {
+                    throw Failure.corrupt(name)
+                }
                 let lo = Int(localOffset)
-                guard zip.u32(lo) == 0x0403_4b50 else { throw Failure.corrupt(name) }
-                let start = lo + 30 + Int(zip.u16(lo + 26)) + Int(zip.u16(lo + 28))
-                guard start + Int(compressedSize) <= raw.count else { throw Failure.corrupt(name) }
-                let body = UnsafeRawBufferPointer(rebasing: raw[start..<(start + Int(compressedSize))])
+                guard lo >= 0, lo + 30 <= raw.count, zip.u32(lo) == 0x0403_4b50 else {
+                    throw Failure.corrupt(name)
+                }
+                let localNameLen = Int(zip.u16(lo + 26))
+                let localExtraLen = Int(zip.u16(lo + 28))
+                let compLen = Int(compressedSize)
+                let (headerEnd, overflow1) = lo.addingReportingOverflow(30 + localNameLen + localExtraLen)
+                let (bodyEnd, overflow2) = headerEnd.addingReportingOverflow(compLen)
+                guard !overflow1, !overflow2, headerEnd >= lo, bodyEnd <= raw.count else {
+                    throw Failure.corrupt(name)
+                }
+                let body = UnsafeRawBufferPointer(rebasing: raw[headerEnd..<bodyEnd])
 
                 if mode & 0xF000 == 0xA000 {
                     // Symlink: the content is the target path. Only relative targets that stay inside are accepted.
-                    let link = try String(decoding: inflateAll(body, method: method, size: Int(size)), as: UTF8.self)
+                    guard size <= 4096 else { throw Failure.corrupt(name) }
+                    let link = try String(decoding: inflateAll(body, method: method, size: Int(size), maxBytes: 4096), as: UTF8.self)
                     if link.hasPrefix("/") || link.split(separator: "/").contains("..") { continue }
                     try? fm.removeItem(at: target)
                     try fm.createSymbolicLink(atPath: target.path, withDestinationPath: link)
@@ -88,9 +110,19 @@ enum Unzip {
                 fm.createFile(atPath: target.path, contents: nil)
                 let handle = try FileHandle(forWritingTo: target)
                 defer { try? handle.close() }
+                var entryWritten: UInt64 = 0
+                let writeChecked: (Data) throws -> Void = { chunk in
+                    let n = UInt64(chunk.count)
+                    entryWritten &+= n
+                    totalExtracted &+= n
+                    if entryWritten > Self.maxEntryBytes || totalExtracted > Self.maxTotalBytes {
+                        throw Failure.unsupported(String(localized: "archive exceeds size limit"))
+                    }
+                    try handle.write(contentsOf: chunk)
+                }
                 switch method {
-                case 0: try handle.write(contentsOf: Data(body))
-                case 8: try inflate(body) { try handle.write(contentsOf: $0) }
+                case 0: try writeChecked(Data(body))
+                case 8: try inflate(body, sink: writeChecked)
                 default: throw Failure.unsupported(String(localized: "compression method \(String(method))"))
                 }
                 if mode & 0o111 != 0 {
@@ -118,10 +150,18 @@ enum Unzip {
         }
     }
 
-    private static func inflateAll(_ body: UnsafeRawBufferPointer, method: UInt16, size: Int) throws -> Data {
-        if method == 0 { return Data(body) }
-        var out = Data(capacity: size)
-        try inflate(body) { out.append($0) }
+    private static func inflateAll(_ body: UnsafeRawBufferPointer, method: UInt16, size: Int, maxBytes: Int) throws -> Data {
+        if method == 0 {
+            guard body.count <= maxBytes else { throw Failure.corrupt(String(localized: "entry too large")) }
+            return Data(body)
+        }
+        var out = Data(capacity: min(size, maxBytes))
+        try inflate(body) { chunk in
+            if out.count + chunk.count > maxBytes {
+                throw Failure.corrupt(String(localized: "entry too large"))
+            }
+            out.append(chunk)
+        }
         return out
     }
 

@@ -17,23 +17,11 @@ enum FileStore {
         if let range = path.range(of: "/Documents/Downloads/") {
             return downloads.appendingPathComponent(String(path[range.upperBound...]))
         }
-        if let range = path.range(of: "/Application Support/alpine-rootfs/") {
-            let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-                .appendingPathComponent("alpine-rootfs", isDirectory: true)
-            return base.appendingPathComponent(String(path[range.upperBound...]))
-        }
         return url
     }
 
-    /// The "Linux" location: the whole Alpine filesystem (the fakefs data tree of the embedded
-    /// terminal), like a second drive in My Computer. Present once the local shell has booted
-    /// once - booting is what copies the rootfs here.
     static let linuxName = "Linux"
-    static var linuxRoot: URL? {
-        let url = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("alpine-rootfs/data", isDirectory: true)
-        return isFolder(url) ? url : nil
-    }
+    static var linuxRoot: URL? { nil }
 
     /// The "iPhone" location: a folder of the iPhone's Files app (On My iPhone, iCloud Drive, a USB drive), picked
     /// once on the iPhone and used in place, so the desktop works on the same files as the iPhone.

@@ -5,8 +5,7 @@ import WebKit
 /// iDesk's own pages, shown in ordinary desktop windows so they work with the pointer and keyboard like any page:
 /// Files (idesk://files), Settings (idesk://settings), Apps (idesk://apps), Bookmarks and history (idesk://history).
 enum DesktopPage: String {
-    case files, settings, apps, history, editor, reader, office, calendar, sftp
-    case notes, calculator, media, photos, monitor, pdf
+    case files, settings, apps, history
     /// The browser's own settings (ads, dark pages, bookmarks bar): from ... in a browser window.
     case browser
 
@@ -35,17 +34,6 @@ enum DesktopPage: String {
         case .settings: return String(localized: "Settings")
         case .apps: return String(localized: "Apps")
         case .history: return String(localized: "Bookmarks and history")
-        case .editor: return String(localized: "Text editor")
-        case .reader: return String(localized: "Reader")
-        case .office: return String(localized: "Document viewer")
-        case .calendar: return String(localized: "Calendar")
-        case .sftp: return String(localized: "SFTP")
-        case .notes: return String(localized: "Notes")
-        case .calculator: return String(localized: "Calculator")
-        case .media: return String(localized: "Media Player")
-        case .photos: return String(localized: "Photos")
-        case .monitor: return String(localized: "Activity Monitor")
-        case .pdf: return String(localized: "PDF Reader")
         case .browser: return String(localized: "Browser settings")
         }
     }
@@ -56,17 +44,6 @@ enum DesktopPage: String {
         case .settings: return "gearshape.fill"
         case .apps: return "shippingbox.fill"
         case .history: return "book.fill"
-        case .editor: return "doc.text.fill"
-        case .reader: return "book.closed.fill"
-        case .office: return "doc.richtext.fill"
-        case .calendar: return "calendar"
-        case .sftp: return "externaldrive.connected.to.line.below"
-        case .notes: return "note.text"
-        case .calculator: return "plus.forwardslash.minus"
-        case .media: return "play.rectangle.fill"
-        case .photos: return "photo.on.rectangle.angled"
-        case .monitor: return "waveform.path.ecg"
-        case .pdf: return "doc.richtext.fill"
         case .browser: return "globe"
         }
     }
@@ -75,8 +52,6 @@ enum DesktopPage: String {
         guard let url else { return nil }
         if url.scheme == "idesk", let page = DesktopPage(rawValue: url.host ?? "") { self = page; return }
         if url.isFileURL, FileStore.isFilesPage(url) { self = .files; return }
-        if MediaPlayerApp.isMediaPage(url) { self = .media; return }
-        if PhotosApp.isPhotosPage(url) { self = .photos; return }
         return nil
     }
 
@@ -87,64 +62,21 @@ enum DesktopPage: String {
         case .settings: return CGSize(width: 860, height: 660)
         case .apps: return CGSize(width: 740, height: 660)
         case .history: return CGSize(width: 780, height: 680)
-        case .editor: return CGSize(width: 880, height: 680)
-        case .reader: return CGSize(width: 780, height: 720)
-        case .office: return CGSize(width: 820, height: 720)
-        case .calendar: return CGSize(width: 820, height: 640)
-        case .sftp: return CGSize(width: 820, height: 640)
-        case .notes: return CGSize(width: 860, height: 640)
-        case .calculator: return CGSize(width: 360, height: 580)
-        case .media: return CGSize(width: 900, height: 600)
-        case .photos: return CGSize(width: 920, height: 640)
-        case .monitor: return CGSize(width: 860, height: 620)
-        case .pdf: return CGSize(width: 920, height: 720)
         case .browser: return CGSize(width: 620, height: 680)
         }
     }
 
     /// Loads the page into a tab. Settings and Apps are drawn from a state iDesk sends (see DesktopPages.state).
-    /// `address`: the page's full address (the editor's names the file).
     func load(in webView: WKWebView, address: URL? = nil) {
         DesktopPages.clearCachedState(for: webView)
         switch self {
         case .files: webView.loadFileURL(FileStore.writeFilesPage(), allowingReadAccessTo: FileStore.downloads)
         case .settings, .apps, .history, .browser: webView.loadHTMLString(DesktopPages.html(self), baseURL: url)
-        case .editor:
-            let address = address ?? url
-            webView.loadHTMLString(TextEditor.html(for: address), baseURL: address)
-        case .reader:
-            let address = address ?? url
-            let rendered = EpubReader.page(for: address)
-            webView.loadHTMLString(rendered.html, baseURL: rendered.baseURL)
-        case .office:
-            let address = address ?? url
-            webView.loadHTMLString(OfficeViewer.html(for: address), baseURL: address)
-        case .calendar:
-            webView.loadHTMLString(DesktopPages.calendarHTML(), baseURL: url)
-        case .sftp:
-            webView.loadHTMLString(SFTPManager.shared.html(bridgeName: DesktopPages.messageName), baseURL: url)
-        case .notes:
-            webView.loadHTMLString(NotesApp.html(), baseURL: url)
-        case .calculator:
-            webView.loadHTMLString(CalculatorApp.html(), baseURL: url)
-        case .media:
-            webView.loadFileURL(MediaPlayerApp.writePage(), allowingReadAccessTo: FileStore.downloads)
-        case .photos:
-            webView.loadFileURL(PhotosApp.writePage(), allowingReadAccessTo: FileStore.downloads)
-        case .monitor:
-            webView.loadHTMLString(ActivityMonitorApp.html, baseURL: url)
-        case .pdf:
-            let address = address ?? url
-            webView.loadHTMLString(PDFReader.html(for: address), baseURL: address)
         }
     }
 
-    /// The window's title: the app's name, or the file an editor/reader/viewer shows.
+    /// The window's title.
     func windowTitle(for address: URL?) -> String {
-        if self == .editor, let path = address.flatMap(TextEditor.path(of:)) { return (path as NSString).lastPathComponent }
-        if self == .reader, let path = address.flatMap(EpubReader.path(of:)) { return (path as NSString).lastPathComponent }
-        if self == .office, let path = address.flatMap(OfficeViewer.path(of:)) { return (path as NSString).lastPathComponent }
-        if self == .pdf, let path = address.flatMap(PDFReader.path(of:)) { return (path as NSString).lastPathComponent }
         return title
     }
 }
@@ -159,248 +91,9 @@ enum DesktopPages {
         switch page {
         case .apps: return appsState()
         case .history: return historyState()
-        case .calendar: return calendarState()
-        case .sftp: return SFTPManager.shared.state()
-        case .notes: return NotesApp.state()
-        case .media: return MediaPlayerApp.state()
-        case .photos: return PhotosApp.state()
-        case .monitor: return ActivityMonitorApp.state()
-        case .calculator, .pdf: return [:]
-        case .settings, .files, .editor, .reader, .office, .browser: return settingsState()
+        case .settings, .files, .browser: return settingsState()
         }
     }
-
-    // MARK: Calendar page
-
-    /// A transient message from the last add (a date that did not work, etc.), shown until the next action.
-    private static var calError: String?
-
-    private static func calendarState() -> [String: Any] {
-        let cal = Calendar.current
-        let (year, month, items) = CalendarApp.month()
-        let first = cal.date(from: DateComponents(year: year, month: month)) ?? Date()
-        let daysInMonth = cal.range(of: .day, in: .month, for: first)?.count ?? 30
-        let offset = (cal.component(.weekday, from: first) - cal.firstWeekday + 7) % 7
-        let today = cal.dateComponents([.year, .month, .day], from: Date())
-        let sel = cal.dateComponents([.year, .month, .day], from: CalendarApp.selected)
-        var byDay: [Int: [CalendarApp.Item]] = [:]
-        for it in items { byDay[it.day, default: []].append(it) }
-        let iso = calIsoFormatter
-        iso.timeZone = .current
-        var cells: [[String: Any]] = []
-        for i in 0..<42 {
-            let day = i - offset + 1
-            let inMonth = day >= 1 && day <= daysInMonth
-            var cell: [String: Any] = [
-                "day": inMonth ? day : 0,
-                "iso": inMonth ? String(format: "%04d-%02d-%02d", year, month, day) : "",
-                "today": inMonth && day == today.day && month == today.month && year == today.year,
-                "selected": inMonth && day == sel.day && month == sel.month && year == sel.year,
-            ]
-            if inMonth, let list = byDay[day], !list.isEmpty {
-                cell["events"] = list.prefix(3).map { ["title": $0.title, "color": $0.color] }
-                cell["more"] = max(0, list.count - 3)
-            }
-            cells.append(cell)
-        }
-        let df = calSymbolsFormatter
-        var weekdays = df.veryShortWeekdaySymbols ?? []
-        let rot = cal.firstWeekday - 1
-        if weekdays.count == 7, rot > 0 { weekdays = Array(weekdays[rot...]) + Array(weekdays[..<rot]) }
-        let monthName = month >= 1 && month <= 12 ? (df.monthSymbols?[month - 1] ?? "") : ""
-        let selFmt = calSelectedFormatter
-        selFmt.timeZone = .current
-        let timeFmt = calTimeFormatter
-        timeFmt.timeZone = .current
-        let dayEvents: [[String: Any]] = CalendarApp.day().map { e in
-            ["id": e.id, "title": e.title, "color": e.color, "allDay": e.allDay,
-             "time": e.allDay ? "" : timeFmt.string(from: e.start) + " - " + timeFmt.string(from: e.end)]
-        }
-        return [
-            "year": year, "monthName": monthName, "weekdays": weekdays, "cells": cells,
-            "note": CalendarApp.note, "error": calError ?? "",
-            "selectedLabel": selFmt.string(from: CalendarApp.selected),
-            "selectedDay": iso.string(from: CalendarApp.selected),
-            "events": dayEvents,
-            "today": String(localized: "Today"), "add": String(localized: "Add"),
-            "newEvent": String(localized: "New event"), "name": String(localized: "Name"),
-            "start": String(localized: "Start"), "end": String(localized: "End"),
-            "allDayHint": String(localized: "No times: all day"), "noEvents": String(localized: "No events this day."),
-            "allow": String(localized: "Allow calendars"), "delete": String(localized: "Delete"),
-        ]
-    }
-
-    static func calendarHTML() -> String {
-        """
-        <!doctype html><html><head><meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-        <title>Calendar</title>
-        <style>\(calendarCSS)</style>
-        <script>const S0 = \(json(calendarState())), BRIDGE = '\(messageName)';</script>
-        </head><body>
-        <div class="bar">
-          <div class="label" id="label"></div>
-          <span class="grow"></span>
-          <div class="cal-seg">
-            <button onclick="send('prev')">‹</button>
-            <button class="todaybtn" id="today" onclick="send('today')"></button>
-            <button onclick="send('next')">›</button>
-          </div>
-        </div>
-        <div id="note" class="note" hidden></div>
-        <div class="cols">
-          <div class="gridwrap"><div id="wd" class="grid wd"></div><div id="grid" class="grid"></div></div>
-          <div class="side">
-            <div id="sellabel" class="sellabel"></div>
-            <div id="events"></div>
-            <div class="addbox">
-              <div id="newevent" class="addtitle"></div>
-              <input id="f-title" type="text">
-              <div class="row"><input id="f-date" type="date"></div>
-              <div class="row"><input id="f-start" type="time"><input id="f-end" type="time"></div>
-              <div id="allday" class="hint"></div>
-              <div id="error" class="error"></div>
-              <button id="b-add" class="primary" onclick="addEvent()"></button>
-            </div>
-          </div>
-        </div>
-        <script>\(calendarScript)</script>
-        </body></html>
-        """
-    }
-
-    private static let calendarCSS = #"""
-    :root { color-scheme: dark; }
-    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-    html, body { margin: 0; height: 100%; background: #1f1f21; color: #f5f5f7; font: 13px -apple-system, BlinkMacSystemFont, sans-serif;
-                 user-select: none; -webkit-user-select: none; }
-    body { display: flex; flex-direction: column; }
-    .bar { height: 50px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 16px 0 84px;
-           background: #1f1f21; border-bottom: 1px solid rgba(255,255,255,.08); }
-    .bar .label { font-size: 17px; letter-spacing: -.01em; }
-    .bar .label .mname { font-weight: 700; color: #f5f5f7; }
-    .bar .label .myear { font-weight: 400; color: rgba(255,255,255,.55); margin-left: 5px; }
-    .grow { flex: 1; }
-    .cal-seg { display: inline-flex; align-items: center; background: rgba(255,255,255,.07);
-               border: 0.5px solid rgba(255,255,255,.1); border-radius: 6px; padding: 2px; gap: 1px; }
-    .cal-seg button { background: transparent; color: #f5f5f7; border: 0; border-radius: 4px; height: 22px;
-                      padding: 0 9px; font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; }
-    .cal-seg button:hover { background: rgba(255,255,255,.1); }
-    .cal-seg button.todaybtn { background: #46464a; box-shadow: inset 0 .5px 0 rgba(255,255,255,.2), 0 .5px 1px rgba(0,0,0,.4); }
-    .cal-seg button.todaybtn:hover { background: #545458; }
-    .note { padding: 9px 16px; background: #33301d; color: #e8e0a0; border-bottom: 1px solid rgba(255,255,255,.08); font-size: 12.5px; }
-    .note button { margin-left: 10px; background: #46464a; color: #f5f5f7; border: 0; border-radius: 5px; padding: 3px 10px; font: inherit; }
-    .note[hidden] { display: none; }
-    .cols { flex: 1; display: flex; min-height: 0; }
-    .gridwrap { flex: 1; display: flex; flex-direction: column; min-width: 0; overflow-y: auto; background: #1d1d1f; }
-    .grid { display: grid; grid-template-columns: repeat(7, 1fr); }
-    .grid.wd { flex: none; border-bottom: 1px solid rgba(255,255,255,.1); background: #212123; }
-    .grid.wd div { text-align: right; color: rgba(255,255,255,.55); font-size: 11px; font-weight: 600; padding: 6px 10px; }
-    #grid { flex: 1; grid-auto-rows: minmax(76px, 1fr); }
-    .cell { border-right: 1px solid rgba(255,255,255,.07); border-bottom: 1px solid rgba(255,255,255,.07);
-            padding: 5px 6px; cursor: pointer; overflow: hidden; display: flex; flex-direction: column; }
-    .cell:nth-child(7n) { border-right: 0; }
-    .cell.wknd { background: rgba(255,255,255,.022); }
-    .cell.empty { background: rgba(0,0,0,.12); cursor: default; }
-    .cell.selected { background: rgba(22,104,220,.18); box-shadow: inset 0 0 0 1.5px #1668dc; }
-    .cell .dwrap { display: flex; justify-content: flex-end; margin-bottom: 3px; }
-    .cell .d { min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; display: inline-flex;
-               align-items: center; justify-content: center; font-size: 12px; font-weight: 500;
-               font-variant-numeric: tabular-nums; color: rgba(255,255,255,.88); }
-    .cell.today .d { background: #ff453a; color: #fff; font-weight: 700; }
-    .cell .ev { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: 3px;
-                background: rgba(255,255,255,.07); border-left: 3px solid; padding: 1px 5px; margin-bottom: 2px; }
-    .cell .more { font-size: 10px; color: rgba(255,255,255,.55); padding-left: 4px; }
-    .side { width: 268px; flex: none; background: #232325; border-left: 1px solid rgba(0,0,0,.55); padding: 14px; overflow-y: auto; }
-    .sellabel { font-size: 13.5px; font-weight: 600; margin-bottom: 10px; color: #f5f5f7; }
-    .event { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,.05);
-             border: 1px solid rgba(255,255,255,.08); border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; }
-    .event .dot { width: 8px; height: 8px; border-radius: 4px; flex: none; }
-    .event .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; }
-    .event .time { color: rgba(255,255,255,.5); font-size: 11.5px; font-variant-numeric: tabular-nums; }
-    .event button { background: none; border: none; color: rgba(255,255,255,.45); font: inherit; cursor: pointer; padding: 0 4px; }
-    .event button:hover { color: #ff453a; }
-    .dim { color: rgba(255,255,255,.45); font-size: 12.5px; }
-    .addbox { margin-top: 14px; border-top: 1px solid rgba(255,255,255,.08); padding-top: 12px; }
-    .addtitle { font-weight: 600; font-size: 12.5px; margin-bottom: 8px; color: rgba(255,255,255,.85); }
-    .addbox input { width: 100%; box-sizing: border-box; background: #1a1a1c; color: #f5f5f7;
-                    border: 1px solid rgba(255,255,255,.1); border-radius: 6px; padding: 6px 8px; font: inherit;
-                    font-size: 12.5px; margin-bottom: 6px; outline: none; }
-    .addbox input:focus { border-color: #0a84ff; }
-    .addbox .row { display: flex; gap: 6px; }
-    .hint { color: rgba(255,255,255,.45); font-size: 11.5px; margin-bottom: 6px; }
-    .error { color: #ff6961; font-size: 12px; min-height: 16px; margin-bottom: 4px; }
-    button.primary { background: #0a84ff; color: #fff; border: none; border-radius: 6px; padding: 6px 14px;
-                     font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; }
-    button.primary:hover { background: #409cff; }
-    """#
-
-    private static let calendarScript = #"""
-    function send(a, v) { window.webkit.messageHandlers[BRIDGE].postMessage({ action: a, value: v === undefined ? '' : String(v) }); }
-    function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
-    function render(S) {
-      document.getElementById('label').innerHTML = `<span class="mname">${esc(S.monthName)}</span><span class="myear">${esc(S.year)}</span>`;
-      document.getElementById('today').textContent = S.today;
-      document.getElementById('newevent').textContent = S.newEvent;
-      document.getElementById('b-add').textContent = S.add;
-      document.getElementById('f-title').placeholder = S.name;
-      document.getElementById('allday').textContent = S.allDayHint;
-      document.getElementById('error').textContent = S.error || '';
-      const note = document.getElementById('note');
-      if (S.note) { note.hidden = false; note.innerHTML = esc(S.note) + (S.allow ? `<button onclick="send('access')">${esc(S.allow)}</button>` : ''); }
-      else { note.hidden = true; }
-      document.getElementById('wd').innerHTML = (S.weekdays || []).map(w => `<div>${esc(w)}</div>`).join('');
-      const safeColor = c => /^#[0-9a-f]{3,8}$/i.test(String(c || '')) ? String(c) : '#0a84ff';
-      document.getElementById('grid').innerHTML = (S.cells || []).map((c, idx) => {
-        const col = idx % 7;
-        const wk = (col === 5 || col === 6) ? ' wknd' : '';
-        if (!c.day) return `<div class="cell empty${wk}"></div>`;
-        const evs = (c.events || []).map(e => `<div class="ev" style="border-color:${safeColor(e.color)}">${esc(e.title)}</div>`).join('');
-        const more = c.more ? `<div class="more">+${c.more}</div>` : '';
-        return `<div class="cell${wk}${c.today ? ' today' : ''}${c.selected ? ' selected' : ''}" data-iso="${esc(c.iso)}" onclick="send('day', this.dataset.iso)">`
-          + `<div class="dwrap"><span class="d">${c.day}</span></div>${evs}${more}</div>`;
-      }).join('');
-      document.getElementById('sellabel').textContent = S.selectedLabel;
-      const ev = S.events || [];
-      document.getElementById('events').innerHTML = ev.length ? ev.map(e =>
-        `<div class="event"><span class="dot" style="background:${safeColor(e.color)}"></span>`
-        + `<span class="t">${esc(e.title)}</span><span class="time">${esc(e.allDay ? '' : e.time)}</span>`
-        + `<button data-id="${esc(e.id)}" onclick="send('delete', this.dataset.id)" title="${esc(S.delete)}">×</button></div>`).join('')
-        : `<p class="dim">${esc(S.noEvents)}</p>`;
-      const fd = document.getElementById('f-date');
-      if (!fd.value) fd.value = S.selectedDay;
-    }
-    function addEvent() {
-      const o = { title: document.getElementById('f-title').value,
-                  day: document.getElementById('f-date').value,
-                  start: document.getElementById('f-start').value,
-                  end: document.getElementById('f-end').value };
-      document.getElementById('f-title').value = '';
-      send('add', JSON.stringify(o));
-    }
-    render(S0);
-    """#
-
-    private static let calIsoFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.dateFormat = "yyyy-MM-dd"
-        f.locale = Locale(identifier: "en_US_POSIX")
-        return f
-    }()
-
-    private static let calSymbolsFormatter = DateFormatter()
-
-    private static let calSelectedFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.dateStyle = .full
-        return f
-    }()
-
-    private static let calTimeFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.timeStyle = .short
-        return f
-    }()
 
     private static let historyTimeFormatter: DateFormatter = {
         let f = DateFormatter()
@@ -459,14 +152,11 @@ enum DesktopPages {
             ],
             "wallNames": ["Sequoia", "Sonoma", "Ventura", "Monterey", "Graphite"],
             "custom": customWallpaperThumbnail() ?? NSNull(),
-            "video": videoWallpaperThumbnail() ?? NSNull(),
             "autoHide": m.autoHideTaskbar,
-            "widgets": m.showWidgets,
             "iconSize": m.iconSize,
             "workspaces": m.workspacesEnabled,
             "presets": m.workspacePresets.map { ["id": $0.id.uuidString, "name": $0.name, "count": $0.windows.count] },
             "hotCorners": m.hotCorners,
-            "lock": LockSettings.lockEnabled, "saver": LockSettings.saverMinutes, "biometry": LockSettings.biometryName,
             "replacements": TextReplacements.all.map { [$0.short, $0.phrase] },
             "zoom": Int((PageZoom.standard * 100).rounded()),
             "zooms": PageZoom.levels.map { Int(($0 * 100).rounded()) },
@@ -525,7 +215,6 @@ enum DesktopPages {
         #endif
         return [
             "apps": apps,
-            "webApps": WebAppCatalog.stateList(),
             "needsInstall": store.apps.contains { !store.opensRightAway($0) },
             "needsCertificate": GuestStore.canLoadOutsideBundle &&
                 (SigningStore.shared.identity == nil || SigningStore.shared.matchesOwnTeam == false),
@@ -573,11 +262,6 @@ enum DesktopPages {
         jpegThumbnail(for: DesktopModel.shared.customWallpaper, cache: &customThumbnail)
     }
 
-    private static var videoThumbnail: (image: UIImage, url: String)?
-    private static func videoWallpaperThumbnail() -> String? {
-        jpegThumbnail(for: DesktopModel.shared.videoWallpaperThumbnail, cache: &videoThumbnail)
-    }
-
     private static func jpegThumbnail(for image: UIImage?, cache: inout (image: UIImage, url: String)?) -> String? {
         guard let image else { return nil }
         if let c = cache, c.image === image { return c.url }
@@ -603,16 +287,11 @@ enum DesktopPages {
         for w in DesktopModel.shared.windows {
             for tab in w.tabs {
                 guard let page = DesktopPage(tab.url),
-                      page != .files, page != .editor, page != .reader, page != .office,
-                      page != .calculator, page != .pdf else { continue }
+                      page != .files else { continue }
                 let key = ObjectIdentifier(tab)
                 activeKeys.insert(key)
                 guard !tab.isLoading else { continue }
-                if let target {
-                    if page != target { continue }
-                } else if !includeFiles && (page == .media || page == .photos || page == .notes) {
-                    continue
-                }
+                if let target, page != target { continue }
                 let payload = json(state(page))
                 if lastSentByTab[key] == payload { continue }
                 lastSentByTab[key] = payload
@@ -658,11 +337,7 @@ enum DesktopPages {
         case (.settings, "photo"):
             PhotoPicker.present { data in m.setCustomWallpaper(data) }
             m.showToast(String(localized: "Choose a photo on the iPhone."))
-        case (.settings, "video"):
-            VideoPicker.present { url in m.setVideoWallpaper(from: url) }
-            m.showToast(String(localized: "Choose a video on the iPhone."))
         case (.settings, "autoHide"): m.autoHideTaskbar.toggle()
-        case (.settings, "widgets"): m.showWidgets.toggle()
         case (.settings, "iconSize"): if let n = Int(value) { m.iconSize = min(max(n, 0), 2) }
         case (.settings, "dnd"): m.doNotDisturb.toggle()
         case (.settings, "workspaces"): m.workspacesEnabled.toggle()
@@ -671,9 +346,6 @@ enum DesktopPages {
         case (.settings, "deletePreset"): if let id = UUID(uuidString: value) { m.deleteWorkspacePreset(id) }
         case (.settings, "reopenApps"): m.reopenApps.toggle()
         case (.settings, "hotCorners"): m.hotCorners.toggle()
-        case (.settings, "lock"): LockSettings.lockEnabled.toggle()
-        case (.settings, "saver"): if let n = Int(value) { LockSettings.saverMinutes = n; m.lastInput = Date() }
-        case (.settings, "lockNow"): m.lockDesktop(force: true)
         case (.settings, "addReplacement"):
             let parts = value.components(separatedBy: "\u{1}")
             if parts.count == 2 { TextReplacements.add(parts[0], parts[1]) }
@@ -750,35 +422,6 @@ enum DesktopPages {
             if let app = GuestStore.shared.apps.first(where: { $0.id == value }), let url = Compatibility.reportURL(for: app) {
                 m.openWindow(url)
             }
-        case (.calendar, "prev"):
-            calError = nil
-            CalendarApp.show(month: -1)
-        case (.calendar, "next"):
-            calError = nil
-            CalendarApp.show(month: 1)
-        case (.calendar, "today"):
-            calError = nil
-            CalendarApp.showToday()
-        case (.calendar, "day"):
-            calError = nil
-            let df = calIsoFormatter
-            df.timeZone = .current
-            if let d = df.date(from: value) { CalendarApp.select(day: d) }
-        case (.calendar, "add"):
-            calError = nil
-            if let data = value.data(using: .utf8),
-               let o = (try? JSONSerialization.jsonObject(with: data)) as? [String: String] {
-                calError = CalendarApp.add(title: o["title"] ?? "", day: o["day"] ?? "",
-                                           start: o["start"] ?? "", end: o["end"] ?? "")
-            }
-        case (.calendar, "delete"):
-            calError = nil
-            CalendarApp.delete(id: value)
-        case (.calendar, "access"):
-            CalendarApp.requestAccess { DesktopPages.refresh() }
-        case (.sftp, _):
-            SFTPManager.shared.handle(action: action, value: value)
-            return
         case (.apps, "clearCaches"):
             GuestStore.shared.clearCachesOnLaunch.toggle()
             if GuestStore.shared.clearCachesOnLaunch {
@@ -787,18 +430,6 @@ enum DesktopPages {
         case (.apps, "advanced"):
             m.phoneSheet = .apps
             m.showToast(String(localized: "Certificates are on the iPhone screen."))
-        case (.apps, "webInstall"):
-            WebAppCatalog.install(value, openAfter: false)
-        case (.apps, "webOpen"):
-            WebAppCatalog.install(value, openAfter: true)
-        case (.apps, "webRemove"):
-            WebAppCatalog.remove(value)
-        case (.apps, "webPin"):
-            WebAppCatalog.togglePin(value)
-        case (.notes, _):
-            NotesApp.handle(action: action, value: value)
-        case (.calculator, _):
-            CalculatorApp.handle(action: action, value: value)
         default:
             break
         }
@@ -1338,7 +969,7 @@ enum DesktopPages {
         + toggle('mouseModeButton', s.mouseModeButton, T.mouseModeButton) + `</div>`;
 
       h += '@@desktop@@' + `<div class="card">` + toggle('autoHide', s.autoHide, T.autoHide)
-        + toggle('widgets', s.widgets, T.widgets) + toggle('dnd', s.dnd, T.dnd)
+        + toggle('dnd', s.dnd, T.dnd)
         + `<div class="row"><div class="label">${esc(T.iconSize)}</div><div class="seg">`
         + [[0, T.small], [1, T.medium], [2, T.large]].map(([n, l]) =>
             `<button class="${s.iconSize === n ? 'on' : ''}" onclick="send('iconSize', ${n})">${esc(l)}</button>`).join('')
@@ -1382,7 +1013,7 @@ enum DesktopPages {
       h += '@@wallpaper@@' + `<div class="wall-hero">`
         + `<div class="wall-mini" style="background-image:${wallpaperStyle(s, s.wallpaper)}"></div>`
         + `<div class="card" style="flex:1;margin-bottom:0">`
-        + `<div class="row"><div class="label">${esc(wallpaperName(s, s.wallpaper))}</div><button onclick="send('photo')">${esc(T.photo)}</button><button onclick="send('video')">${esc(T.video)}</button></div>`
+        + `<div class="row"><div class="label">${esc(wallpaperName(s, s.wallpaper))}</div><button onclick="send('photo')">${esc(T.photo)}</button></div>`
         + `<div class="row"><div class="label">${esc(T.nightFilter)}</div><div class="seg">`
         + [[0, T.off], [1, T.schedule], [2, T.always]].map(([n, l]) =>
             `<button class="${s.night === n ? 'on' : ''}" onclick="send('night', ${n})">${esc(l)}</button>`).join('')
@@ -1393,7 +1024,6 @@ enum DesktopPages {
       });
       h += `<div class="wall-item ${s.wallpaper === -2 ? 'on' : ''}" onclick="send('wallpaper', -2)"><div class="wall" style="background-image:linear-gradient(115deg, #62b6ff 0%, #3b7be8 49.5%, #1c2254 50.5%, #0c1028 100%)"></div><span class="wall-lbl">${esc(T.dynamic)}</span></div>`;
       if (s.custom) h += `<div class="wall-item ${s.wallpaper === -1 ? 'on' : ''}" onclick="send('wallpaper', -1)"><div class="wall" style="background-image:url(${s.custom})"></div><span class="wall-lbl">${esc(T.custom)}</span></div>`;
-      if (s.video) h += `<div class="wall-item ${s.wallpaper === -3 ? 'on' : ''}" onclick="send('wallpaper', -3)"><div class="wall" style="background-image:url(${s.video})"></div><span class="wall-lbl">${esc(T.videoWall)}</span></div>`;
       h += `</div>`;
 
       h += '@@windows@@' + `<div class="card"><div class="row"><div class="label">${esc(T.maxWindows)}</div><div class="seg">`;
@@ -1409,11 +1039,6 @@ enum DesktopPages {
         + `<div class="row"><div class="label">${esc(T.historyLink)}</div>`
         + `<button onclick="send('historyPage')">${esc(T.openBrowser)}</button><span class="chev">›</span></div>`
         + `</div>`;
-
-      h += '@@lock@@' + `<div class="card">` + toggle('lock', s.lock, T.lockToggle)
-        + `<div class="row"><div class="label">${esc(T.saverLabel)}</div><div class="seg">`
-        + [0, 5, 10, 15, 30].map(n => `<button class="${s.saver === n ? 'on' : ''}" onclick="send('saver', ${n})">${n ? n + ' ' + esc(T.min) : esc(T.never)}</button>`).join('')
-        + `</div></div><div class="row"><div class="label">${esc(T.security)}</div><button onclick="send('lockNow')">${esc(T.lockNow)}</button></div></div>`;
 
       h += '@@typing@@' + `<div class="card">` + s.replacements.map(([a, b]) =>
           `<div class="row"><div class="label"><b>${esc(a)}</b> -> ${esc(b)}</div><button data-short="${esc(a)}" onclick="send('removeReplacement', this.dataset.short)">×</button></div>`).join('')
@@ -1438,21 +1063,19 @@ enum DesktopPages {
         wallpaper: ['linear-gradient(180deg, #4cd0e6, #1b9eb5)', '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="8.5" r="2.2"/><circle cx="15.3" cy="13.5" r="2.2"/><circle cx="8.7" cy="13.5" r="2.2"/>', false],
         windows:   ['linear-gradient(180deg, #c774f0, #983bc7)', '<rect x="3" y="5" width="14" height="11" rx="2"/><path d="M7 19h12a2 2 0 0 0 2-2V9"/>', false],
         browser:   ['linear-gradient(180deg, #3291ff, #0066dc)', '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/>', false],
-        lock:      ['linear-gradient(180deg, #7a78f2, #4d4bd1)', '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', false],
         typing:    ['linear-gradient(180deg, #ffb340, #e88300)', '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h2M11 10h2M16 10h2M7 14h10"/>', false],
         trackpad:  ['linear-gradient(180deg, #4ce072, #22b348)', '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 15h16M12 15v5"/>', false],
       };
       const names = { general: T.general, access: T.accessibility, desktop: T.desktopDock, display: T.display, wallpaper: T.wallpaper,
-                      windows: T.windows, browser: T.browser, lock: T.security, typing: T.typing, trackpad: T.trackpad };
+                      windows: T.windows, browser: T.browser, typing: T.typing, trackpad: T.trackpad };
       const keywords = {
         general: [T.subGeneral, T.softwareUpdate, T.autoUpdateLabel, T.guide],
         access: [T.subAccess, T.autoKeyboard, T.mouseModeButton],
-        desktop: [T.subDesktop, T.autoHide, T.iconSize, T.widgets, T.dnd, T.workspaces, T.presets, T.hotCorners],
+        desktop: [T.subDesktop, T.autoHide, T.iconSize, T.dnd, T.workspaces, T.presets, T.hotCorners],
         display: [T.subDisplay, T.brightness, T.resolution, T.refreshRate, T.scale, T.zoom, T.overscan],
         wallpaper: [T.subWallpaper, T.wallpapersHeading, T.dynamic, T.nightFilter, T.photo],
         windows: [T.subWindows, T.maxWindows, T.reopenApps],
         browser: [T.subBrowser, T.browserLink, T.historyLink, T.blockAds, T.bookmarksBar],
-        lock: [T.subLock, T.lockToggle, T.saverLabel, T.lockNow],
         typing: [T.subTyping, T.replacements],
         trackpad: [T.subTrackpad, T.pointer, T.scroll, T.direction],
       };
@@ -1577,63 +1200,16 @@ enum DesktopPages {
     """#
 
     private static let appsScript = #"""
-    window.__appsTab = window.__appsTab || '';
-    window.__webCat = window.__webCat || 'all';
-    window.__webQuery = window.__webQuery || '';
     function render(s) {
-      const key = JSON.stringify(s) + '|' + window.__appsTab + '|' + window.__webCat + '|' + window.__webQuery;
+      const key = JSON.stringify(s);
       if (key === window.__shown) return;
       window.__shown = key;
-      if (!window.__appsTab) window.__appsTab = (s.apps && s.apps.length) ? 'ipa' : 'web';
-      const tab = window.__appsTab;
       let h = `<div class="app-shell">`
         + `<div class="app-body-wrap"><div class="app-body">`
         + `<div class="action-bar" style="gap:10px;flex-wrap:wrap">`
-        + `<div class="seg"><button class="${tab === 'web' ? 'on' : ''}" onclick="window.__appsTab='web';render(window.__lastApps)">${esc(T.webStoreTab)}</button>`
-        + `<button class="${tab === 'ipa' ? 'on' : ''}" onclick="window.__appsTab='ipa';render(window.__lastApps)">${esc(T.iosAppsTab)}</button></div>`
-        + `<div style="flex:1"></div>`;
-      if (tab === 'ipa') {
-        h += `<button class="primary" ${s.adding ? 'disabled' : ''} onclick="send('add')">${esc(s.adding || T.add)}</button>`;
-      }
-      h += `</div>`;
-      window.__lastApps = s;
-
-      if (tab === 'web') {
-        const cats = [['all', T.catAll], ['productivity', T.catProductivity], ['media', T.catMedia], ['dev', T.catDev]];
-        const q = (window.__webQuery || '').toLowerCase();
-        const items = (s.webApps || []).filter(w => {
-          if (window.__webCat !== 'all' && w.category !== window.__webCat) return false;
-          if (q) return w.title.toLowerCase().includes(q) || w.subtitle.toLowerCase().includes(q);
-          return true;
-        });
-        h += `<p class="note" style="margin:6px 0 12px">${esc(T.webStoreSubtitle)}</p>`
-          + `<div class="row" style="padding:0 0 12px;border-top:0;gap:10px;flex-wrap:wrap">`
-          + `<div class="seg">` + cats.map(([id, label]) =>
-              `<button class="${window.__webCat === id ? 'on' : ''}" onclick="window.__webCat='${id}';render(window.__lastApps)">${esc(label)}</button>`).join('')
-          + `</div><input id="webq" placeholder="${esc(T.webSearch)}" value="${esc(window.__webQuery)}" oninput="window.__webQuery=this.value;render(window.__lastApps)" style="flex:1;min-width:160px"></div>`
-          + `<div class="card">`;
-        items.forEach(w => {
-          const id = esc(w.id).replace(/'/g, '');
-          h += `<div class="app">${w.icon ? `<img src="${w.icon}">` : '<div class="noicon"></div>'}`
-            + `<div class="info"><div class="name">${esc(w.title)}${w.installed ? ` <span class="good" style="font-size:11px;font-weight:500">(${esc(T.installed)})</span>` : ''}</div>`
-            + `<div class="status muted">${esc(w.subtitle)}</div></div>`
-            + `<div class="actions">`
-            + (w.installed
-                ? `<button class="primary" onclick="send('webOpen','${id}')">${esc(T.open)}</button>`
-                  + `<button onclick="send('webPin','${id}')">${esc(w.pinned ? T.unpin : T.pin)}</button>`
-                  + `<button class="danger" onclick="twice(this,'webRemove','${id}')">${esc(T.delete)}</button>`
-                : `<button class="primary" onclick="send('webInstall','${id}')">${esc(T.install)}</button>`
-                  + `<button onclick="send('webOpen','${id}')">${esc(T.open)}</button>`)
-            + `</div></div>`;
-        });
-        h += `</div></div></div></div>`;
-        document.getElementById('root').innerHTML = h;
-        const iq = document.getElementById('webq');
-        if (iq && window.__focusWebQ) { iq.focus(); iq.setSelectionRange(iq.value.length, iq.value.length); }
-        if (iq) iq.onfocus = () => { window.__focusWebQ = true; };
-        if (iq) iq.onblur = () => { window.__focusWebQ = false; };
-        return;
-      }
+        + `<div style="flex:1"></div>`
+        + `<button class="primary" ${s.adding ? 'disabled' : ''} onclick="send('add')">${esc(s.adding || T.add)}</button>`
+        + `</div>`;
 
       h += `<div class="action-bar" style="padding-top:4px"><h2 style="margin:0;flex:1">${esc(T.stageTitle)}</h2></div>`;
       const stage = !s.apps.length ? 0 : s.needsInstall ? 1 : 2;
@@ -1677,7 +1253,7 @@ enum DesktopPages {
     """#
 }
 
-/// Buttons on the Settings, Apps, Notes, Calculator, Media, Photos, Monitor, PDF, and Editor pages.
+/// Buttons on the Settings, Apps, History, and Browser pages.
 final class PageBridge: NSObject, WKScriptMessageHandler {
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         guard message.frameInfo.isMainFrame,
@@ -1686,36 +1262,6 @@ final class PageBridge: NSObject, WKScriptMessageHandler {
               page != .files,
               let body = message.body as? [String: Any],
               let action = body["action"] as? String else { return }
-        if page == .editor {
-            switch action {
-            case "save":
-                TextEditor.save(body["value"] as? String ?? "", to: url)
-            case "saveAs":
-                if let webView = message.webView {
-                    TextEditor.saveAs(body["value"] as? String ?? "", name: body["name"] as? String ?? "", from: url, in: webView)
-                }
-            case "openFile":
-                if let p = body["path"] as? String, let webView = message.webView {
-                    DesktopPage.editor.load(in: webView, address: TextEditor.url(for: p))
-                }
-            case "newFile":
-                if let n = body["name"] as? String, let webView = message.webView {
-                    TextEditor.newFile(named: n, beside: url, in: webView)
-                }
-            case "runScript":
-                TextEditor.runOrPreview(url: url)
-            default:
-                break
-            }
-            return
-        }
-        if page == .pdf {
-            if let webView = message.webView { PDFReader.handle(body, in: webView) }
-            return
-        }
-        if page == .media { MediaPlayerApp.handle(body); return }
-        if page == .photos { PhotosApp.handle(body); return }
-        if page == .monitor { ActivityMonitorApp.handle(body); return }
         let val = body["value"] as? String ?? ""
         if action == "tabPage", let next = DesktopPage(rawValue: val), next.opensInBrowserTab,
            let webView = message.webView {

@@ -176,7 +176,6 @@ final class ControllerInput {
         edge("b", pad.buttonB.isPressed) { model.goBack() }
         edge("x", pad.buttonX.isPressed) { model.rightClick() }
         edge("menu", pad.buttonMenu.isPressed) { model.toggleLauncher() }
-        edge("options", pad.buttonOptions?.isPressed ?? false) { model.toggleSpotlight() }
         if Self.sticksMoved(pad), timer == nil {
             timer = Timer.scheduledTimer(withTimeInterval: 1.0 / 60, repeats: true) { [weak self, weak pad] _ in
                 guard let self, let pad else { self?.stopMoving(); return }

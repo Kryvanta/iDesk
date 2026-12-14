@@ -1,7 +1,7 @@
 import SwiftUI
 import AVKit
 
-/// Shared radius scale, same values as Trilith Desk.R_* and Olyvexis DeskRadius.
+/// Shared radius scale, same values as Olyvexis DeskRadius.
 enum DeskStyle {
     static let radiusSmall: CGFloat = 8
     static let radiusControl: CGFloat = 12
@@ -47,14 +47,13 @@ struct ControllerView: View {
                     shortcut("3 fingers", "Switch apps")
                 }
                 Section("Keyboard") {
-                    shortcut("⌘ Space", "Spotlight search")
                     shortcut("⌘ Tab or Alt Tab", "Recent apps")
                     shortcut("⌘ /", "All keyboard shortcuts")
                     shortcut("Esc", "Close menus and panels")
                 }
                 Section("Mouse") {
                     shortcut("Shake the mouse", "Magnify the pointer to find it")
-                    shortcut("Right click the desktop", "Wallpaper, widgets and settings")
+                    shortcut("Right click the desktop", "Wallpaper and settings")
                 }
             }
             .navigationTitle("Shortcuts")
@@ -90,9 +89,7 @@ struct ControllerView: View {
                 .frame(width: 1, height: 1)
                 .opacity(0.01)
                 .accessibilityHidden(true)
-            if model.isLocked {
-                LockedRemote(model: model)
-            } else if let state = model.presentation {
+            if let state = model.presentation {
                 PresentationRemote(model: model, state: state)
             } else if landscape {
                 trackpadArea          // landscape: the trackpad fills the screen

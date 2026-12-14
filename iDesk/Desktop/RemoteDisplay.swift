@@ -4,6 +4,8 @@ import Combine
 import VideoToolbox
 import CoreMedia
 import CoreVideo
+import CoreImage
+import Security
 
 /// A laptop (or any computer) as the display: iDesk serves the desktop to a browser on the same Wi-Fi.
 /// The browser shows it and sends its mouse and keyboard back. No cable and nothing to install: laptops'
@@ -17,15 +19,22 @@ final class RemoteDisplay: ObservableObject {
     static let httpPort: UInt16 = 8080, socketPort: UInt16 = 8081
     private static let maxHeaderBytes = 32 * 1024
     private static let maxUploadBytes: Int64 = 256 * 1024 * 1024
+    private static let pinCookieName = "idesk_pin"
+    private static let maxPinFailures = 5
+    private static let pinLockoutSeconds: TimeInterval = 60
 
     @Published private(set) var isOn = false
     @Published private(set) var viewers = 0
     @Published private(set) var failure: String?
+    @Published private(set) var pairingPin = ""
     /// The desktop's size: the shape of the laptop's browser window (no black bars), 720 to 900 points high.
     @Published private(set) var desktopSize = CGSize(width: 1280, height: 720)
     /// Pixels per point of the frames: the laptop screen's own (2 on a Retina laptop), so the picture is as sharp
     /// as the screen; at most about 4 million pixels a frame, to keep the frame rate.
     private var frameScale: CGFloat = 1
+    private var activePin = ""
+    private var failedPinAttempts: [String: (failures: Int, lockedUntil: Date?)] = [:]
+    private let ciContext = CIContext(options: [.useSoftwareRenderer: false])
 
     private var pageListener: NWListener?
     private var socketListener: NWListener?
@@ -51,12 +60,93 @@ final class RemoteDisplay: ObservableObject {
 
     /// The address to type in the laptop's browser.
     var address: String? { Self.wifiAddress().map { "http://\($0):\(Self.httpPort)" } }
+    /// Address with embedded session PIN for QR code quick pairing.
+    var qrAddress: String? {
+        guard let addr = address, !pairingPin.isEmpty else { return address }
+        return "\(addr)/?pin=\(pairingPin)"
+    }
+
+    private static func generatePin() -> String {
+        var bytes = [UInt8](repeating: 0, count: 4)
+        _ = SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes)
+        let value = bytes.reduce(UInt32(0)) { ($0 << 8) | UInt32($1) } % 1_000_000
+        return String(format: "%06u", value)
+    }
+
+    private static func constantTimeEquals(_ a: String, _ b: String) -> Bool {
+        let ab = Array(a.utf8), bb = Array(b.utf8)
+        guard ab.count == bb.count else { return false }
+        var diff: UInt8 = 0
+        for i in 0..<ab.count { diff |= ab[i] ^ bb[i] }
+        return diff == 0
+    }
+
+    private static func extractCookie(_ header: String?, name: String) -> String? {
+        guard let header else { return nil }
+        for part in header.split(separator: ";") {
+            let trimmed = part.trimmingCharacters(in: .whitespaces)
+            if let eq = trimmed.firstIndex(of: "=") {
+                let k = trimmed[..<eq].trimmingCharacters(in: .whitespaces)
+                if k == name {
+                    return trimmed[trimmed.index(after: eq)...].trimmingCharacters(in: .whitespaces)
+                }
+            }
+        }
+        return nil
+    }
+
+    private func verifyPin(_ candidate: String?) -> Bool {
+        guard let candidate, !candidate.isEmpty, !activePin.isEmpty else { return false }
+        return Self.constantTimeEquals(candidate.trimmingCharacters(in: .whitespacesAndNewlines), activePin)
+    }
+
+    private func clientIP(for c: NWConnection) -> String {
+        if case .hostPort(let host, _) = c.endpoint {
+            return "\(host)"
+        }
+        return "unknown"
+    }
+
+    private func isLockedOut(_ ip: String) -> Bool {
+        guard let state = failedPinAttempts[ip] else { return false }
+        if let until = state.lockedUntil {
+            if until > Date() { return true }
+            failedPinAttempts.removeValue(forKey: ip)
+        }
+        return false
+    }
+
+    private func recordPinFailure(_ ip: String) -> Bool {
+        let now = Date()
+        if failedPinAttempts.count > 256 {
+            failedPinAttempts = failedPinAttempts.filter { ($0.value.lockedUntil ?? .distantFuture) > now }
+        }
+        var current = failedPinAttempts[ip]?.failures ?? 0
+        if let until = failedPinAttempts[ip]?.lockedUntil, until <= now {
+            current = 0
+        }
+        current += 1
+        if current >= Self.maxPinFailures {
+            failedPinAttempts[ip] = (current, now.addingTimeInterval(Self.pinLockoutSeconds))
+            return true
+        }
+        failedPinAttempts[ip] = (current, nil)
+        return false
+    }
+
+    private func clearPinFailures(_ ip: String) {
+        failedPinAttempts.removeValue(forKey: ip)
+    }
 
     // MARK: Start / stop
 
     func start() {
         guard !isOn else { return }
         failure = nil
+        let pin = Self.generatePin()
+        activePin = pin
+        pairingPin = pin
+        queue.async { self.failedPinAttempts.removeAll() }
         guard let httpPort = NWEndpoint.Port(rawValue: Self.httpPort),
               let socketPort = NWEndpoint.Port(rawValue: Self.socketPort) else {
             failure = String(localized: "Invalid port configuration.")
@@ -77,9 +167,15 @@ final class RemoteDisplay: ObservableObject {
             let params = NWParameters(tls: nil, tcp: tcp)
             let ws = NWProtocolWebSocket.Options()
             ws.autoReplyPing = true
-            ws.setClientRequestHandler(queue) { _, headers in
+            ws.setClientRequestHandler(queue) { [weak self] _, headers in
+                guard let self else {
+                    return .init(status: .reject, subprotocol: nil, additionalHeaders: nil)
+                }
                 let origin = headers.first { $0.name.caseInsensitiveCompare("Origin") == .orderedSame }?.value
-                guard Self.isAllowedWebSocketOrigin(origin) else {
+                let cookieHeader = headers.first { $0.name.caseInsensitiveCompare("Cookie") == .orderedSame }?.value
+                let headerPin = headers.first { $0.name.caseInsensitiveCompare("X-iDesk-Pin") == .orderedSame }?.value
+                let candidate = headerPin ?? Self.extractCookie(cookieHeader, name: Self.pinCookieName)
+                guard Self.isAllowedWebSocketOrigin(origin), self.verifyPin(candidate) else {
                     return .init(status: .reject, subprotocol: nil, additionalHeaders: nil)
                 }
                 return .init(status: .accept, subprotocol: nil, additionalHeaders: nil)
@@ -118,6 +214,8 @@ final class RemoteDisplay: ObservableObject {
     func stop() {
         guard isOn else { return }
         isOn = false
+        pairingPin = ""
+        activePin = ""
         link?.invalidate()
         link = nil
         cursorWatch = nil
@@ -138,7 +236,7 @@ final class RemoteDisplay: ObservableObject {
     }
 
     private static func isAllowedWebSocketOrigin(_ origin: String?) -> Bool {
-        guard let origin, !origin.isEmpty else { return true }
+        guard let origin, !origin.isEmpty else { return false }
         guard let host = URL(string: origin)?.host?.lowercased() else { return false }
         if host == "localhost" || host == "127.0.0.1" { return true }
         if let wifi = wifiAddress()?.lowercased(), host == wifi { return true }
@@ -207,10 +305,77 @@ final class RemoteDisplay: ObservableObject {
         let components = URLComponents(string: "http://localhost" + target)
         let path = components?.path ?? "/"
         let query = components?.queryItems ?? []
+        let ip = clientIP(for: c)
+        let queryPin = query.first { $0.name == "pin" }?.value
+        let headerPin = headers["x-idesk-pin"]
+        let cookiePin = Self.extractCookie(headers["cookie"], name: Self.pinCookieName)
+        let cookieHeader = "Set-Cookie: \(Self.pinCookieName)=\(activePin); HttpOnly; SameSite=Strict; Path=/\r\n"
+
+        if method == "POST", path == "/api/auth" {
+            if isLockedOut(ip) {
+                sendHTTPJSON(c, status: "429 Too Many Requests", object: ["ok": false, "error": "locked"])
+                return
+            }
+            var candidate = headerPin ?? queryPin
+            if candidate == nil, !trailing.isEmpty,
+               let obj = try? JSONSerialization.jsonObject(with: trailing) as? [String: Any],
+               let bodyPin = obj["pin"] as? String {
+                candidate = bodyPin
+            }
+            if verifyPin(candidate) {
+                clearPinFailures(ip)
+                sendHTTPData(c, status: "200 OK", contentType: "application/json; charset=utf-8",
+                             data: Data("{\"ok\":true}".utf8), extraHeaders: cookieHeader)
+            } else {
+                let locked = recordPinFailure(ip)
+                sendHTTPJSON(c, status: locked ? "429 Too Many Requests" : "401 Unauthorized",
+                             object: ["ok": false, "error": locked ? "locked" : "invalid_pin"])
+            }
+            return
+        }
+
+        if method == "GET", (path == "/" || path == "/index.html") {
+            if let qp = queryPin {
+                if isLockedOut(ip) {
+                    sendHTTPData(c, status: "429 Too Many Requests", contentType: "text/html; charset=utf-8",
+                                 data: Data(Self.pinGatePage(error: "Too many failed attempts. Wait 60 seconds.").utf8))
+                } else if verifyPin(qp) {
+                    clearPinFailures(ip)
+                    sendHTTPData(c, status: "200 OK", contentType: "text/html; charset=utf-8",
+                                 data: Data(Self.page.utf8), extraHeaders: cookieHeader)
+                } else {
+                    let locked = recordPinFailure(ip)
+                    sendHTTPData(c, status: locked ? "429 Too Many Requests" : "401 Unauthorized",
+                                 contentType: "text/html; charset=utf-8",
+                                 data: Data(Self.pinGatePage(error: locked ? "Too many failed attempts. Wait 60 seconds." : "Invalid PIN. Check the 6-digit PIN on your iPhone.").utf8))
+                }
+                return
+            }
+            if verifyPin(headerPin ?? cookiePin) {
+                sendHTTPData(c, status: "200 OK", contentType: "text/html; charset=utf-8", data: Data(Self.page.utf8))
+            } else {
+                sendHTTPData(c, status: "200 OK", contentType: "text/html; charset=utf-8",
+                             data: Data(Self.pinGatePage(error: nil).utf8))
+            }
+            return
+        }
+
+        if isLockedOut(ip) {
+            sendHTTPJSON(c, status: "429 Too Many Requests", object: ["error": "Too many attempts"])
+            return
+        }
+        let supplied = queryPin ?? headerPin ?? cookiePin
+        guard verifyPin(supplied) else {
+            if let supplied, !supplied.isEmpty, recordPinFailure(ip) {
+                sendHTTPJSON(c, status: "429 Too Many Requests", object: ["error": "Too many attempts"])
+            } else {
+                sendHTTPJSON(c, status: "401 Unauthorized", object: ["error": "Unauthorized"])
+            }
+            return
+        }
+        clearPinFailures(ip)
 
         switch (method, path) {
-        case ("GET", "/"), ("GET", "/index.html"):
-            sendHTTPData(c, status: "200 OK", contentType: "text/html; charset=utf-8", data: Data(Self.page.utf8))
         case ("GET", "/api/info"):
             let viewerCount = clients.count
             DispatchQueue.main.async {
@@ -401,10 +566,51 @@ final class RemoteDisplay: ObservableObject {
         sendHTTPData(c, status: status, contentType: "text/plain; charset=utf-8", data: Data(body.utf8))
     }
 
-    private func sendHTTPData(_ c: NWConnection, status: String, contentType: String, data: Data) {
+    private func sendHTTPData(_ c: NWConnection, status: String, contentType: String, data: Data, extraHeaders: String = "") {
         let head = "HTTP/1.1 \(status)\r\nContent-Type: \(contentType)\r\nContent-Length: \(data.count)\r\n"
+            + extraHeaders
             + "Cache-Control: no-store\r\nConnection: close\r\n\r\n"
         c.send(content: Data(head.utf8) + data, completion: .contentProcessed { _ in c.cancel() })
+    }
+
+    private static func pinGatePage(error: String?) -> String {
+        let errText = error ?? ""
+        return """
+        <!doctype html>
+        <html lang="en"><head>
+        <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>iDesk - Enter PIN</title>
+        <style>
+        :root{color-scheme:dark}
+        body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0b0d12;color:#f5f7fb;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+        .card{width:min(360px,calc(100vw - 32px));padding:28px 24px;border-radius:16px;background:#141821;border:1px solid #262c3a;box-shadow:0 20px 50px rgba(0,0,0,.5);text-align:center}
+        h1{margin:0 0 8px;font-size:20px;font-weight:600}
+        p{margin:0 0 18px;color:#9aa4b6;font-size:13.5px;line-height:1.45}
+        input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:10px;border:1px solid #30384a;background:#0c0f16;color:#fff;font-size:22px;letter-spacing:6px;text-align:center;font-family:monospace}
+        button{width:100%;margin-top:14px;padding:12px;border:0;border-radius:10px;background:#0a84ff;color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+        button:disabled{opacity:.6;cursor:default}
+        .err{min-height:18px;margin:12px 0 0;color:#ff6b6b;font-size:13px}
+        </style></head><body>
+        <form class="card" id="f">
+          <h1>iDesk</h1>
+          <p>Enter the 6-digit pairing PIN shown on your iPhone.</p>
+          <input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="000000" autofocus required>
+          <button id="btn" type="submit">Connect</button>
+          <p id="err" class="err">\(errText)</p>
+        </form>
+        <script>
+        const f=document.getElementById('f'),i=document.getElementById('pin'),e=document.getElementById('err'),b=document.getElementById('btn');
+        f.addEventListener('submit',async ev=>{
+          ev.preventDefault();e.textContent='';b.disabled=true;
+          try{
+            const r=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:i.value.trim()})});
+            if(r.ok){location.replace('/');return;}
+            e.textContent=r.status===429?'Too many failed attempts. Wait 60 seconds.':'Invalid PIN. Check your iPhone.';
+          }catch(_){e.textContent='Connection error. Please try again.';}
+          finally{b.disabled=false;i.select();}
+        });
+        </script></body></html>
+        """
     }
 
     // MARK: Viewers
@@ -584,11 +790,18 @@ final class RemoteDisplay: ObservableObject {
                 }
                 var jpegImage: UIImage?
                 if wantJPEG {
-                    let format = UIGraphicsImageRendererFormat()
-                    format.scale = self.frameScale
-                    jpegImage = autoreleasepool {
-                        UIGraphicsImageRenderer(size: currentSize, format: format).image { _ in
-                            currentView.drawHierarchy(in: CGRect(origin: .zero, size: currentSize), afterScreenUpdates: false)
+                    if let pb = pixelBuffer {
+                        let ci = CIImage(cvPixelBuffer: pb)
+                        if let cg = self.ciContext.createCGImage(ci, from: ci.extent) {
+                            jpegImage = UIImage(cgImage: cg)
+                        }
+                    } else {
+                        let format = UIGraphicsImageRendererFormat()
+                        format.scale = self.frameScale
+                        jpegImage = autoreleasepool {
+                            UIGraphicsImageRenderer(size: currentSize, format: format).image { _ in
+                                currentView.drawHierarchy(in: CGRect(origin: .zero, size: currentSize), afterScreenUpdates: false)
+                            }
                         }
                     }
                 }
@@ -899,7 +1112,6 @@ final class RemoteDisplay: ObservableObject {
       <button id="bCodec" class="hbtn" type="button">H.264</button>
       <button id="bClip" class="hbtn" type="button">Clip</button>
       <button id="bFiles" class="hbtn" type="button">Files</button>
-      <button id="bSearch" class="hbtn" type="button">Spotlight</button>
       <button id="bFull" class="hbtn" type="button"></button>
       <button id="bLang" class="hbtn" type="button">EN</button>
     </div>
@@ -935,6 +1147,11 @@ final class RemoteDisplay: ObservableObject {
     <textarea id="kb" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
       style="position:fixed;left:-1000px;top:0;width:10px;height:10px;opacity:0"></textarea>
     <script>
+    if (new URLSearchParams(location.search).has('pin')) {
+      const clean = new URL(location.href);
+      clean.searchParams.delete('pin');
+      history.replaceState(null, '', clean.pathname + clean.search + clean.hash);
+    }
     const I18N = {
       en: {
         connecting: 'Connecting to iDesk on iPhone...',
@@ -1248,7 +1465,6 @@ final class RemoteDisplay: ObservableObject {
     function applyLang() {
       document.getElementById('bClip').textContent = tr('clip');
       document.getElementById('bFiles').textContent = tr('files');
-      document.getElementById('bSearch').textContent = tr('search');
       document.getElementById('bFull').textContent = document.fullscreenElement ? tr('exitFull') : tr('full');
       document.getElementById('bLang').textContent = lang === 'zh' ? '中文' : lang.toUpperCase();
       document.getElementById('clipTitle').textContent = tr('clipTitle');
@@ -1409,10 +1625,6 @@ final class RemoteDisplay: ObservableObject {
     document.getElementById('clipClose').addEventListener('click', () => toggleClip(false));
     document.getElementById('bFiles').addEventListener('click', () => toggleFiles());
     document.getElementById('filesClose').addEventListener('click', () => toggleFiles(false));
-    document.getElementById('bSearch').addEventListener('click', () => {
-      send({t: 'k', key: ' ', code: 'Space', meta: true, ctrl: false, alt: false, shift: false});
-      kb.focus();
-    });
     document.getElementById('bFull').addEventListener('click', () => {
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
       else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});

@@ -107,7 +107,9 @@ enum CodeSigner {
             let start = i * 4096
             cd.append(Data(SHA256.hash(data: data[start..<min(start + 4096, codeLimit)])))
         }
-        precondition(cd.count == directorySize)
+        guard cd.count == directorySize else {
+            throw Failure.signingFailed(String(localized: "code directory size mismatch"))
+        }
 
         // CMS signature (empty for ad-hoc)
         var cms = Data()
@@ -219,7 +221,8 @@ enum CodeSigner {
         var items: CFArray?
         let status = SecPKCS12Import(p12 as CFData, [kSecImportExportPassphrase as String: password] as CFDictionary, &items)
         guard status == errSecSuccess, let first = (items as? [[String: Any]])?.first,
-              let identityRef = first[kSecImportItemIdentity as String] else {
+              let identityRef = first[kSecImportItemIdentity as String],
+              CFGetTypeID(identityRef as CFTypeRef) == SecIdentityGetTypeID() else {
             throw Failure.badCertificate(status == errSecAuthFailed ? String(localized: "wrong password.") : String(localized: "cannot read the .p12 file (code \(String(status)))."))
         }
         let secIdentity = identityRef as! SecIdentity
@@ -449,9 +452,11 @@ extension Data {
     func be32(_ o: Int) -> UInt32 { le32(o).byteSwapped }
 
     mutating func setLE32(_ o: Int, _ v: UInt32) {
+        guard o >= 0, o + 4 <= count else { return }
         withUnsafeMutableBytes { $0.storeBytes(of: v.littleEndian, toByteOffset: o, as: UInt32.self) }
     }
     mutating func setLE64(_ o: Int, _ v: UInt64) {
+        guard o >= 0, o + 8 <= count else { return }
         withUnsafeMutableBytes { $0.storeBytes(of: v.littleEndian, toByteOffset: o, as: UInt64.self) }
     }
     mutating func appendBE32(_ v: UInt32) { Swift.withUnsafeBytes(of: v.bigEndian) { append(contentsOf: $0) } }

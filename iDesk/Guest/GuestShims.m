@@ -9,6 +9,7 @@
 #import <mach-o/loader.h>
 #import <mach-o/nlist.h>
 #import <stdatomic.h>
+#import <os/lock.h>
 #import <pthread.h>
 #import <sys/mman.h>
 #import <dlfcn.h>
@@ -491,8 +492,8 @@ static BOOL ClampRange(NSAttributedString *self, NSRange *range) {
 
 static NSDictionary *ShimAttrsAt(NSAttributedString *self, SEL _cmd, NSUInteger index, NSRangePointer effective) {
     int i = AttrIndex(self);
-    if (index >= self.length) {
-        NoteOutOfRange("attributesAtIndex");
+    if (index >= self.length || i < 0 || !gAttrsAt[i]) {
+        if (index >= self.length) NoteOutOfRange("attributesAtIndex");
         if (effective) *effective = NSMakeRange(index, 0);
         return @{};
     }
@@ -501,8 +502,8 @@ static NSDictionary *ShimAttrsAt(NSAttributedString *self, SEL _cmd, NSUInteger 
 
 static id ShimAttrAt(NSAttributedString *self, SEL _cmd, NSAttributedStringKey key, NSUInteger index, NSRangePointer effective) {
     int i = AttrIndex(self);
-    if (index >= self.length) {
-        NoteOutOfRange("attribute:atIndex");
+    if (index >= self.length || i < 0 || !gAttrAt[i]) {
+        if (index >= self.length) NoteOutOfRange("attribute:atIndex");
         if (effective) *effective = NSMakeRange(index, 0);
         return nil;
     }
@@ -511,6 +512,7 @@ static id ShimAttrAt(NSAttributedString *self, SEL _cmd, NSAttributedStringKey k
 
 static void ShimAddAttr(NSMutableAttributedString *self, SEL _cmd, NSAttributedStringKey key, id value, NSRange range) {
     int i = AttrIndex(self);
+    if (i < 0 || !gAddAttr[i]) return;
     NSRange r = range;
     if (!ClampRange(self, &r)) { NoteOutOfRange("addAttribute"); return; }
     if (r.length != range.length) NoteOutOfRange("addAttribute");
@@ -519,6 +521,7 @@ static void ShimAddAttr(NSMutableAttributedString *self, SEL _cmd, NSAttributedS
 
 static void ShimAddAttrs(NSMutableAttributedString *self, SEL _cmd, NSDictionary *attrs, NSRange range) {
     int i = AttrIndex(self);
+    if (i < 0 || !gAddAttrs[i]) return;
     NSRange r = range;
     if (!ClampRange(self, &r)) { NoteOutOfRange("addAttributes"); return; }
     ((void (*)(id, SEL, NSDictionary *, NSRange))gAddAttrs[i])(self, _cmd, attrs, r);
@@ -526,6 +529,7 @@ static void ShimAddAttrs(NSMutableAttributedString *self, SEL _cmd, NSDictionary
 
 static void ShimSetAttrs(NSMutableAttributedString *self, SEL _cmd, NSDictionary *attrs, NSRange range) {
     int i = AttrIndex(self);
+    if (i < 0 || !gSetAttrs[i]) return;
     NSRange r = range;
     if (!ClampRange(self, &r)) { NoteOutOfRange("setAttributes"); return; }
     ((void (*)(id, SEL, NSDictionary *, NSRange))gSetAttrs[i])(self, _cmd, attrs, r);
@@ -533,6 +537,7 @@ static void ShimSetAttrs(NSMutableAttributedString *self, SEL _cmd, NSDictionary
 
 static void ShimRemoveAttr(NSMutableAttributedString *self, SEL _cmd, NSAttributedStringKey key, NSRange range) {
     int i = AttrIndex(self);
+    if (i < 0 || !gRemoveAttr[i]) return;
     NSRange r = range;
     if (!ClampRange(self, &r)) { NoteOutOfRange("removeAttribute"); return; }
     ((void (*)(id, SEL, NSAttributedStringKey, NSRange))gRemoveAttr[i])(self, _cmd, key, r);
@@ -749,6 +754,7 @@ static void RebindImage(const struct mach_header_64 *header, intptr_t slide) {
 }
 
 static BOOL gActive;
+static os_unfair_lock gImageLock = OS_UNFAIR_LOCK_INIT;
 
 /// Every image added once a guest starts loading that is not a system library belongs to a guest: the one being
 /// loaded, or (a library the app opens later by itself) the active one.
@@ -764,6 +770,7 @@ static void ImageAdded(const struct mach_header *header, intptr_t slide) {
     if (owner < 0) owner = AppFromStack(0);
     if (owner < 0) owner = atomic_load(&gActiveApp);
     GuestShimsApp *app = AppAt(owner);
+    os_unfair_lock_lock(&gImageLock);
     uint32_t index = atomic_load(&gImageCount);
     if (app && index < sizeof(gImages) / sizeof(gImages[0])) {
         GuestImage image = { 0, 0, owner, NO };
@@ -777,9 +784,11 @@ static void ImageAdded(const struct mach_header *header, intptr_t slide) {
     }
     unsigned stubbed = gStubbed;
     RebindImage((const struct mach_header_64 *)header, slide);
-    if (gStubbed != stubbed) {
+    unsigned added = gStubbed - stubbed;
+    os_unfair_lock_unlock(&gImageLock);
+    if (added > 0) {
         const char *file = strrchr(info.dli_fname, '/');
-        NSLog(@"[iDesk] %s: %u libstdc++ imports now do nothing", file ? file + 1 : info.dli_fname, gStubbed - stubbed);
+        NSLog(@"[iDesk] %s: %u libstdc++ imports now do nothing", file ? file + 1 : info.dli_fname, added);
     }
 }
 

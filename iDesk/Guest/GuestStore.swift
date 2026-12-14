@@ -570,8 +570,26 @@ final class GuestStore: ObservableObject {
                 if let values = g[key] as? [Any] { union(key, values) }
             }
             if let ats = g["NSAppTransportSecurity"] as? [String: Any], !ats.isEmpty {
-                // Exceptions are per domain and per app; allowing every load covers whatever the guest relaxed.
-                info["NSAppTransportSecurity"] = ["NSAllowsArbitraryLoads": true]
+                var mergedATS = (info["NSAppTransportSecurity"] as? [String: Any]) ?? [:]
+                if (ats["NSAllowsLocalNetworking"] as? Bool) == true {
+                    mergedATS["NSAllowsLocalNetworking"] = true
+                }
+                if (ats["NSAllowsArbitraryLoadsInWebContent"] as? Bool) == true {
+                    mergedATS["NSAllowsArbitraryLoadsInWebContent"] = true
+                }
+                if (ats["NSAllowsArbitraryLoads"] as? Bool) == true {
+                    mergedATS["NSAllowsArbitraryLoads"] = true
+                }
+                if let domains = ats["NSExceptionDomains"] as? [String: Any], !domains.isEmpty {
+                    var existingDomains = (mergedATS["NSExceptionDomains"] as? [String: Any]) ?? [:]
+                    for (domain, cfg) in domains {
+                        existingDomains[domain] = cfg
+                    }
+                    mergedATS["NSExceptionDomains"] = existingDomains
+                }
+                if !mergedATS.isEmpty {
+                    info["NSAppTransportSecurity"] = mergedATS
+                }
             }
         }
         return (try PropertyListSerialization.data(fromPropertyList: info, format: .binary, options: 0), guestKeys)

@@ -16,9 +16,9 @@
 
 ## Highlights
 
-- Windowed desktop with workspaces, desktop browser, file manager (SFTP), and embedded Linux/SSH terminal.
+- Windowed desktop with workspaces, desktop browser, file manager with Quick Look, and SSH terminal (with TOFU host-key verification).
 - Run decrypted `.ipa` apps in movable windows (process isolation on iOS 18+).
-- Output over USB-C / Lightning HDMI, AirPlay, or Laptop Mode (H.264 stream over Wi-Fi/USB).
+- Output over USB-C / Lightning HDMI, AirPlay, or PIN-protected Laptop Mode (H.264 stream over Wi-Fi/USB).
 
 ## IPA Apps
 

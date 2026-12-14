@@ -16,9 +16,9 @@
 
 ## Tổng quan
 
-- Desktop đa cửa sổ với workspaces, desktop browser, file manager (SFTP) và Linux/SSH terminal tích hợp.
+- Desktop đa cửa sổ với workspaces, desktop browser, trình quản lý tệp có Quick Look và SSH terminal (xác thực host key theo TOFU).
 - Chạy decrypted `.ipa` app trong các cửa sổ độc lập (process isolation trên iOS 18+).
-- Xuất hình qua USB-C / Lightning HDMI, AirPlay hoặc Laptop Mode (H.264 stream qua Wi-Fi/USB).
+- Xuất hình qua USB-C / Lightning HDMI, AirPlay hoặc Laptop Mode có bảo vệ mã PIN (H.264 stream qua Wi-Fi/USB).
 
 ## Chạy IPA App
 
