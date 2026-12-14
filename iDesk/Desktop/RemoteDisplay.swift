@@ -23,10 +23,78 @@ final class RemoteDisplay: ObservableObject {
     private static let maxPinFailures = 5
     private static let pinLockoutSeconds: TimeInterval = 60
 
+    enum StreamQuality: String, CaseIterable {
+        case high = "high"
+        case balanced = "balanced"
+        case smooth = "smooth"
+
+        var label: String {
+            switch self {
+            case .high: return "1080p"
+            case .balanced: return "720p"
+            case .smooth: return String(localized: "Light")
+            }
+        }
+
+        var maxWidth: CGFloat {
+            switch self {
+            case .high: return 1920
+            case .balanced, .smooth: return 1280
+            }
+        }
+
+        var maxHeight: CGFloat {
+            switch self {
+            case .high: return 1080
+            case .balanced, .smooth: return 720
+            }
+        }
+
+        var bitRate: Int {
+            switch self {
+            case .high: return 8_000_000
+            case .balanced: return 4_000_000
+            case .smooth: return 2_200_000
+            }
+        }
+    }
+
+    private static let qualityPrefKey = "iDesk.remoteDisplay.quality"
+    private static let fpsPrefKey = "iDesk.remoteDisplay.fps"
+
     @Published private(set) var isOn = false
     @Published private(set) var viewers = 0
     @Published private(set) var failure: String?
     @Published private(set) var pairingPin = ""
+    @Published var streamQuality: StreamQuality = StreamQuality(rawValue: UserDefaults.standard.string(forKey: "iDesk.remoteDisplay.quality") ?? "") ?? .high {
+        didSet {
+            guard streamQuality != oldValue else { return }
+            UserDefaults.standard.set(streamQuality.rawValue, forKey: Self.qualityPrefKey)
+            reconfigureEncoder()
+        }
+    }
+    @Published var targetFPS: Int = {
+        let saved = UserDefaults.standard.integer(forKey: "iDesk.remoteDisplay.fps")
+        return saved == 30 ? 30 : 60
+    }() {
+        didSet {
+            let clamped = targetFPS <= 30 ? 30 : 60
+            if targetFPS != clamped { targetFPS = clamped; return }
+            guard targetFPS != oldValue else { return }
+            UserDefaults.standard.set(targetFPS, forKey: Self.fpsPrefKey)
+            reconfigureEncoder()
+            queue.async { [weak self] in self?.updateTargetFrameRate() }
+        }
+    }
+
+    private func reconfigureEncoder() {
+        queue.async { [weak self] in
+            guard let self else { return }
+            self.h264?.invalidate()
+            self.h264 = nil
+            for client in self.clients.values { client.needsKeyframe = true }
+        }
+    }
     /// The desktop's size: the shape of the laptop's browser window (no black bars), 720 to 900 points high.
     @Published private(set) var desktopSize = CGSize(width: 1280, height: 720)
     /// Pixels per point of the frames: the laptop screen's own (2 on a Retina laptop), so the picture is as sharp
@@ -38,6 +106,7 @@ final class RemoteDisplay: ObservableObject {
 
     private var pageListener: NWListener?
     private var socketListener: NWListener?
+    private var continuityService: NetService?
     private var clients: [ObjectIdentifier: Client] = [:]
     private var h264: H264Encoder?
     private var streamStartTime: CFTimeInterval = 0
@@ -173,7 +242,10 @@ final class RemoteDisplay: ObservableObject {
                 }
                 let origin = headers.first { $0.name.caseInsensitiveCompare("Origin") == .orderedSame }?.value
                 let cookieHeader = headers.first { $0.name.caseInsensitiveCompare("Cookie") == .orderedSame }?.value
-                let headerPin = headers.first { $0.name.caseInsensitiveCompare("X-iDesk-Pin") == .orderedSame }?.value
+                let headerPin = headers.first {
+                    $0.name.caseInsensitiveCompare("X-Kryvanta-Pin") == .orderedSame
+                        || $0.name.caseInsensitiveCompare("X-iDesk-Pin") == .orderedSame
+                }?.value
                 let candidate = headerPin ?? Self.extractCookie(cookieHeader, name: Self.pinCookieName)
                 guard Self.isAllowedWebSocketOrigin(origin), self.verifyPin(candidate) else {
                     return .init(status: .reject, subprotocol: nil, additionalHeaders: nil)
@@ -188,6 +260,9 @@ final class RemoteDisplay: ObservableObject {
 
             pageListener = httpListener
             socketListener = socket
+            let bonjour = NetService(domain: "local.", type: "_kryvanta._tcp.", name: "iDesk", port: Int32(Self.httpPort))
+            bonjour.publish()
+            continuityService = bonjour
         } catch {
             page?.cancel()
             failure = error.localizedDescription
@@ -224,8 +299,10 @@ final class RemoteDisplay: ObservableObject {
         DesktopModel.shared.cursor.drawnByViewer = false
         pageListener?.cancel()
         socketListener?.cancel()
+        continuityService?.stop()
         pageListener = nil
         socketListener = nil
+        continuityService = nil
         queue.async {
             self.h264?.invalidate()
             self.h264 = nil
@@ -307,9 +384,27 @@ final class RemoteDisplay: ObservableObject {
         let query = components?.queryItems ?? []
         let ip = clientIP(for: c)
         let queryPin = query.first { $0.name == "pin" }?.value
-        let headerPin = headers["x-idesk-pin"]
+        let headerPin = headers["x-kryvanta-pin"] ?? headers["x-idesk-pin"]
         let cookiePin = Self.extractCookie(headers["cookie"], name: Self.pinCookieName)
         let cookieHeader = "Set-Cookie: \(Self.pinCookieName)=\(activePin); HttpOnly; SameSite=Strict; Path=/\r\n"
+
+        if method == "GET", path == "/api/continuity/info" {
+            DispatchQueue.main.async {
+                let info: [String: Any] = [
+                    "protocol": 1,
+                    "app": "idesk",
+                    "version": UpdateChecker.current,
+                    "device": UIDevice.current.name,
+                    "port": Int(Self.httpPort),
+                    "https": false,
+                    "capabilities": ["desktop", "drop", "clipboard", "webcodecs"],
+                ]
+                self.queue.async {
+                    self.sendHTTPJSON(c, status: "200 OK", object: info)
+                }
+            }
+            return
+        }
 
         if method == "POST", path == "/api/auth" {
             if isLockedOut(ip) {
@@ -408,8 +503,43 @@ final class RemoteDisplay: ObservableObject {
         case ("POST", "/api/upload"):
             let rawName = query.first { $0.name == "name" }?.value
             handleUpload(c, rawName: rawName, headers: headers, initialBody: trailing)
+        case ("POST", "/api/continuity/drop"):
+            let headerName = headers["x-file-name"]?.removingPercentEncoding ?? headers["x-file-name"]
+            let rawName = headerName ?? query.first { $0.name == "name" }?.value
+            handleUpload(c, rawName: rawName, headers: headers, initialBody: trailing)
+        case ("POST", "/api/continuity/clipboard"):
+            handleContinuityClipboard(c, headers: headers, initialBody: trailing)
         default:
             sendHTTPJSON(c, status: "404 Not Found", object: ["error": "Not found"])
+        }
+    }
+
+    private func handleContinuityClipboard(_ c: NWConnection, headers: [String: String], initialBody: Data) {
+        let contentLength = Int(headers["content-length"] ?? "") ?? initialBody.count
+        let capped = min(max(0, contentLength), 64 * 1024)
+        func finish(with body: Data) {
+            guard let obj = try? JSONSerialization.jsonObject(with: body) as? [String: Any],
+                  let text = obj["text"] as? String, !text.isEmpty else {
+                sendHTTPJSON(c, status: "400 Bad Request", object: ["ok": false, "error": "empty clipboard"])
+                return
+            }
+            DispatchQueue.main.async {
+                ClipboardHistory.shared.copy(text)
+                UIPasteboard.general.string = text
+                DesktopModel.shared.showToast(String(localized: "Clipboard synced via Continuity."))
+            }
+            sendHTTPJSON(c, status: "200 OK", object: ["ok": true])
+        }
+        if initialBody.count >= capped {
+            finish(with: initialBody.prefix(capped))
+            return
+        }
+        let need = capped - initialBody.count
+        c.receive(minimumIncompleteLength: need, maximumLength: need) { [weak self] data, _, _, _ in
+            guard self != nil else { c.cancel(); return }
+            var combined = initialBody
+            if let data { combined.append(data) }
+            finish(with: combined)
         }
     }
 
@@ -719,15 +849,16 @@ final class RemoteDisplay: ObservableObject {
 
     private func updateTargetFrameRate() {
         let wantsH264 = clients.values.contains { $0.wantsH264 }
+        let userFps = Float(targetFPS <= 30 ? 30 : 60)
         let chosen = ExternalDisplay.preferredRefreshRate
         DispatchQueue.main.async { [weak self] in
             if chosen > 0 {
-                let capped = Float(min(ExternalDisplay.maxRefreshRate, wantsH264 ? chosen : min(chosen, 30)))
+                let cap = min(Float(min(ExternalDisplay.maxRefreshRate, chosen)), userFps)
+                let capped = wantsH264 ? cap : min(cap, 30)
                 self?.link?.preferredFrameRateRange = CAFrameRateRange(minimum: min(24, capped), maximum: capped, preferred: capped)
             } else {
-                self?.link?.preferredFrameRateRange = wantsH264
-                    ? CAFrameRateRange(minimum: 24, maximum: 60, preferred: 60)
-                    : CAFrameRateRange(minimum: 15, maximum: 30, preferred: 30)
+                let capped = wantsH264 ? userFps : min(userFps, 30)
+                self?.link?.preferredFrameRateRange = CAFrameRateRange(minimum: min(24, capped), maximum: capped, preferred: capped)
             }
         }
     }
@@ -743,7 +874,9 @@ final class RemoteDisplay: ObservableObject {
               view.bounds.width > 0, view.bounds.height > 0 else { return }
         encoding = true
         let viewSize = view.bounds.size
-        let h264Size = H264Encoder.targetSize(for: viewSize, scale: frameScale)
+        let quality = streamQuality
+        let fps = targetFPS <= 30 ? 30 : 60
+        let h264Size = H264Encoder.targetSize(for: viewSize, scale: frameScale, maxWidth: quality.maxWidth, maxHeight: quality.maxHeight)
         queue.async { [weak self] in
             guard let self else { return }
             let needH264 = self.clients.values.contains { $0.wantsH264 }
@@ -752,7 +885,7 @@ final class RemoteDisplay: ObservableObject {
             if needH264 {
                 if self.h264 == nil || self.h264?.width != Int(h264Size.width) || self.h264?.height != Int(h264Size.height) {
                     self.h264?.invalidate()
-                    self.h264 = H264Encoder(width: Int(h264Size.width), height: Int(h264Size.height))
+                    self.h264 = H264Encoder(width: Int(h264Size.width), height: Int(h264Size.height), bitRate: quality.bitRate, frameRate: fps)
                 }
                 pixelBuffer = self.h264?.makePixelBuffer()
             }
@@ -869,16 +1002,16 @@ final class RemoteDisplay: ObservableObject {
         let height: Int
         private var session: VTCompressionSession?
 
-        static func targetSize(for viewSize: CGSize, scale: CGFloat) -> CGSize {
+        static func targetSize(for viewSize: CGSize, scale: CGFloat, maxWidth: CGFloat = 1920, maxHeight: CGFloat = 1080) -> CGSize {
             let rawW = max(2, viewSize.width * scale)
             let rawH = max(2, viewSize.height * scale)
-            let k = min(1.0, min(1920.0 / rawW, 1080.0 / rawH))
+            let k = min(1.0, min(maxWidth / rawW, maxHeight / rawH))
             let w = max(2, Int((rawW * k / 2).rounded()) * 2)
             let h = max(2, Int((rawH * k / 2).rounded()) * 2)
             return CGSize(width: w, height: h)
         }
 
-        init?(width: Int, height: Int) {
+        init?(width: Int, height: Int, bitRate: Int = 6_000_000, frameRate: Int = 60) {
             self.width = width
             self.height = height
             var created: VTCompressionSession?
@@ -901,14 +1034,15 @@ final class RemoteDisplay: ObservableObject {
                 compressionSessionOut: &created
             )
             guard status == noErr, let s = created else { return nil }
-            let bitrate = (width * height > 1_000_000) ? 6_000_000 : 4_000_000
+            let effectiveBitrate = (width * height > 1_000_000) ? bitRate : min(bitRate, 4_500_000)
+            let fps = max(15, min(60, frameRate))
             VTSessionSetProperty(s, key: kVTCompressionPropertyKey_RealTime, value: kCFBooleanTrue)
             VTSessionSetProperty(s, key: kVTCompressionPropertyKey_ProfileLevel, value: kVTProfileLevel_H264_Baseline_AutoLevel)
             VTSessionSetProperty(s, key: kVTCompressionPropertyKey_AllowFrameReordering, value: kCFBooleanFalse)
-            VTSessionSetProperty(s, key: kVTCompressionPropertyKey_MaxKeyFrameInterval, value: 60 as CFNumber)
+            VTSessionSetProperty(s, key: kVTCompressionPropertyKey_MaxKeyFrameInterval, value: (fps * 2) as CFNumber)
             VTSessionSetProperty(s, key: kVTCompressionPropertyKey_MaxKeyFrameIntervalDuration, value: 2.0 as CFNumber)
-            VTSessionSetProperty(s, key: kVTCompressionPropertyKey_ExpectedFrameRate, value: 60 as CFNumber)
-            VTSessionSetProperty(s, key: kVTCompressionPropertyKey_AverageBitRate, value: bitrate as CFNumber)
+            VTSessionSetProperty(s, key: kVTCompressionPropertyKey_ExpectedFrameRate, value: fps as CFNumber)
+            VTSessionSetProperty(s, key: kVTCompressionPropertyKey_AverageBitRate, value: effectiveBitrate as CFNumber)
             VTCompressionSessionPrepareToEncodeFrames(s)
             self.session = s
         }
@@ -1069,7 +1203,7 @@ final class RemoteDisplay: ObservableObject {
     <!doctype html><html><head><meta charset="utf-8"><title>iDesk</title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <style>
-    :root{--bg:#000000;--panel:rgba(16,16,16,.92);--border:#262626;--text:#ffffff;--muted:#ababab;--accent:#0a84ff;--accent-bright:#409cff}
+    :root{--bg:#090A0D;--panel:rgba(18,20,26,.88);--border:rgba(255,255,255,.14);--text:#ffffff;--muted:#9EA6B8;--accent:#0a84ff;--accent-bright:#409cff}
     html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;font:14px -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;color:var(--text)}
     canvas,video{position:fixed;inset:0;margin:auto;max-width:100vw;max-height:100vh;width:100vw;height:100vh;object-fit:contain;outline:none;cursor:default;touch-action:none;image-rendering:auto}
     #v{display:none}
@@ -1110,6 +1244,7 @@ final class RemoteDisplay: ObservableObject {
     <div id="hud">
       <span id="dot" class="dot"></span>
       <button id="bCodec" class="hbtn" type="button">H.264</button>
+      <button id="bLock" class="hbtn" type="button">Lock</button>
       <button id="bClip" class="hbtn" type="button">Clip</button>
       <button id="bFiles" class="hbtn" type="button">Files</button>
       <button id="bFull" class="hbtn" type="button"></button>
@@ -1561,15 +1696,33 @@ final class RemoteDisplay: ObservableObject {
       return [Math.min(1, Math.max(0, x)), Math.min(1, Math.max(0, y))];
     }
     const activeSurface = () => streamMode === 'mse' ? v : c;
+    let lockedPos = [0.5, 0.5];
+    const bLock = document.getElementById('bLock');
+    const isLocked = () => document.pointerLockElement === activeSurface();
+    document.addEventListener('pointerlockchange', () => {
+      const locked = isLocked();
+      bLock.classList.toggle('on', locked);
+      bLock.textContent = locked ? 'Locked (Esc)' : 'Lock';
+    });
+    bLock.addEventListener('click', () => {
+      if (isLocked()) document.exitPointerLock?.();
+      else activeSurface().requestPointerLock?.();
+    });
     for (const el of [c, v]) {
       el.addEventListener('mousemove', e => {
         if (overlayOpen()) return;
         const n = performance.now(); if (n - last < 8) return; last = n;
-        const [x, y] = pos(e, el); send({t: 'm', x, y});
+        if (isLocked()) {
+          lockedPos[0] = Math.min(1, Math.max(0, lockedPos[0] + (e.movementX || 0) / Math.max(1, c.width)));
+          lockedPos[1] = Math.min(1, Math.max(0, lockedPos[1] + (e.movementY || 0) / Math.max(1, c.height)));
+          send({t: 'm', x: lockedPos[0], y: lockedPos[1]});
+          return;
+        }
+        const [x, y] = pos(e, el); lockedPos[0] = x; lockedPos[1] = y; send({t: 'm', x, y});
       });
       el.addEventListener('mousedown', e => {
         if (overlayOpen()) return;
-        const [x, y] = pos(e, el); send({t: 'd', b: e.button, x, y}); e.preventDefault(); kb.focus();
+        const [x, y] = isLocked() ? lockedPos : pos(e, el); send({t: 'd', b: e.button, x, y}); e.preventDefault(); kb.focus();
       });
       el.addEventListener('contextmenu', e => e.preventDefault());
       el.addEventListener('wheel', e => {
@@ -1580,7 +1733,7 @@ final class RemoteDisplay: ObservableObject {
     }
     addEventListener('mouseup', e => {
       if (overlayOpen()) return;
-      const [x, y] = pos(e, activeSurface()); send({t: 'u', b: e.button, x, y});
+      const [x, y] = isLocked() ? lockedPos : pos(e, activeSurface()); send({t: 'u', b: e.button, x, y});
     });
 
     const special = ['Enter','Backspace','Tab','Escape','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Delete','Home','End','PageUp','PageDown'];

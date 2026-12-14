@@ -61,6 +61,7 @@ struct SettingsSheet: View {
     }
     @State private var showMouseCheck = false
     @ObservedObject private var updates = UpdateChecker.shared
+    @ObservedObject private var remote = RemoteDisplay.shared
     @State private var showCheck = false
     @State private var showWelcome = false
     @State private var copiedDiagnostics = false
@@ -150,6 +151,34 @@ struct SettingsSheet: View {
                          : "Needs iOS 18 or later, and extensions kept when signing iDesk.")
                 }
                 .onChange(of: ownProcess) { _, v in DesktopModel.appsInOwnProcess = v }
+
+                Section {
+                    HStack {
+                        Label("Protocol", systemImage: "wave.3.right")
+                        Spacer()
+                        Text(remote.isOn ? "Continuity v1 Active" : "Idle")
+                            .foregroundStyle(remote.isOn ? .green : .secondary)
+                    }
+                    if remote.isOn {
+                        if let addr = remote.address {
+                            LabeledContent("LAN Address", value: addr)
+                        }
+                        if !remote.pairingPin.isEmpty {
+                            LabeledContent("Session PIN", value: remote.pairingPin)
+                        }
+                    }
+                    Button {
+                        dismiss()
+                        LaptopModeController.present()
+                    } label: {
+                        Label(remote.isOn ? "Open Laptop Mode & Continuity" : "Start Laptop Mode & Continuity",
+                              systemImage: "laptopcomputer.and.iphone")
+                    }
+                } header: {
+                    Text("Kryvanta Continuity")
+                } footer: {
+                    Text("Lets Mirrovex and browsers drop files into Downloads, sync clipboard, and stream the desktop over Wi-Fi.")
+                }
 
                 Section("Help") {
                     Button { showWelcome = true } label: {

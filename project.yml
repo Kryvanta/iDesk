@@ -29,8 +29,8 @@ targets:
         SWIFT_VERSION: "5.0"
         SWIFT_OBJC_BRIDGING_HEADER: iDesk/iDesk-Bridging-Header.h
         CODE_SIGN_STYLE: Automatic
-        MARKETING_VERSION: "0.8.0"
-        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         SWIFT_EMIT_LOC_STRINGS: YES
         LOCALIZATION_PREFERS_STRING_CATALOGS: YES
@@ -69,6 +69,7 @@ targets:
         NSLocalNetworkUsageDescription: Shows the desktop in a laptop's browser on your Wi-Fi (Use a laptop as the display), and lets apps in iDesk reach devices on your network.
         NSBonjourServices:
           - _http._tcp
+          - _kryvanta._tcp
         NSMotionUsageDescription: An app running in iDesk needs this permission.
         NSSpeechRecognitionUsageDescription: An app running in iDesk needs this permission.
         NSFaceIDUsageDescription: An app running in iDesk needs this permission.
@@ -111,8 +112,8 @@ targets:
         ENABLE_TESTABILITY: NO
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Automatic
-        MARKETING_VERSION: "0.8.0"
-        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "2"
         APPLICATION_EXTENSION_API_ONLY: YES
         # The code must be in the extension's executable itself: NSExtensionMain and UIApplicationMain are found there.
         ENABLE_DEBUG_DYLIB: NO

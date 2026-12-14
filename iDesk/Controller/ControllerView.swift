@@ -10,16 +10,17 @@ enum DeskStyle {
 
 private enum ControllerAppearance {
     static let accent = Color(red: 10.0 / 255, green: 132.0 / 255, blue: 1)
-    static let pad = Color(white: 33.0 / 255)
-    static let raised = Color(white: 41.0 / 255)
-    static let icon = Color.white.opacity(0.75)
-    static let caption = Color.white.opacity(0.6)
+    static let canvas = Color(red: 9.0 / 255, green: 10.0 / 255, blue: 13.0 / 255)
+    static let pad = Color(red: 18.0 / 255, green: 20.0 / 255, blue: 26.0 / 255)
+    static let raised = Color(red: 27.0 / 255, green: 30.0 / 255, blue: 39.0 / 255)
+    static let icon = Color.white.opacity(0.82)
+    static let caption = Color.white.opacity(0.65)
     static let controlSize: CGFloat = 42
     static let padRadius = DeskStyle.radiusCard
 
     static func controlFill(landscape: Bool, active: Bool = false) -> Color {
         if active { return accent }
-        return landscape ? raised : Color.black.opacity(0.5)
+        return landscape ? raised : Color(red: 27.0 / 255, green: 30.0 / 255, blue: 39.0 / 255, opacity: 0.85)
     }
 }
 
@@ -31,6 +32,7 @@ struct ControllerView: View {
     @State private var compose = ""
     @State private var liveTyping = false
     @State private var showApps = false
+    @State private var showFiles = false
     @State private var showSettings = false
     @State private var showMouseCheck = false
     @State private var showShortcuts = false
@@ -109,7 +111,7 @@ struct ControllerView: View {
                 .padding(.vertical, 8)
             }
         }
-        .background(Color.black.ignoresSafeArea())
+        .background(ControllerAppearance.canvas.ignoresSafeArea())
         .preferredColorScheme(.dark)
         .onChange(of: field) { _, f in
             if f != nil { liveTyping = false }
@@ -148,6 +150,7 @@ struct ControllerView: View {
             liveTyping.toggle()
         }
         .onChange(of: showApps) { _, _ in updateKeyboardMode() }
+        .onChange(of: showFiles) { _, _ in updateKeyboardMode() }
         .onChange(of: showSettings) { _, _ in updateKeyboardMode() }
         // Chosen from the desktop's right-click menu.
         .onReceive(model.$phoneSheet.compactMap { $0 }) { sheet in
@@ -163,6 +166,7 @@ struct ControllerView: View {
             assistiveTouch = UIAccessibility.isAssistiveTouchRunning
         }
         .sheet(isPresented: $showApps) { AppsSheet(model: model) }
+        .sheet(isPresented: $showFiles) { NativeFilesSheet() }
         .sheet(isPresented: $showSettings) { SettingsSheet() }
         .sheet(isPresented: $showMouseCheck) { MouseCheckView() }
         .sheet(isPresented: $showShortcuts) { shortcutsSheet }
@@ -183,7 +187,7 @@ struct ControllerView: View {
 
     /// Keys go to the desktop: a display is connected and nothing on the iPhone is being typed into.
     private var typingToDesktop: Bool {
-        model.isExternalConnected && field == nil && !showApps && !showSettings && !showWelcome
+        model.isExternalConnected && field == nil && !showApps && !showFiles && !showSettings && !showWelcome
     }
 
     private var landscape: Bool { mouseMode || verticalSizeClass == .compact }
@@ -225,6 +229,10 @@ struct ControllerView: View {
                 field = nil
                 // With a display, Apps opens as a window on the desktop.
                 if model.isExternalConnected { model.openPage(.apps) } else { showApps = true }
+            }
+            roundButton(symbol: "folder", label: "Files & SFTP", caption: "Files", hint: "Browse Downloads, iPhone folder, and SFTP servers") {
+                field = nil
+                if model.isExternalConnected { model.openPage(.files) } else { showFiles = true }
             }
             roundButton(symbol: liveTyping ? "keyboard.fill" : "keyboard",
                         label: liveTyping ? "Stop live typing" : "Live typing", caption: "Typing",

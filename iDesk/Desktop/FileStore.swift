@@ -277,30 +277,62 @@ enum FileStore {
 
     /// What a Files window shows: its folder's items, what was cut, downloads in progress (JSON for render()).
     static func state(folder: String) -> String {
-        let roots = folder.isEmpty ? mounts : []
-        let items: [[String: Any]] = items(in: folder).map { item in
-            let mount = roots.first { $0.url.path == item.url.standardizedFileURL.resolvingSymlinksInPath().path }?.name
-            let isRoot = mount != nil
-            let name = mount ?? item.url.lastPathComponent
-            let path = folder.isEmpty ? name : folder + "/" + name
-            return [
-                "name": name, "path": path, "dir": item.isFolder,
-                "bytes": item.size, "date": item.date.timeIntervalSince1970 * 1000,
-                "meta": item.isFolder ? dateFormatter.string(from: item.date)
-                    : sizeFormatter.string(fromByteCount: Int64(item.size)) + " · " + dateFormatter.string(from: item.date),
-                "ext": item.url.pathExtension.lowercased(),
-                "linux": mount == linuxName,
-                "phone": mount == phoneName,
-                "ipa": !isRoot && item.url.pathExtension.lowercased() == "ipa",
-                "zip": !isRoot && item.url.pathExtension.lowercased() == "zip",
-                "origin": Trash.isInside(folder) ? (Trash.origin(of: item.url.lastPathComponent) ?? "") : "",
-            ]
+        let sftp = SFTPStore.shared
+        let isSftp = SFTPStore.isSftpFolder(folder)
+        let sftpMeta: [String: Any] = [
+            "connected": sftp.isConnected,
+            "connecting": sftp.isConnecting,
+            "host": sftp.host,
+            "port": sftp.port,
+            "user": sftp.username,
+            "path": sftp.currentRemotePath,
+            "error": sftp.statusError ?? "",
+        ]
+        let items: [[String: Any]]
+        if isSftp {
+            items = sftp.isConnected ? sftp.items.map { item in
+                [
+                    "name": item.name,
+                    "path": SFTPStore.mountPrefix + item.remotePath,
+                    "remotePath": item.remotePath,
+                    "dir": item.isDir,
+                    "bytes": item.size,
+                    "date": item.modified.timeIntervalSince1970 * 1000,
+                    "meta": item.isDir
+                        ? dateFormatter.string(from: item.modified)
+                        : sizeFormatter.string(fromByteCount: item.size) + " · " + dateFormatter.string(from: item.modified),
+                    "ext": (item.name as NSString).pathExtension.lowercased(),
+                    "sftp": true,
+                ]
+            } : []
+        } else {
+            let roots = folder.isEmpty ? mounts : []
+            items = Self.items(in: folder).map { item in
+                let mount = roots.first { $0.url.path == item.url.standardizedFileURL.resolvingSymlinksInPath().path }?.name
+                let isRoot = mount != nil
+                let name = mount ?? item.url.lastPathComponent
+                let path = folder.isEmpty ? name : folder + "/" + name
+                return [
+                    "name": name, "path": path, "dir": item.isFolder,
+                    "bytes": item.size, "date": item.date.timeIntervalSince1970 * 1000,
+                    "meta": item.isFolder ? dateFormatter.string(from: item.date)
+                        : sizeFormatter.string(fromByteCount: Int64(item.size)) + " · " + dateFormatter.string(from: item.date),
+                    "ext": item.url.pathExtension.lowercased(),
+                    "linux": mount == linuxName,
+                    "phone": mount == phoneName,
+                    "ipa": !isRoot && item.url.pathExtension.lowercased() == "ipa",
+                    "zip": !isRoot && item.url.pathExtension.lowercased() == "zip",
+                    "origin": Trash.isInside(folder) ? (Trash.origin(of: item.url.lastPathComponent) ?? "") : "",
+                ]
+            }
         }
         let state: [String: Any] = [
             "folder": folder, "items": items, "cut": clipboard.count,
-            "trash": Trash.isInside(folder), "trashCount": Trash.count,
+            "trash": !isSftp && Trash.isInside(folder), "trashCount": Trash.count,
             "hasLinux": linuxRoot != nil,
             "hasPhone": phoneRoot != nil,
+            "isSftp": isSftp,
+            "sftp": sftpMeta,
             "downloads": Downloads.shared.active.map { ["name": $0.name, "percent": $0.percent] },
         ]
         let data = (try? JSONSerialization.data(withJSONObject: state)) ?? Data("{}".utf8)
@@ -338,6 +370,13 @@ enum FileStore {
             "empty": String(localized: "Nothing here yet. Files you download and screenshots appear here; Import… adds files from the iPhone."),
             "noMatch": String(localized: "No files match."),
             "folderName": String(localized: "Folder name"), "downloading": String(localized: "Downloading"),
+            "sftp": String(localized: "SFTP Server"),
+            "sftpConnect": String(localized: "Connect"),
+            "sftpConnecting": String(localized: "Connecting…"),
+            "sftpDisconnect": String(localized: "Disconnect"),
+            "sftpUpload": String(localized: "Upload…"),
+            "sftpDownload": String(localized: "Download"),
+            "sftpTofuNote": String(localized: "SSH host keys are verified using Trust-On-First-Use (TOFU)."),
             "trash": String(localized: "Trash"), "emptyTrash": String(localized: "Empty Trash"),
             "restore": String(localized: "Put back"), "deleteForever": String(localized: "Delete for good"),
             "trashEmpty": String(localized: "The Trash is empty."), "from": String(localized: "From"),
@@ -474,6 +513,15 @@ enum FileStore {
     .crumbs span.sep { color: rgba(255,255,255,.35); }
     input#edit { background: #1a1a1c; color: #f5f5f7; border: 1.5px solid #0a84ff; border-radius: 5px; padding: 3px 7px;
                  font: inherit; font-size: 12.5px; width: 100%; max-width: 280px; outline: none; }
+    .sftp-card { max-width: 420px; margin: 36px auto; padding: 20px; background: rgba(255,255,255,.04);
+                 border: 1px solid rgba(255,255,255,.1); border-radius: 12px; }
+    .sftp-card h2 { margin: 0 0 12px; font-size: 16px; color: #fff; }
+    .sftp-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .sftp-card input { width: 100%; height: 32px; background: #1b1b1e; color: #f5f5f7; border: 1px solid rgba(255,255,255,.14);
+                       border-radius: 7px; padding: 0 10px; font: inherit; font-size: 13px; outline: none; }
+    .sftp-card input:focus { border-color: #1668dc; }
+    .sftp-err { color: #ff6961; font-size: 12px; margin: 8px 0 0; }
+    .sftp-note { color: rgba(255,255,255,.45); font-size: 11.5px; margin: 10px 0 0; }
     @media (max-width: 680px) {
       #side { width: 146px; flex-basis: 146px; }
       .searchwrap { width: 118px; }
@@ -515,6 +563,7 @@ enum FileStore {
       files: '<path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>',
       linux: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 9l3 3-3 3M12 15h5"/>',
       phone: '<rect x="6" y="2" width="12" height="20" rx="2.2"/><path d="M10 5.5h4"/>',
+      sftp: '<rect x="3" y="4" width="18" height="6.5" rx="1.5"/><rect x="3" y="13.5" width="18" height="6.5" rx="1.5"/><circle cx="7" cy="7.25" r="0.8"/><circle cx="7" cy="16.75" r="0.8"/>',
       link: '<path d="M12 5v14M5 12h14"/>',
       trash: '<path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/>'
     };
@@ -550,18 +599,20 @@ enum FileStore {
       const keepQ = document.activeElement && document.activeElement.id === 'q';
       const parts = S.folder && !S.trash ? S.folder.split('/') : [];
       const inMount = n => S.folder === n || S.folder.startsWith(n + '/');
-      const inLinux = inMount('Linux'), inPhone = inMount('iPhone');
-      const title = S.trash ? T.trash : (parts.length ? parts[parts.length - 1] : T.title);
+      const inLinux = inMount('Linux'), inPhone = inMount('iPhone'), inSftp = !!S.isSftp;
+      const sftp = S.sftp || {};
+      const title = S.trash ? T.trash : (inSftp ? (sftp.connected ? (sftp.host || T.sftp) : T.sftp) : (parts.length ? parts[parts.length - 1] : T.title));
       const backTarget = parts.length ? parts.slice(0, -1).join('/') : '';
       const sortLabel = sort === 'name' ? T.sortName : sort === 'size' ? T.sortSize : T.sortDate;
       const canBack = navIdx > 0 || parts.length > 0;
       const canFwd = navIdx < navHist.length - 1;
       let h = `<div id="side"><div class="cap">${esc(T.favorites)}</div>`
-        + loc('', 'files', T.title, !S.trash && !inLinux && !inPhone, 0);
+        + loc('', 'files', T.title, !S.trash && !inLinux && !inPhone && !inSftp, 0);
       if (S.hasPhone) h += loc('iPhone', 'phone', T.phone, !S.trash && inPhone, 0);
       if (S.hasLinux) h += loc('Linux', 'linux', 'Linux', !S.trash && inLinux, 0);
       h += `<div class="loc" onclick="post('linkPhone')"><span class="ic"><svg viewBox="0 0 24 24">${sideIcons.link}</svg></span><span class="n">${esc(T.linkPhone)}</span></div>`;
       h += `<div class="cap">${esc(T.locations)}</div>`
+        + loc('SFTP', 'sftp', sftp.connected ? sftp.host : T.sftp, inSftp, 0)
         + loc('.Trash', 'trash', T.trash, S.trash, S.trashCount)
         + `</div><div id="right"><div id="toolbar">`
         + `<button class="navbtn" ${canBack ? '' : 'disabled'} onclick="${navIdx > 0 ? 'navGo(-1)' : `go('${jsq(backTarget)}')`}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>`
@@ -574,7 +625,13 @@ enum FileStore {
         + `</button>`
         + `<button class="tbtn" onclick="cycleSort()" title="${esc(sortLabel)}">`
         + `<svg viewBox="0 0 24 24"><path d="M4 7h10M4 12h7M4 17h5M17 6v12M14 15l3 3 3-3"/></svg></button>`;
-      if (S.trash) {
+      if (inSftp) {
+        if (sftp.connected) {
+          h += `<button class="tbtn" onclick="startNew('folder')" title="${esc(T.newFolder)}"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="M12 10v6M9 13h6"/></svg></button>`
+            + `<button class="tbtn" onclick="post('sftpUpload')" title="${esc(T.sftpUpload)}"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></button>`
+            + `<button class="danger" onclick="post('sftpDisconnect')">${esc(T.sftpDisconnect)}</button>`;
+        }
+      } else if (S.trash) {
         h += `<button class="danger" onclick="del(this, null)">${esc(T.emptyTrash)}</button>`;
       } else {
         h += `<button class="tbtn" onclick="startNew('folder')" title="${esc(T.newFolder)}"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="M12 10v6M9 13h6"/></svg></button>`
@@ -603,7 +660,28 @@ enum FileStore {
       drawList();
       if (keepQ || searchOpen) { const q = document.getElementById('q'); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }
     }
+    function connectSftp() {
+      const h = (document.getElementById('sf-host')?.value || '').trim();
+      const p = parseInt(document.getElementById('sf-port')?.value || '22', 10) || 22;
+      const u = (document.getElementById('sf-user')?.value || '').trim();
+      const pw = document.getElementById('sf-pass')?.value || '';
+      post('sftpConnect', { host: h, port: p, user: u, password: pw });
+    }
     function drawList() {
+      if (S.isSftp && !(S.sftp && S.sftp.connected)) {
+        const s = S.sftp || {};
+        document.getElementById('selbar').innerHTML = '';
+        const sc = document.getElementById('statuscount'); if (sc) sc.textContent = '';
+        document.getElementById('list').innerHTML = `<div class="sftp-card"><h2>${esc(T.sftp)}</h2>`
+          + `<div class="sftp-row"><input id="sf-host" placeholder="Host / IP" value="${esc(s.host || '')}" style="flex:1">`
+          + `<input id="sf-port" placeholder="22" value="${esc(s.port || 22)}" style="width:74px"></div>`
+          + `<div class="sftp-row"><input id="sf-user" placeholder="Username" value="${esc(s.user || '')}"></div>`
+          + `<div class="sftp-row"><input id="sf-pass" type="password" placeholder="Password" onkeydown="if(event.key==='Enter')connectSftp()"></div>`
+          + `<button class="primary" ${s.connecting ? 'disabled' : ''} onclick="connectSftp()">${esc(s.connecting ? T.sftpConnecting : T.sftpConnect)}</button>`
+          + (s.error ? `<div class="sftp-err">${esc(s.error)}</div>` : '')
+          + `<div class="sftp-note">${esc(T.sftpTofuNote)}</div></div>`;
+        return;
+      }
       const list = visible();
       let b = '';
       if (checked.size || S.cut) {
@@ -652,6 +730,14 @@ enum FileStore {
             ? `<input id="edit" value="${esc(i.name)}">`
             : `<div class="name ${i.dir ? 'dir' : ''}">${esc(i.name)}</div>`;
           const metaCell = `<div class="meta">${esc(i.meta)}${i.origin ? ' · ' + esc(T.from) + ' ' + esc(i.origin) : ''}</div>`;
+          if (S.isSftp) {
+            r += `<tr data-path="${esc(i.path)}" class="${sel ? 'sel' : ''}">
+              <td class="check"></td>
+              <td class="icon">${fileSvg(i, 18)}</td><td>${nameCell}</td><td>${metaCell}</td><td class="actions">` +
+              (i.dir ? '' : `<button onclick="post('sftpDownload', { path: '${jsq(i.remotePath)}', name: '${jsq(i.name)}' })">${esc(T.sftpDownload)}</button>`) +
+              `<button class="danger" onclick="del(this, ['${jsq(i.path)}'])">${esc(T.delete)}</button></td></tr>`;
+            return;
+          }
           if (S.trash) {
             r += `<tr data-path="${esc(i.path)}" class="${sel ? 'sel' : ''}">
               <td class="check" onclick="toggle(event, '${jsq(i.path)}')"><span class="box ${on ? 'on' : ''}"></span></td>
@@ -791,10 +877,32 @@ final class FilesBridge: NSObject, WKScriptMessageHandler {
             FileStore.importFromPhone(into: window.filesFolder)
         case "linkPhone":
             FileStore.linkPhoneFolder()
+        case "sftpConnect":
+            SFTPStore.shared.connect(
+                host: body["host"] as? String ?? "",
+                port: body["port"] as? Int ?? 22,
+                username: body["user"] as? String ?? "",
+                password: body["password"] as? String ?? ""
+            )
+        case "sftpDisconnect":
+            SFTPStore.shared.disconnect()
+        case "sftpUpload":
+            SFTPStore.shared.uploadFromPhone()
+        case "sftpDownload":
+            if let remotePath = body["path"] as? String, let name = body["name"] as? String {
+                SFTPStore.shared.downloadFile(remotePath: remotePath, name: name, preview: false)
+            }
         case "go":
             if let folder = body["folder"] as? String {
-                if folder == Trash.folder { _ = Trash.url }          // made on first use
-                if let dir = FileStore.resolve(folder), FileStore.isFolder(dir) { window.showFolder(folder) }
+                if SFTPStore.isSftpFolder(folder) {
+                    window.showFolder(folder)
+                    if SFTPStore.shared.isConnected {
+                        SFTPStore.shared.openDirectory(SFTPStore.remotePath(fromFilesFolder: folder))
+                    }
+                } else {
+                    if folder == Trash.folder { _ = Trash.url }          // made on first use
+                    if let dir = FileStore.resolve(folder), FileStore.isFolder(dir) { window.showFolder(folder) }
+                }
             }
         case "editing":
             window.filesEditing = body["on"] as? Bool ?? false
@@ -803,12 +911,33 @@ final class FilesBridge: NSObject, WKScriptMessageHandler {
             window.selectedFile = path
             model.quickLookFollowSelection(in: window)
         case "open":
-            guard let path, let file = FileStore.resolve(path) else { return }
+            guard let path else { return }
+            if SFTPStore.isSftpFolder(path) {
+                let remotePath = String(path.dropFirst(SFTPStore.mountPrefix.count))
+                if let item = SFTPStore.shared.items.first(where: { $0.remotePath == remotePath }) {
+                    if item.isDir {
+                        SFTPStore.shared.openDirectory(item.remotePath)
+                    } else {
+                        SFTPStore.shared.downloadFile(remotePath: item.remotePath, name: item.name, preview: true)
+                    }
+                }
+                return
+            }
+            guard let file = FileStore.resolve(path) else { return }
             if FileStore.isFolder(file) { window.showFolder(path) } else { model.openFile(path) }
         case "share":
             let files = paths.compactMap(FileStore.resolve).filter { !FileStore.isFolder($0) }
             if !files.isEmpty { model.shareOnPhone(files) }
         case "delete":
+            if SFTPStore.isSftpFolder(window.filesFolder) {
+                for p in paths where SFTPStore.isSftpFolder(p) {
+                    let remotePath = String(p.dropFirst(SFTPStore.mountPrefix.count))
+                    if let item = SFTPStore.shared.items.first(where: { $0.remotePath == remotePath }) {
+                        SFTPStore.shared.deleteItem(remotePath: item.remotePath, isDir: item.isDir)
+                    }
+                }
+                return
+            }
             // From Files: to the Trash. From the Trash: gone for good. The Linux and iPhone roots themselves stay.
             let paths = paths.filter { p in !FileStore.mounts.contains { $0.name == p } }
             if Trash.isInside(window.filesFolder) {
@@ -849,8 +978,13 @@ final class FilesBridge: NSObject, WKScriptMessageHandler {
             model.showToast(String(localized: "Installing \(file.lastPathComponent)…"))
             GuestStore.shared.install(ipas: [file]) { results in model.showToast(GuestStore.summary(of: results)) }
         case "newFolder":
+            let folderArg = body["folder"] as? String ?? ""
+            if SFTPStore.isSftpFolder(folderArg), let name = body["name"] as? String {
+                SFTPStore.shared.createFolder(name: name)
+                return
+            }
             guard let name = (body["name"] as? String).flatMap(FileStore.cleanName),
-                  let parent = FileStore.resolve(body["folder"] as? String ?? "") else { return }
+                  let parent = FileStore.resolve(folderArg) else { return }
             let dir = FileStore.uniqueURL(in: parent, name: name)
             try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: false)
             model.refreshFilesPages()

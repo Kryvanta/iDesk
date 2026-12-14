@@ -8,7 +8,7 @@ import NIOCore
 import NIOSSH
 
 /// Trust-On-First-Use (TOFU) SSH host-key validator persisted in UserDefaults.
-private final class TOFUHostKeyValidator: NIOSSHClientServerAuthenticationDelegate, @unchecked Sendable {
+final class TOFUHostKeyValidator: NIOSSHClientServerAuthenticationDelegate, @unchecked Sendable {
     enum ValidationError: LocalizedError {
         case hostKeyChanged(hostKey: String, expected: String, actual: String)
         var errorDescription: String? {

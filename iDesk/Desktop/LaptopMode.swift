@@ -131,7 +131,7 @@ final class LaptopModeController: UIViewController {
             closeButton.frame = CGRect(x: view.safeAreaLayoutGuide.layoutFrame.maxX - 40, y: 14, width: 30, height: 30)
         } else {
             let safe = view.safeAreaLayoutGuide.layoutFrame
-            let headerHeight: CGFloat = 140, footerHeight: CGFloat = 54
+            let headerHeight: CGFloat = 178, footerHeight: CGFloat = 54
             header.view.frame = CGRect(x: safe.minX, y: safe.minY, width: safe.width, height: headerHeight)
             footer.view.frame = CGRect(x: safe.minX, y: safe.maxY - footerHeight, width: safe.width, height: footerHeight)
             area = CGRect(x: safe.minX + 14, y: safe.minY + headerHeight, width: safe.width - 28,
@@ -258,6 +258,49 @@ private struct LaptopHeader: View {
                 }
             } else {
                 Text("Join the same Wi-Fi as the laptop.").font(.footnote).foregroundStyle(.orange)
+            }
+            HStack(spacing: 8) {
+                HStack(spacing: 2) {
+                    ForEach(RemoteDisplay.StreamQuality.allCases, id: \.self) { q in
+                        Button {
+                            remote.streamQuality = q
+                        } label: {
+                            Text(verbatim: q.label)
+                                .font(.caption.weight(remote.streamQuality == q ? .semibold : .regular))
+                                .foregroundStyle(remote.streamQuality == q ? .white : .secondary)
+                                .padding(.horizontal, 10).padding(.vertical, 5)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                        .fill(remote.streamQuality == q ? Color.accentColor : Color.clear)
+                                )
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(2)
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white.opacity(0.07)))
+
+                Spacer(minLength: 4)
+
+                HStack(spacing: 2) {
+                    ForEach([60, 30], id: \.self) { fps in
+                        Button {
+                            remote.targetFPS = fps
+                        } label: {
+                            Text(verbatim: "\(fps) fps")
+                                .font(.caption.weight(remote.targetFPS == fps ? .semibold : .regular))
+                                .foregroundStyle(remote.targetFPS == fps ? .white : .secondary)
+                                .padding(.horizontal, 9).padding(.vertical, 5)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                        .fill(remote.targetFPS == fps ? Color.accentColor : Color.clear)
+                                )
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(2)
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white.opacity(0.07)))
             }
         }
         .padding(.horizontal, 18)
