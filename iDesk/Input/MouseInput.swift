@@ -195,7 +195,8 @@ final class MouseInput: ObservableObject {
         input.scroll.valueChangedHandler = { [weak self] _, x, y in
             let speed = (self?.scrollSpeed ?? 12) * InputSettings.scrollSpeed / CGFloat(InputSettings.defaultScroll)
             let k = speed * InputSettings.scrollDirection
-            self?.queue(scroll: CGVector(dx: CGFloat(x) * k, dy: CGFloat(-y) * k), scrolls: 1)
+            // GCMouse reports the wheel's vertical motion on the first axis (down is positive), horizontal on the second.
+            self?.queue(scroll: CGVector(dx: CGFloat(y) * k, dy: CGFloat(x) * k), scrolls: 1)
         }
     }
 }

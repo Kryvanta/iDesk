@@ -1711,10 +1711,13 @@ final class RemoteDisplay: ObservableObject {
     for (const el of [c, v]) {
       el.addEventListener('mousemove', e => {
         if (overlayOpen()) return;
+        if (isLocked()) {   // every movement counts, also those between two messages
+          const r = el.getBoundingClientRect();
+          lockedPos[0] = Math.min(1, Math.max(0, lockedPos[0] + (e.movementX || 0) / Math.max(1, r.width)));
+          lockedPos[1] = Math.min(1, Math.max(0, lockedPos[1] + (e.movementY || 0) / Math.max(1, r.height)));
+        }
         const n = performance.now(); if (n - last < 8) return; last = n;
         if (isLocked()) {
-          lockedPos[0] = Math.min(1, Math.max(0, lockedPos[0] + (e.movementX || 0) / Math.max(1, c.width)));
-          lockedPos[1] = Math.min(1, Math.max(0, lockedPos[1] + (e.movementY || 0) / Math.max(1, c.height)));
           send({t: 'm', x: lockedPos[0], y: lockedPos[1]});
           return;
         }

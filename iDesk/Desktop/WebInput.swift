@@ -58,16 +58,19 @@ enum WebInput {
         run(webView, scaleHead + """
         const e = document.elementFromPoint(cx, cy);
         if (!e) return;
-        const o = { bubbles: true, cancelable: true, clientX: cx, clientY: cy, view: window, detail: n, button: 0 };
+        // Sites such as Facebook ignore a press that does not say it is the primary mouse button, held down.
+        const o = { bubbles: true, cancelable: true, composed: true, clientX: cx, clientY: cy, view: window, detail: n,
+                    button: 0, buttons: 1, pointerId: 1, pointerType: 'mouse', isPrimary: true };
+        const up = { ...o, buttons: 0 };
         e.dispatchEvent(new PointerEvent('pointerdown', o));
         e.dispatchEvent(new MouseEvent('mousedown', o));
         if (typeof e.focus === 'function') e.focus();
-        e.dispatchEvent(new PointerEvent('pointerup', o));
-        e.dispatchEvent(new MouseEvent('mouseup', o));
+        e.dispatchEvent(new PointerEvent('pointerup', up));
+        e.dispatchEvent(new MouseEvent('mouseup', up));
         const clickTarget = typeof e.click === 'function' ? e : (e.closest ? e.closest('button, a, label, [role="button"], [onclick], [data-path]') : null);
         if (clickTarget && typeof clickTarget.click === 'function') clickTarget.click();
-        else e.dispatchEvent(new MouseEvent('click', o));
-        if (n === 2) e.dispatchEvent(new MouseEvent('dblclick', o));
+        else e.dispatchEvent(new MouseEvent('click', up));
+        if (n === 2) e.dispatchEvent(new MouseEvent('dblclick', up));
         """, scaleArgs(webView, p, ["n": count]))
     }
 
