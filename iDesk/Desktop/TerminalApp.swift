@@ -7,6 +7,16 @@ import Citadel
 import NIOCore
 import NIOSSH
 
+extension Error {
+    /// What went wrong while connecting, in words: Citadel's own errors only describe themselves by number.
+    var sshDescription: String {
+        if case .allAuthenticationOptionsFailed? = self as? SSHClientError {
+            return String(localized: "Wrong username or password, or the server does not accept passwords.")
+        }
+        return localizedDescription
+    }
+}
+
 /// Trust-On-First-Use (TOFU) SSH host-key validator persisted in UserDefaults.
 final class TOFUHostKeyValidator: NIOSSHClientServerAuthenticationDelegate, @unchecked Sendable {
     enum ValidationError: LocalizedError {
@@ -412,7 +422,7 @@ final class TerminalSession: ObservableObject {
                 }
                 await MainActor.run { if self.stage == .connected { self.fail("Connection closed.") } }
             } catch {
-                await MainActor.run { self.fail("Connection failed: \(error.localizedDescription)") }
+                await MainActor.run { self.fail("Connection failed: \(error.sshDescription)") }
             }
         }
     }

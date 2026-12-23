@@ -5,6 +5,9 @@ options:
   deploymentTarget:
     iOS: "17.0"
 packages:
+  # Overrides Citadel's copy: 0.3.8 plus the fix for a crash while connecting (see Vendor/swift-nio-ssh/README.md).
+  swift-nio-ssh:
+    path: Vendor/swift-nio-ssh
   SwiftTerm:
     url: https://github.com/migueldeicaza/SwiftTerm.git
     exactVersion: "1.11.2"

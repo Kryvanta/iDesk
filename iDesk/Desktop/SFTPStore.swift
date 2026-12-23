@@ -117,7 +117,7 @@ final class SFTPStore: ObservableObject {
                 await MainActor.run {
                     self.isConnecting = false
                     self.isConnected = false
-                    self.statusError = error.localizedDescription
+                    self.statusError = error.sshDescription
                     self.refreshUI()
                 }
             }

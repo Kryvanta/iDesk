@@ -16154,6 +16154,22 @@
         }
       }
     },
+    "Wrong username or password, or the server does not accept passwords.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sai tên đăng nhập hoặc mật khẩu, hoặc máy chủ không cho đăng nhập bằng mật khẩu."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用户名或密码错误，或者服务器不接受密码登录。"
+          }
+        }
+      }
+    },
     "Yellow": {
       "localizations": {
         "vi": {
