@@ -563,7 +563,7 @@ final class DeskWindow: NSObject, ObservableObject, Identifiable, WKUIDelegate, 
 
     /// Sends the Files page what its folder holds now (after a download, a deletion, a move, etc.).
     func refreshFilesPages() {
-        if let dir = FileStore.resolve(filesFolder), !FileStore.isFolder(dir) { filesFolder = "" }   // deleted
+        if !SFTPStore.isSftpFolder(filesFolder), let dir = FileStore.resolve(filesFolder), !FileStore.isFolder(dir) { filesFolder = "" }   // deleted
         for tab in tabs where tab.url.map(FileStore.isFilesPage) == true {
             tab.evaluateJavaScript("window.render && render(\(FileStore.state(folder: filesFolder)))")
         }
