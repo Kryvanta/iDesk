@@ -126,6 +126,16 @@ int GuestShimsCallerApp(BOOL fallback) {
 
 // MARK: - 1. Keychain
 
+/// Resolves a system symbol directly from dyld's export trie (bypassing iDesk's own GOT/stubs).
+/// Also prevents LLVM GlobalOpt from folding a once-stored static function pointer back into a
+/// direct `bl _Symbol` call through iDesk's GOT: guest tweaks using fishhook (e.g. zxPluginsInject)
+/// rebind iDesk's GOT too and save our shim as their "original", which otherwise loops forever.
+__attribute__((noinline))
+static void *ResolveSystemSymbol(const char *name, void *fallback) {
+    void *symbol = dlsym(RTLD_DEFAULT, name);
+    return symbol ?: fallback;
+}
+
 static OSStatus (*gCopyMatching)(CFDictionaryRef, CFTypeRef *);
 static OSStatus (*gAdd)(CFDictionaryRef, CFTypeRef *);
 static OSStatus (*gUpdate)(CFDictionaryRef, CFDictionaryRef);
@@ -192,6 +202,8 @@ static int ShimUIApplicationMain(int argc, char **argv, NSString *principal, NSS
 // MARK: - 3. Main bundle, exit()
 
 static CFBundleRef (*gGetMainBundle)(void);
+static void (*gExit)(int);
+static void (*g_Exit)(int);
 
 static CFBundleRef ShimCFBundleGetMainBundle(void) {
     GuestShimsApp *app = AppAt(ANSWERING_APP());
@@ -204,12 +216,12 @@ static CFBundleRef ShimCFBundleGetMainBundle(void) {
 
 static void ShimExit(int code) {
     CrashReporterRecordExit(code, __builtin_return_address(0));
-    exit(code);
+    gExit(code);
 }
 
 static void Shim_Exit(int code) {
     CrashReporterRecordExit(code, __builtin_return_address(0));
-    _exit(code);
+    g_Exit(code);
 }
 
 // MARK: - Process-wide hooks, kept to the app that installed them
@@ -225,6 +237,7 @@ static void Shim_Exit(int code) {
 #define HOOK_SLOT_COUNT 16
 
 typedef BOOL (*ClassHook)(const char *name, Class *outClass);
+static void (*gSetHookGetClass)(ClassHook, ClassHook *);
 static struct { ClassHook hook; ClassHook next; int app; } gClassHooks[HOOK_SLOT_COUNT];
 static _Atomic int gClassHookCount;
 
@@ -245,10 +258,10 @@ static void ShimSetHookGetClass(ClassHook hook, ClassHook *outOldValue) {
     int app = AppFromStack((uintptr_t)__builtin_return_address(0));
     if (app < 0) app = CurrentApp();
     int slot = app < 0 || !hook ? HOOK_SLOT_COUNT : atomic_fetch_add(&gClassHookCount, 1);
-    if (slot >= HOOK_SLOT_COUNT) return objc_setHook_getClass(hook, outOldValue);
+    if (slot >= HOOK_SLOT_COUNT) return gSetHookGetClass(hook, outOldValue);
     gClassHooks[slot].hook = hook;
     gClassHooks[slot].app = app;
-    objc_setHook_getClass(kClassHookSlots[slot], &gClassHooks[slot].next);
+    gSetHookGetClass(kClassHookSlots[slot], &gClassHooks[slot].next);
     if (outOldValue) *outOldValue = gClassHooks[slot].next;     // the app's hook passes on what it does not handle
 }
 
@@ -259,6 +272,8 @@ static BOOL IsOtherAppsImage(const void *header, int app) {
 }
 
 typedef void (*ImageCallback)(const struct mach_header *header, intptr_t slide);
+static void (*gRegisterAddImage)(ImageCallback);
+static void (*gRegisterRemoveImage)(ImageCallback);
 static struct { ImageCallback callback; int app; } gAddImage[HOOK_SLOT_COUNT], gRemoveImage[HOOK_SLOT_COUNT];
 static _Atomic int gAddImageCount, gRemoveImageCount;
 
@@ -277,23 +292,24 @@ static void ShimRegisterAddImage(ImageCallback callback) {
     int app = AppFromStack((uintptr_t)__builtin_return_address(0));
     if (app < 0) app = CurrentApp();
     int slot = app < 0 || !callback ? HOOK_SLOT_COUNT : atomic_fetch_add(&gAddImageCount, 1);
-    if (slot >= HOOK_SLOT_COUNT) return _dyld_register_func_for_add_image(callback);
+    if (slot >= HOOK_SLOT_COUNT) return gRegisterAddImage(callback);
     gAddImage[slot].callback = callback;
     gAddImage[slot].app = app;
-    _dyld_register_func_for_add_image(kAddImageSlots[slot]);
+    gRegisterAddImage(kAddImageSlots[slot]);
 }
 
 static void ShimRegisterRemoveImage(ImageCallback callback) {
     int app = AppFromStack((uintptr_t)__builtin_return_address(0));
     if (app < 0) app = CurrentApp();
     int slot = app < 0 || !callback ? HOOK_SLOT_COUNT : atomic_fetch_add(&gRemoveImageCount, 1);
-    if (slot >= HOOK_SLOT_COUNT) return _dyld_register_func_for_remove_image(callback);
+    if (slot >= HOOK_SLOT_COUNT) return gRegisterRemoveImage(callback);
     gRemoveImage[slot].callback = callback;
     gRemoveImage[slot].app = app;
-    _dyld_register_func_for_remove_image(kRemoveImageSlots[slot]);
+    gRegisterRemoveImage(kRemoveImageSlots[slot]);
 }
 
 typedef void (*LoadImageFunc)(const struct mach_header *header);
+static void (*gAddLoadImageFunc)(LoadImageFunc);
 static struct { LoadImageFunc func; int app; } gLoadImage[HOOK_SLOT_COUNT];
 static _Atomic int gLoadImageCount;
 
@@ -307,10 +323,10 @@ static void ShimAddLoadImageFunc(LoadImageFunc func) {
     int app = AppFromStack((uintptr_t)__builtin_return_address(0));
     if (app < 0) app = CurrentApp();
     int slot = app < 0 || !func ? HOOK_SLOT_COUNT : atomic_fetch_add(&gLoadImageCount, 1);
-    if (slot >= HOOK_SLOT_COUNT) return objc_addLoadImageFunc(func);
+    if (slot >= HOOK_SLOT_COUNT) return gAddLoadImageFunc(func);
     gLoadImage[slot].func = func;
     gLoadImage[slot].app = app;
-    objc_addLoadImageFunc(kLoadImageSlots[slot]);
+    gAddLoadImageFunc(kLoadImageSlots[slot]);
 }
 
 // MARK: - Libraries of other apps
@@ -1018,11 +1034,17 @@ int GuestShimsBeginApp(NSBundle *bundle) {
     dispatch_once(&once, ^{
         gApps = [NSMutableArray array];
         gHostBundle = NSBundle.mainBundle;
-        gCopyMatching = SecItemCopyMatching;
-        gAdd = SecItemAdd;
-        gUpdate = SecItemUpdate;
-        gDelete = SecItemDelete;
-        gGetMainBundle = CFBundleGetMainBundle;
+        gCopyMatching = ResolveSystemSymbol("SecItemCopyMatching", (void *)SecItemCopyMatching);
+        gAdd = ResolveSystemSymbol("SecItemAdd", (void *)SecItemAdd);
+        gUpdate = ResolveSystemSymbol("SecItemUpdate", (void *)SecItemUpdate);
+        gDelete = ResolveSystemSymbol("SecItemDelete", (void *)SecItemDelete);
+        gGetMainBundle = ResolveSystemSymbol("CFBundleGetMainBundle", (void *)CFBundleGetMainBundle);
+        gExit = ResolveSystemSymbol("exit", (void *)exit);
+        g_Exit = ResolveSystemSymbol("_exit", (void *)_exit);
+        gSetHookGetClass = ResolveSystemSymbol("objc_setHook_getClass", (void *)objc_setHook_getClass);
+        gRegisterAddImage = ResolveSystemSymbol("_dyld_register_func_for_add_image", (void *)_dyld_register_func_for_add_image);
+        gRegisterRemoveImage = ResolveSystemSymbol("_dyld_register_func_for_remove_image", (void *)_dyld_register_func_for_remove_image);
+        gAddLoadImageFunc = ResolveSystemSymbol("objc_addLoadImageFunc", (void *)objc_addLoadImageFunc);
         gDlopenFrom = (DlopenFrom)dlsym(RTLD_DEFAULT, "dlopen_from");
         gBundleInitWithPath = (void *)GuestShimsReplaceMethod(NSBundle.class, @selector(initWithPath:), NO, (IMP)ShimBundleInitWithPath);
         gBundleInitWithURL = (void *)GuestShimsReplaceMethod(NSBundle.class, @selector(initWithURL:), NO, (IMP)ShimBundleInitWithURL);
